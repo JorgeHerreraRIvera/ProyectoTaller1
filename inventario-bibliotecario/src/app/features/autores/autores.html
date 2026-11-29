@@ -1,0 +1,480 @@
+
+<section class="gestion-autores">
+
+  <h2>GESTIÓN DE AUTORES</h2>
+
+  <!-- B-9: Búsqueda y filtros -->
+  <div class="barra-herramientas">
+
+    <div class="grupo-busqueda">
+      <label for="buscarAutor">Filtro:</label>
+
+      <input
+        id="buscarAutor"
+        type="text"
+        [(ngModel)]="textoBusqueda"
+        (keyup.enter)="buscar()"
+        placeholder="Nombre y apellidos del autor"
+      />
+    </div>
+
+    <div class="grupo-estados">
+
+      <label class="opcion-estado">
+        <input
+          type="radio"
+          name="estadoAutor"
+          value="activos"
+          [(ngModel)]="filtroEstado"
+          (ngModelChange)="cambiarFiltro()"
+        />
+        Activos
+      </label>
+
+      <label class="opcion-estado">
+        <input
+          type="radio"
+          name="estadoAutor"
+          value="bajas"
+          [(ngModel)]="filtroEstado"
+          (ngModelChange)="cambiarFiltro()"
+        />
+        Bajas
+      </label>
+
+      <label class="opcion-estado">
+        <input
+          type="radio"
+          name="estadoAutor"
+          value="todos"
+          [(ngModel)]="filtroEstado"
+          (ngModelChange)="cambiarFiltro()"
+        />
+        Todos
+      </label>
+
+    </div>
+
+    <button
+      type="button"
+      class="btn-nuevo"
+      (click)="nuevoAutor()"
+    >
+      + Nuevo Autor
+    </button>
+
+  </div>
+
+  <p
+    *ngIf="mensajeError && !mostrarFormulario"
+    class="mensaje-error"
+  >
+    {{ mensajeError }}
+  </p>
+
+  <p *ngIf="cargando" class="mensaje-info">
+    Cargando autores...
+  </p>
+
+  <!-- B-9: Tabla de autores -->
+  <div class="contenedor-tabla" *ngIf="!cargando">
+
+    <table class="tabla-autores">
+
+      <thead>
+        <tr>
+          <th>N°</th>
+          <th>Apellidos y Nombres</th>
+          <th>Estado</th>
+          <th>M</th>
+          <th>B</th>
+          <th>H</th>
+          <th>V</th>
+        </tr>
+      </thead>
+
+      <tbody>
+
+        <tr
+          *ngFor="let autor of autoresPaginados; let i = index"
+        >
+
+          <td>
+            {{ (paginaActual - 1) * registrosPorPagina + i + 1 }}
+          </td>
+
+          <td class="celda-nombre">
+            {{ autor.ap || '' }}
+            {{ autor.am || '' }}
+            {{ autor.nombre }}
+          </td>
+
+          <td>
+            <span
+              class="estado"
+              [class.activo]="autor.estado === 1"
+              [class.baja]="autor.estado === 0"
+            >
+              {{ autor.estado === 1 ? '● Activo' : '● Baja' }}
+            </span>
+          </td>
+
+          <!-- Modificar -->
+          <td>
+            <button
+              type="button"
+              class="btn-icono btn-editar"
+              [disabled]="autor.estado !== 1"
+              (click)="editarAutor(autor)"
+              title="Modificar autor"
+              aria-label="Modificar autor"
+            >
+              ✎
+            </button>
+          </td>
+
+          <!-- Dar de baja -->
+          <td>
+            <button
+              type="button"
+              class="btn-icono btn-eliminar"
+              [disabled]="autor.estado !== 1"
+              (click)="solicitarEliminar(autor)"
+              title="Dar de baja"
+              aria-label="Dar de baja"
+            >
+              ✕
+            </button>
+          </td>
+
+          <!-- Habilitar -->
+          <td>
+            <button
+              type="button"
+              class="btn-icono btn-habilitar"
+              [disabled]="autor.estado !== 0"
+              (click)="solicitarHabilitar(autor)"
+              title="Habilitar autor"
+              aria-label="Habilitar autor"
+            >
+              ↻
+            </button>
+          </td>
+
+          <!-- Visualizar / imprimir -->
+          <td>
+            <button
+              type="button"
+              class="btn-icono btn-ver"
+              (click)="verDetalle(autor)"
+              title="Ver datos completos"
+              aria-label="Ver datos completos"
+            >
+              ▣
+            </button>
+          </td>
+
+        </tr>
+
+        <tr *ngIf="autoresPaginados.length === 0">
+          <td colspan="7" class="sin-registros">
+            No existen autores para mostrar.
+          </td>
+        </tr>
+
+      </tbody>
+
+    </table>
+
+  </div>
+
+  <!-- Paginación: 15 registros por página -->
+  <div class="paginacion" *ngIf="!cargando">
+
+    <span>
+      Registros encontrados: {{ autoresFiltrados.length }}
+    </span>
+
+    <div class="controles-paginacion">
+
+      <button
+        type="button"
+        (click)="paginaAnterior()"
+        [disabled]="paginaActual === 1"
+      >
+        &lt;&lt;
+      </button>
+
+      <button
+        type="button"
+        *ngFor="let pagina of paginasVisibles"
+        [class.pagina-activa]="pagina === paginaActual"
+        (click)="irAPagina(pagina)"
+      >
+        {{ pagina }}
+      </button>
+
+      <button
+        type="button"
+        (click)="paginaSiguiente()"
+        [disabled]="paginaActual === totalPaginas"
+      >
+        &gt;&gt;
+      </button>
+
+    </div>
+
+  </div>
+
+</section>
+
+<!-- =====================================
+     B-9.1 / B-9.2
+     FORMULARIO DEL AUTOR
+     ===================================== -->
+
+<div class="fondo-modal" *ngIf="mostrarFormulario">
+
+  <div
+    class="ventana-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="tituloFormularioAutor"
+  >
+
+    <div class="modal-cabecera">
+      <h3 id="tituloFormularioAutor">
+        {{ codigoEdicion === null
+          ? 'ADICIONAR NUEVO AUTOR'
+          : 'MODIFICAR DATOS DEL AUTOR' }}
+      </h3>
+    </div>
+
+    <form
+      class="modal-cuerpo"
+      (ngSubmit)="solicitarGuardar()"
+    >
+
+      <label for="nombreAutor">Nombre:</label>
+      <input
+        id="nombreAutor"
+        type="text"
+        name="nombreAutor"
+        [(ngModel)]="nombreFormulario"
+        maxlength="60"
+        required
+        autocomplete="off"
+      />
+
+      <label for="apAutor">Ap. Paterno:</label>
+      <input
+        id="apAutor"
+        type="text"
+        name="apAutor"
+        [(ngModel)]="apFormulario"
+        maxlength="40"
+        autocomplete="off"
+      />
+
+      <label for="amAutor">Ap. Materno:</label>
+      <input
+        id="amAutor"
+        type="text"
+        name="amAutor"
+        [(ngModel)]="amFormulario"
+        maxlength="40"
+        autocomplete="off"
+      />
+
+      <label>Género:</label>
+
+      <div class="grupo-genero">
+
+        <label class="opcion-genero">
+          <input
+            type="radio"
+            name="generoAutor"
+            value="M"
+            [(ngModel)]="generoFormulario"
+          />
+          Masculino
+        </label>
+
+        <label class="opcion-genero">
+          <input
+            type="radio"
+            name="generoAutor"
+            value="F"
+            [(ngModel)]="generoFormulario"
+          />
+          Femenino
+        </label>
+
+      </div>
+
+      <p *ngIf="mensajeError" class="mensaje-error">
+        {{ mensajeError }}
+      </p>
+
+      <div class="botones-modal">
+
+        <button
+          type="submit"
+          class="btn-guardar"
+          [disabled]="procesando"
+        >
+          {{ codigoEdicion === null ? 'Guardar' : 'Modificar' }}
+        </button>
+
+        <button
+          type="button"
+          class="btn-cancelar"
+          [disabled]="procesando"
+          (click)="cancelarFormulario()"
+        >
+          Cancelar
+        </button>
+
+      </div>
+
+    </form>
+
+  </div>
+
+</div>
+
+<!-- =====================================
+     B-5: CONFIRMACIÓN
+     ===================================== -->
+
+<div
+  class="fondo-modal fondo-confirmacion"
+  *ngIf="mostrarConfirmacion"
+>
+
+  <div
+    class="ventana-modal modal-confirmacion"
+    role="alertdialog"
+    aria-modal="true"
+    aria-labelledby="tituloConfirmacionAutor"
+    aria-describedby="mensajeConfirmacionAutor"
+  >
+
+    <div class="modal-cabecera">
+      <h3 id="tituloConfirmacionAutor">
+        CONFIRMACIÓN
+      </h3>
+    </div>
+
+    <div class="modal-cuerpo">
+
+      <p id="mensajeConfirmacionAutor">
+        {{ mensajeConfirmacion }}
+      </p>
+
+      <div class="botones-modal">
+
+        <button
+          type="button"
+          class="btn-guardar"
+          [disabled]="procesando"
+          (click)="confirmarAccion()"
+        >
+          {{ procesando ? 'Procesando...' : 'Aceptar' }}
+        </button>
+
+        <button
+          type="button"
+          class="btn-cancelar"
+          [disabled]="procesando"
+          (click)="cancelarConfirmacion()"
+        >
+          Cancelar
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+<!-- =====================================
+     VISUALIZAR / IMPRIMIR AUTOR
+     ===================================== -->
+
+<div class="fondo-modal fondo-detalle" *ngIf="mostrarDetalle">
+
+  <div
+    class="ventana-modal modal-detalle"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="tituloDetalleAutor"
+  >
+
+    <div class="modal-cabecera">
+      <h3 id="tituloDetalleAutor">
+        DATOS COMPLETOS DEL AUTOR
+      </h3>
+    </div>
+
+    <div class="modal-cuerpo" *ngIf="autorDetalle">
+
+      <div class="fila-detalle">
+        <strong>Código:</strong>
+        <span>{{ autorDetalle.coda }}</span>
+      </div>
+
+      <div class="fila-detalle">
+        <strong>Nombre:</strong>
+        <span>{{ autorDetalle.nombre }}</span>
+      </div>
+
+      <div class="fila-detalle">
+        <strong>Apellido paterno:</strong>
+        <span>{{ autorDetalle.ap || 'No registrado' }}</span>
+      </div>
+
+      <div class="fila-detalle">
+        <strong>Apellido materno:</strong>
+        <span>{{ autorDetalle.am || 'No registrado' }}</span>
+      </div>
+
+      <div class="fila-detalle">
+        <strong>Género:</strong>
+        <span>{{ textoGenero(autorDetalle.genero) }}</span>
+      </div>
+
+      <div class="fila-detalle">
+        <strong>Estado:</strong>
+        <span>
+          {{ autorDetalle.estado === 1 ? 'Activo' : 'Baja' }}
+        </span>
+      </div>
+
+      <div class="botones-modal botones-no-imprimir">
+
+        <button
+          type="button"
+          class="btn-guardar"
+          (click)="imprimirDetalle()"
+        >
+          Imprimir
+        </button>
+
+        <button
+          type="button"
+          class="btn-cancelar"
+          (click)="cerrarDetalle()"
+        >
+          Cerrar
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>

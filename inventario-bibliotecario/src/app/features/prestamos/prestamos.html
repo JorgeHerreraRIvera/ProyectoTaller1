@@ -1,0 +1,1095 @@
+<div class="gestion-prestamos">
+
+  <!-- CABECERA PRINCIPAL -->
+
+  <div class="cabecera-prestamos">
+
+    <h2>Gestión de Préstamos</h2>
+
+    <button
+      type="button"
+      class="btn-nuevo"
+      (click)="abrirNuevo()"
+      [disabled]="
+        procesando ||
+        cargando ||
+        cargandoCatalogos
+      ">
+
+      <span>+</span>
+
+      {{ cargandoCatalogos
+        ? 'Cargando...'
+        : 'Nuevo Préstamo' }}
+
+    </button>
+
+  </div>
+
+  <!-- MENSAJES -->
+
+  @if (mensajeError) {
+
+    <div class="mensaje-error">
+      {{ mensajeError }}
+    </div>
+
+  }
+
+  @if (mensajeExito) {
+
+    <div class="mensaje-exito">
+      {{ mensajeExito }}
+    </div>
+
+  }
+
+  <!-- FILTROS -->
+
+  <div class="contenedor-filtros">
+
+    <div class="barra-herramientas">
+
+      <div class="grupo-fecha">
+
+        <label>Fecha Inicio:</label>
+
+        <input
+          type="date"
+          [(ngModel)]="filtroDesde"
+          (change)="cambiarFiltro()">
+
+      </div>
+
+      <div class="grupo-fecha">
+
+        <label>Fecha Fin:</label>
+
+        <input
+          type="date"
+          [(ngModel)]="filtroHasta"
+          (change)="cambiarFiltro()">
+
+      </div>
+
+      <div class="grupo-estudiante">
+
+        <label>Estudiante:</label>
+
+        <input
+          type="text"
+          placeholder="Nombre o apellidos"
+          [(ngModel)]="filtroEstudiante"
+          (keyup.enter)="buscar()">
+
+      </div>
+
+      <div class="grupo-estados">
+
+        <label>
+          <input
+            type="radio"
+            name="estadoPrestamo"
+            [value]="1"
+            [(ngModel)]="filtroEstado"
+            (change)="cambiarFiltro()">
+
+          Activos
+        </label>
+
+        <label>
+          <input
+            type="radio"
+            name="estadoPrestamo"
+            [value]="0"
+            [(ngModel)]="filtroEstado"
+            (change)="cambiarFiltro()">
+
+          Bajas
+        </label>
+
+        <label>
+          <input
+            type="radio"
+            name="estadoPrestamo"
+            [value]="2"
+            [(ngModel)]="filtroEstado"
+            (change)="cambiarFiltro()">
+
+          Todos
+        </label>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- TABLA PRINCIPAL B-12 -->
+
+  <div class="contenedor-tabla">
+
+    <table class="tabla-prestamos">
+
+      <thead>
+
+        <tr>
+          <th>#</th>
+          <th>CodPres.</th>
+          <th>Fecha</th>
+          <th>Estudiante</th>
+          <th>F. Inicio</th>
+          <th>F. Fin</th>
+          <th>Tipo Pres.</th>
+          <th>Estado</th>
+          <th>B</th>
+          <th>V</th>
+        </tr>
+
+      </thead>
+
+      <tbody>
+
+        @if (cargando) {
+
+          <tr>
+            <td colspan="10">
+              Cargando préstamos...
+            </td>
+          </tr>
+
+        } @else {
+
+          @for (
+            prestamo of prestamos;
+            track prestamo.codp
+          ) {
+
+            <tr
+              [class.fila-seleccionada]="
+                prestamoSeleccionado?.codp
+                  === prestamo.codp
+              ">
+
+              <td>
+
+                <input
+                  type="radio"
+                  name="prestamoSeleccionado"
+                  [checked]="
+                    prestamoSeleccionado?.codp
+                      === prestamo.codp
+                  "
+                  (change)="
+                    seleccionarPrestamo(prestamo)
+                  "
+                  [disabled]="procesando"
+                  aria-label="Seleccionar préstamo">
+
+              </td>
+
+              <td>{{ prestamo.codp }}</td>
+
+              <td>
+                {{ prestamo.fecha
+                  | date:'dd/MM/yyyy' }}
+              </td>
+
+              <td class="texto-izquierda">
+                {{ prestamo.estudiante }}
+              </td>
+
+              <td>
+                {{ prestamo.fini
+                  | date:'dd/MM/yyyy' }}
+              </td>
+
+              <td>
+                {{ prestamo.ffin
+                  | date:'dd/MM/yyyy' }}
+              </td>
+
+              <td>
+                {{ nombreTipo(prestamo.tipopres) }}
+              </td>
+
+              <td>
+
+                @if (prestamo.estado === 1) {
+
+                  <span
+                    class="estado-activo"
+                    title="Activo">
+
+                    &#128077;&#65038;
+
+                  </span>
+
+                } @else {
+
+                  <span
+                    class="estado-baja"
+                    title="Baja">
+
+                    &#128078;&#65038;
+
+                  </span>
+
+                }
+
+              </td>
+
+              <td>
+
+                <button
+                  type="button"
+                  class="btn-icono eliminar"
+                  title="Eliminar préstamo"
+                  aria-label="Eliminar préstamo"
+                  [disabled]="
+                    prestamo.estado !== 1 ||
+                    procesando
+                  "
+                  (click)="
+                    solicitarEliminar(prestamo)
+                  ">
+
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8">
+
+                    <path d="M3 6h18"/>
+                    <path d="M8 6V3h8v3"/>
+                    <path d="M5 6l1 15h12l1-15"/>
+                    <path d="M10 10v7M14 10v7"/>
+
+                  </svg>
+
+                </button>
+
+              </td>
+
+              <td>
+
+                <button
+                  type="button"
+                  class="btn-icono visualizar"
+                  title="Visualizar comprobante"
+                  aria-label="Visualizar comprobante"
+                  [disabled]="
+                    cargandoComprobante ||
+                    procesando
+                  "
+                  (click)="
+                    visualizarPrestamo(prestamo)
+                  ">
+
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8">
+
+                    <path d="M6 9V3h12v6"/>
+                    <path d="M6 17H3V9h18v8h-3"/>
+                    <path d="M6 14h12v7H6z"/>
+                    <path d="M17 12h1"/>
+
+                  </svg>
+
+                </button>
+
+              </td>
+
+            </tr>
+
+          } @empty {
+
+            <tr>
+              <td colspan="10">
+                No se encontraron préstamos.
+              </td>
+            </tr>
+
+          }
+
+        }
+
+      </tbody>
+
+    </table>
+
+  </div>
+
+  <!-- PAGINACION -->
+
+  <div class="paginacion">
+
+    <span>
+      Total de préstamos: {{ totalElementos }}
+    </span>
+
+    <div class="controles-paginacion">
+
+      <button
+        type="button"
+        (click)="irPagina(1)"
+        [disabled]="paginaActual === 1 || cargando">
+
+        &laquo;
+
+      </button>
+
+      <button
+        type="button"
+        (click)="irPagina(paginaActual - 1)"
+        [disabled]="paginaActual === 1 || cargando">
+
+        &lsaquo;
+
+      </button>
+
+      @for (pagina of paginasVisibles; track pagina) {
+
+        <button
+          type="button"
+          [class.pagina-activa]="
+            paginaActual === pagina
+          "
+          (click)="irPagina(pagina)">
+
+          {{ pagina }}
+
+        </button>
+
+      }
+
+      <button
+        type="button"
+        (click)="irPagina(paginaActual + 1)"
+        [disabled]="
+          paginaActual >= totalPaginas ||
+          cargando
+        ">
+
+        &rsaquo;
+
+      </button>
+
+      <button
+        type="button"
+        (click)="irPagina(totalPaginas)"
+        [disabled]="
+          paginaActual >= totalPaginas ||
+          cargando
+        ">
+
+        &raquo;
+
+      </button>
+
+    </div>
+
+  </div>
+
+  <!-- DETALLE DEL PRESTAMO -->
+
+  <section class="detalle-prestamo">
+
+    <h3>DETALLE DE PRÉSTAMO</h3>
+
+    @if (prestamoSeleccionado) {
+
+      <div class="informacion-seleccion">
+
+        <strong>
+          Préstamo Nro.:
+          {{ prestamoSeleccionado.codp }}
+        </strong>
+
+        <span>
+          {{ prestamoSeleccionado.estudiante }}
+        </span>
+
+      </div>
+
+    }
+
+    <div class="contenedor-tabla">
+
+      <table class="tabla-detalle">
+
+        <thead>
+
+          <tr>
+            <th>Cod.Inv.</th>
+            <th>Título Ejemplar</th>
+            <th>Estado</th>
+          </tr>
+
+        </thead>
+
+        <tbody>
+
+          @if (!prestamoSeleccionado) {
+
+            <tr>
+              <td colspan="3">
+                Seleccione un préstamo.
+              </td>
+            </tr>
+
+          } @else if (cargandoDetalle) {
+
+            <tr>
+              <td colspan="3">
+                Cargando detalle...
+              </td>
+            </tr>
+
+          } @else {
+
+            @for (
+              detalle of detalles;
+              track detalle.codinv
+            ) {
+
+              <tr>
+
+                <td>{{ detalle.codinv }}</td>
+
+                <td class="texto-izquierda">
+                  {{ detalle.titulo }}
+                </td>
+
+                <td>
+
+                  <span
+                    [class.estado-baja]="
+                      prestamoSeleccionado.estado === 0
+                    "
+                    [class.estado-prestado]="
+                      prestamoSeleccionado.estado === 1 &&
+                      detalle.estado === 1
+                    "
+                    [class.estado-activo]="
+                      prestamoSeleccionado.estado === 1 &&
+                      detalle.estado === 0
+                    ">
+
+                    {{
+                      nombreEstadoDetalle(
+                        detalle,
+                        prestamoSeleccionado.estado
+                      )
+                    }}
+
+                  </span>
+
+                </td>
+
+              </tr>
+
+            } @empty {
+
+              <tr>
+                <td colspan="3">
+                  No se encontraron ejemplares.
+                </td>
+              </tr>
+
+            }
+
+          }
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+    <div class="total-detalle">
+      Total de ejemplares: {{ detalles.length }}
+    </div>
+
+  </section>
+
+</div>
+
+<!-- ====================================== -->
+<!-- B-12.1: NUEVO PRESTAMO                 -->
+<!-- ====================================== -->
+
+@if (mostrarFormulario) {
+
+  <div class="modal-fondo">
+
+    <section
+      class="modal-prestamo"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Nuevo Préstamo">
+
+      <div class="modal-cabecera">
+        <h3>Nuevo Préstamo</h3>
+      </div>
+
+      <div class="modal-cuerpo">
+
+        @if (errorFormulario) {
+
+          <div class="mensaje-error">
+            {{ errorFormulario }}
+          </div>
+
+        }
+
+        <div class="formulario-prestamo">
+
+          <label for="fechaPrestamo">
+            Fecha:
+          </label>
+
+          <input
+            id="fechaPrestamo"
+            type="date"
+            [(ngModel)]="fecha"
+            [disabled]="procesando">
+
+          <label for="fechaInicio">
+            Fecha Inicio:
+          </label>
+
+          <input
+            id="fechaInicio"
+            type="date"
+            [(ngModel)]="fini"
+            [disabled]="procesando">
+
+          <label for="fechaFin">
+            Fecha Fin:
+          </label>
+
+          <input
+            id="fechaFin"
+            type="date"
+            [(ngModel)]="ffin"
+            [min]="fini"
+            [disabled]="procesando">
+
+          <label>Tipo Préstamo:</label>
+
+          <div class="grupo-tipos">
+
+            <label>
+
+              <input
+                type="radio"
+                name="tipoPrestamo"
+                [value]="1"
+                [(ngModel)]="tipopres"
+                [disabled]="procesando">
+
+              En Sala
+
+            </label>
+
+            <label>
+
+              <input
+                type="radio"
+                name="tipoPrestamo"
+                [value]="2"
+                [(ngModel)]="tipopres"
+                [disabled]="procesando">
+
+              Domicilio
+
+            </label>
+
+          </div>
+
+          <label for="estudiantePrestamo">
+            Estudiante:
+          </label>
+
+          <select
+            id="estudiantePrestamo"
+            [(ngModel)]="ci"
+            [disabled]="procesando">
+
+            <option [ngValue]="null">
+              Seleccionar estudiante
+            </option>
+
+            @for (
+              estudiante of estudiantes;
+              track estudiante.ci
+            ) {
+
+              <option [ngValue]="estudiante.ci">
+                {{ estudiante.nombreCompleto }}
+              </option>
+
+            }
+
+          </select>
+
+        </div>
+
+        @if (estudiantes.length === 0) {
+
+          <div class="mensaje-aviso">
+            No existen estudiantes activos disponibles.
+          </div>
+
+        }
+
+        <h4 class="titulo-detalle-formulario">
+          DETALLE EJEMPLARES
+        </h4>
+
+        @if (ejemplaresDisponibles.length === 0) {
+
+          <div class="mensaje-aviso">
+            No existen ejemplares disponibles.
+          </div>
+
+        }
+
+        <div class="contenedor-tabla">
+
+          <table class="tabla-formulario">
+
+            <thead>
+
+              <tr>
+
+                <th>
+
+                  <button
+                    type="button"
+                    class="btn-icono adicionar-fila"
+                    title="Adicionar ejemplar"
+                    aria-label="Adicionar ejemplar"
+                    (click)="agregarFila()"
+                    [disabled]="
+                      procesando ||
+                      filasEjemplares.length >=
+                        ejemplaresDisponibles.length
+                    ">
+
+                    &#8853;
+
+                  </button>
+
+                </th>
+
+                <th>Cod.Inv.</th>
+                <th>Título Ejemplar</th>
+                <th>B</th>
+
+              </tr>
+
+            </thead>
+
+            <tbody>
+
+              @for (
+                fila of filasEjemplares;
+                track fila.id;
+                let i = $index
+              ) {
+
+                <tr>
+
+                  <td>{{ i + 1 }}</td>
+
+                  <td>
+                    {{ fila.codinv ?? '—' }}
+                  </td>
+
+                  <td>
+
+                    <select
+                      [(ngModel)]="fila.codinv"
+                      [disabled]="procesando"
+                      aria-label="Seleccionar ejemplar">
+
+                      <option [ngValue]="null">
+                        Seleccionar ejemplar
+                      </option>
+
+                      @for (
+                        ejemplar of opcionesEjemplares(
+                          fila.id
+                        );
+                        track ejemplar.codinv
+                      ) {
+
+                        <option
+                          [ngValue]="ejemplar.codinv">
+
+                          {{ ejemplar.titulo }}
+                          ({{ ejemplar.codinv }})
+
+                        </option>
+
+                      }
+
+                    </select>
+
+                  </td>
+
+                  <td>
+
+                    <button
+                      type="button"
+                      class="btn-icono eliminar"
+                      title="Quitar ejemplar"
+                      aria-label="Quitar ejemplar"
+                      [disabled]="procesando"
+                      (click)="quitarFila(fila.id)">
+
+                      &#8855;
+
+                    </button>
+
+                  </td>
+
+                </tr>
+
+              }
+
+            </tbody>
+
+          </table>
+
+        </div>
+
+        <div class="botones-formulario">
+
+          <button
+            type="button"
+            class="btn-guardar"
+            (click)="solicitarGuardar()"
+            [disabled]="
+              procesando ||
+              estudiantes.length === 0 ||
+              ejemplaresDisponibles.length === 0
+            ">
+
+            Guardar
+
+          </button>
+
+          <button
+            type="button"
+            class="btn-cancelar"
+            (click)="cancelarFormulario()"
+            [disabled]="procesando">
+
+            Cancelar
+
+          </button>
+
+        </div>
+
+      </div>
+
+    </section>
+
+  </div>
+
+}
+
+<!-- ====================================== -->
+<!-- B-5: CONFIRMAR NUEVO PRESTAMO          -->
+<!-- ====================================== -->
+
+@if (mostrarConfirmacionGuardar) {
+
+  <div class="modal-fondo fondo-confirmacion">
+
+    <section
+      class="modal-confirmacion"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Confirmar registro">
+
+      <div class="modal-cabecera">
+        <h3>Confirmación</h3>
+      </div>
+
+      <div class="modal-cuerpo">
+
+        <div class="contenido-confirmacion">
+
+          <span class="icono-confirmacion">?</span>
+
+          <p>¿Seguro de Guardar el Préstamo?</p>
+
+        </div>
+
+        <div class="botones-formulario">
+
+          <button
+            type="button"
+            class="btn-guardar"
+            (click)="confirmarGuardar()"
+            [disabled]="procesando">
+
+            {{ procesando
+              ? 'Guardando...'
+              : 'Aceptar' }}
+
+          </button>
+
+          <button
+            type="button"
+            class="btn-cancelar"
+            (click)="cancelarConfirmacionGuardar()"
+            [disabled]="procesando">
+
+            Cancelar
+
+          </button>
+
+        </div>
+
+      </div>
+
+    </section>
+
+  </div>
+
+}
+
+<!-- ====================================== -->
+<!-- B-12.2: ELIMINAR PRESTAMO              -->
+<!-- ====================================== -->
+
+@if (prestamoEliminar) {
+
+  <div class="modal-fondo fondo-confirmacion">
+
+    <section
+      class="modal-confirmacion"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Eliminar préstamo">
+
+      <div class="modal-cabecera">
+        <h3>Confirmación</h3>
+      </div>
+
+      <div class="modal-cuerpo">
+
+        <div class="contenido-confirmacion">
+
+          <span class="icono-confirmacion">?</span>
+
+          <p>¿Seguro de Eliminar el Préstamo?</p>
+
+        </div>
+
+        <div class="datos-confirmacion">
+
+          <strong>
+            Préstamo Nro.: {{ prestamoEliminar.codp }}
+          </strong>
+
+          <span>
+            {{ prestamoEliminar.estudiante }}
+          </span>
+
+        </div>
+
+        <div class="botones-formulario">
+
+          <button
+            type="button"
+            class="btn-guardar"
+            (click)="confirmarEliminar()"
+            [disabled]="procesando">
+
+            {{ procesando
+              ? 'Procesando...'
+              : 'Aceptar' }}
+
+          </button>
+
+          <button
+            type="button"
+            class="btn-cancelar"
+            (click)="cancelarEliminar()"
+            [disabled]="procesando">
+
+            Cancelar
+
+          </button>
+
+        </div>
+
+      </div>
+
+    </section>
+
+  </div>
+
+}
+
+<!-- ====================================== -->
+<!-- B-12: COMPROBANTE                      -->
+<!-- ====================================== -->
+
+@if (comprobante) {
+
+  <div class="modal-fondo fondo-comprobante">
+
+    <section
+      class="modal-comprobante"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Comprobante de préstamo">
+
+      <div class="modal-cabecera no-imprimir">
+        <h3>Visualizar Préstamo</h3>
+      </div>
+
+      <div class="modal-cuerpo">
+
+        <div class="comprobante-impresion">
+
+          <h2>COMPROBANTE DE PRÉSTAMO</h2>
+
+          <div class="datos-comprobante">
+
+            <strong>Nro. Préstamo:</strong>
+            <span>{{ comprobante.codp }}</span>
+
+            <strong>Fecha:</strong>
+            <span>
+              {{ comprobante.fecha
+                | date:'dd/MM/yyyy' }}
+            </span>
+
+            <strong>Estudiante:</strong>
+            <span>{{ comprobante.estudiante }}</span>
+
+            <strong>Cédula:</strong>
+            <span>{{ comprobante.ci }}</span>
+
+            <strong>Fecha Inicio:</strong>
+            <span>
+              {{ comprobante.fini
+                | date:'dd/MM/yyyy' }}
+            </span>
+
+            <strong>Fecha Fin:</strong>
+            <span>
+              {{ comprobante.ffin
+                | date:'dd/MM/yyyy' }}
+            </span>
+
+            <strong>Tipo Préstamo:</strong>
+            <span>
+              {{ nombreTipo(comprobante.tipopres) }}
+            </span>
+
+            <strong>Responsable:</strong>
+            <span>{{ comprobante.login }}</span>
+
+            <strong>Estado:</strong>
+            <span>
+              {{ comprobante.estado === 1
+                ? 'Activo'
+                : 'Anulado' }}
+            </span>
+
+          </div>
+
+          <h4>DETALLE DE EJEMPLARES</h4>
+
+          <table class="tabla-detalle">
+
+            <thead>
+
+              <tr>
+                <th>Cod.Inv.</th>
+                <th>Título Ejemplar</th>
+                <th>Estado</th>
+              </tr>
+
+            </thead>
+
+            <tbody>
+
+              @for (
+                detalle of comprobante.detalles;
+                track detalle.codinv
+              ) {
+
+                <tr>
+
+                  <td>{{ detalle.codinv }}</td>
+
+                  <td class="texto-izquierda">
+                    {{ detalle.titulo }}
+                  </td>
+
+                  <td>
+                    {{
+                      nombreEstadoDetalle(
+                        detalle,
+                        comprobante.estado
+                      )
+                    }}
+                  </td>
+
+                </tr>
+
+              }
+
+            </tbody>
+
+          </table>
+
+          <p>
+            Total de ejemplares:
+            {{ comprobante.detalles.length }}
+          </p>
+
+        </div>
+
+        <div class="botones-formulario no-imprimir">
+
+          <button
+            type="button"
+            class="btn-guardar"
+            (click)="imprimirComprobante()">
+
+            Imprimir
+
+          </button>
+
+          <button
+            type="button"
+            class="btn-cancelar"
+            (click)="cerrarComprobante()">
+
+            Cerrar
+
+          </button>
+
+        </div>
+
+      </div>
+
+    </section>
+
+  </div>
+
+}

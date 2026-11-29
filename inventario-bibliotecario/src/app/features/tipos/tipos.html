@@ -1,0 +1,351 @@
+
+<section class="gestion-tipos">
+
+  <h2>GESTIÓN DE TIPOS</h2>
+
+  <!-- B-8: Búsqueda y filtros -->
+  <div class="barra-herramientas">
+
+    <div class="grupo-busqueda">
+      <label for="buscarTipo">Filtro:</label>
+
+      <input
+        id="buscarTipo"
+        type="text"
+        [(ngModel)]="textoBusqueda"
+        (keyup.enter)="buscar()"
+        placeholder="Ingrese el nombre del tipo"
+      />
+    </div>
+
+    <div class="grupo-estados">
+
+      <label class="opcion-estado">
+        <input
+          type="radio"
+          name="estadoTipo"
+          value="activos"
+          [(ngModel)]="filtroEstado"
+          (ngModelChange)="cambiarFiltro()"
+        />
+        Activos
+      </label>
+
+      <label class="opcion-estado">
+        <input
+          type="radio"
+          name="estadoTipo"
+          value="bajas"
+          [(ngModel)]="filtroEstado"
+          (ngModelChange)="cambiarFiltro()"
+        />
+        Bajas
+      </label>
+
+      <label class="opcion-estado">
+        <input
+          type="radio"
+          name="estadoTipo"
+          value="todos"
+          [(ngModel)]="filtroEstado"
+          (ngModelChange)="cambiarFiltro()"
+        />
+        Todos
+      </label>
+
+    </div>
+
+    <button
+      type="button"
+      class="btn-nuevo"
+      (click)="nuevoTipo()"
+    >
+      + Adicionar tipo
+    </button>
+
+  </div>
+
+  <!-- Mensajes -->
+  <p
+    *ngIf="mensajeError && !mostrarFormulario"
+    class="mensaje-error"
+  >
+    {{ mensajeError }}
+  </p>
+
+  <p *ngIf="cargando" class="mensaje-info">
+    Cargando tipos...
+  </p>
+
+  <!-- B-8: Tabla -->
+  <div class="contenedor-tabla" *ngIf="!cargando">
+
+    <table class="tabla-tipos">
+
+      <thead>
+        <tr>
+          <th>N°</th>
+          <th>Nombre del tipo</th>
+          <th>Con Documento</th>
+          <th>Estado</th>
+          <th>M</th>
+          <th>B</th>
+          <th>H</th>
+        </tr>
+      </thead>
+
+      <tbody>
+
+        <tr *ngFor="let tipo of tiposPaginados; let i = index">
+
+          <td>
+            {{ (paginaActual - 1) * registrosPorPagina + i + 1 }}
+          </td>
+
+          <td class="celda-nombre">
+            {{ tipo.nombre }}
+          </td>
+
+          <td>
+            {{ tipo.sw === 1 ? 'Sí' : 'No' }}
+          </td>
+
+          <td>
+            <span
+              class="estado"
+              [class.activo]="tipo.estado === 1"
+              [class.baja]="tipo.estado === 0"
+            >
+              {{ tipo.estado === 1 ? '● Activo' : '● Baja' }}
+            </span>
+          </td>
+
+          <!-- Modificar -->
+          <td>
+            <button
+              type="button"
+              class="btn-icono btn-editar"
+              [disabled]="tipo.estado !== 1"
+              (click)="editarTipo(tipo)"
+              title="Modificar tipo"
+              aria-label="Modificar tipo"
+            >
+              ✎
+            </button>
+          </td>
+
+          <!-- Dar de baja -->
+          <td>
+            <button
+              type="button"
+              class="btn-icono btn-eliminar"
+              [disabled]="tipo.estado !== 1"
+              (click)="solicitarEliminar(tipo)"
+              title="Dar de baja"
+              aria-label="Dar de baja"
+            >
+              ✕
+            </button>
+          </td>
+
+          <!-- Habilitar -->
+          <td>
+            <button
+              type="button"
+              class="btn-icono btn-habilitar"
+              [disabled]="tipo.estado !== 0"
+              (click)="solicitarHabilitar(tipo)"
+              title="Habilitar tipo"
+              aria-label="Habilitar tipo"
+            >
+              ✓
+            </button>
+          </td>
+
+        </tr>
+
+        <tr *ngIf="tiposPaginados.length === 0">
+          <td colspan="7" class="sin-registros">
+            No existen tipos para mostrar.
+          </td>
+        </tr>
+
+      </tbody>
+
+    </table>
+
+  </div>
+
+  <!-- Paginación -->
+  <div class="paginacion" *ngIf="!cargando">
+
+    <span>
+      Registros encontrados: {{ tiposFiltrados.length }}
+    </span>
+
+    <div class="controles-paginacion">
+
+      <button
+        type="button"
+        (click)="paginaAnterior()"
+        [disabled]="paginaActual === 1"
+      >
+        Anterior
+      </button>
+
+      <span>
+        Página {{ paginaActual }} de {{ totalPaginas }}
+      </span>
+
+      <button
+        type="button"
+        (click)="paginaSiguiente()"
+        [disabled]="paginaActual === totalPaginas"
+      >
+        Siguiente
+      </button>
+
+    </div>
+
+  </div>
+
+</section>
+
+<!-- =====================================
+     B-8.1 / B-8.2
+     ADICIONAR Y MODIFICAR TIPO
+     ===================================== -->
+
+<div class="fondo-modal" *ngIf="mostrarFormulario">
+
+  <div
+    class="ventana-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="tituloFormularioTipo"
+  >
+
+    <div class="modal-cabecera">
+      <h3 id="tituloFormularioTipo">
+        {{ codigoEdicion === null
+          ? 'ADICIONAR TIPO'
+          : 'MODIFICAR TIPO' }}
+      </h3>
+    </div>
+
+    <form
+      class="modal-cuerpo"
+      (ngSubmit)="solicitarGuardar()"
+    >
+
+      <label for="nombreTipo">
+        Nombre del Tipo:
+      </label>
+
+      <input
+        id="nombreTipo"
+        type="text"
+        name="nombreTipo"
+        [(ngModel)]="nombreFormulario"
+        maxlength="40"
+        required
+        autocomplete="off"
+      />
+
+      <!-- Campo SW de PostgreSQL -->
+      <label class="casilla-documento">
+        <input
+          type="checkbox"
+          name="conDocumento"
+          [(ngModel)]="conDocumento"
+        />
+        Con Documento
+      </label>
+
+      <p *ngIf="mensajeError" class="mensaje-error">
+        {{ mensajeError }}
+      </p>
+
+      <div class="botones-modal">
+
+        <button
+          type="submit"
+          class="btn-guardar"
+          [disabled]="procesando"
+        >
+          Guardar
+        </button>
+
+        <button
+          type="button"
+          class="btn-cancelar"
+          [disabled]="procesando"
+          (click)="cancelarFormulario()"
+        >
+          Cancelar
+        </button>
+
+      </div>
+
+    </form>
+
+  </div>
+
+</div>
+
+<!-- =====================================
+     B-5: CONFIRMACIÓN
+     ===================================== -->
+
+<div
+  class="fondo-modal fondo-confirmacion"
+  *ngIf="mostrarConfirmacion"
+>
+
+  <div
+    class="ventana-modal modal-confirmacion"
+    role="alertdialog"
+    aria-modal="true"
+    aria-labelledby="tituloConfirmacionTipo"
+    aria-describedby="mensajeConfirmacionTipo"
+  >
+
+    <div class="modal-cabecera">
+      <h3 id="tituloConfirmacionTipo">
+        CONFIRMACIÓN
+      </h3>
+    </div>
+
+    <div class="modal-cuerpo">
+
+      <p id="mensajeConfirmacionTipo">
+        {{ mensajeConfirmacion }}
+      </p>
+
+      <div class="botones-modal">
+
+        <button
+          type="button"
+          class="btn-guardar"
+          [disabled]="procesando"
+          (click)="confirmarAccion()"
+        >
+          {{ procesando ? 'Procesando...' : 'Aceptar' }}
+        </button>
+
+        <button
+          type="button"
+          class="btn-cancelar"
+          [disabled]="procesando"
+          (click)="cancelarConfirmacion()"
+        >
+          Cancelar
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>

@@ -1,0 +1,689 @@
+/* ==========================================
+   B-12: CONTENEDOR PRINCIPAL
+   ========================================== */
+
+:host {
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+
+.gestion-prestamos {
+  width: 100%;
+  padding: 20px;
+  box-sizing: border-box;
+  color: #263238;
+}
+
+.cabecera-prestamos {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.cabecera-prestamos h2 {
+  margin: 0;
+  font-size: 22px;
+  color: #263238;
+}
+
+/* ==========================================
+   BOTONES
+   ========================================== */
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-nuevo,
+.btn-guardar,
+.btn-cancelar {
+  border: none;
+  border-radius: 5px;
+  padding: 10px 18px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.btn-nuevo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  background: #16803c;
+  color: white;
+  white-space: nowrap;
+}
+
+.btn-nuevo span {
+  font-size: 20px;
+  line-height: 16px;
+}
+
+.btn-nuevo:hover:not(:disabled) {
+  background: #126b32;
+}
+
+.btn-guardar {
+  background: #1976d2;
+  color: white;
+}
+
+.btn-guardar:hover:not(:disabled) {
+  background: #1565c0;
+}
+
+.btn-cancelar {
+  background: #e2e8f0;
+  color: #263238;
+}
+
+.btn-cancelar:hover:not(:disabled) {
+  background: #cbd5e1;
+}
+
+/* ==========================================
+   FILTROS EN UNA SOLA FILA
+   ========================================== */
+
+.contenedor-filtros {
+  width: 100%;
+  overflow-x: auto;
+  margin-bottom: 20px;
+}
+
+.barra-herramientas {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: nowrap;
+  gap: 10px;
+  min-width: 680px;
+}
+
+.grupo-fecha,
+.grupo-estudiante {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.grupo-fecha {
+  flex: 0 0 135px;
+}
+
+.grupo-estudiante {
+  flex: 1 1 150px;
+  min-width: 120px;
+  max-width: 260px;
+}
+
+.grupo-fecha label,
+.grupo-estudiante label {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+input[type="text"],
+input[type="date"],
+select {
+  width: 100%;
+  min-width: 0;
+  height: 40px;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 5px;
+  background: white;
+  color: #263238;
+  font-family: inherit;
+  font-size: 14px;
+}
+
+input:focus,
+select:focus {
+  outline: none;
+  border-color: #1976d2;
+}
+
+input[type="radio"] {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: #1976d2;
+  cursor: pointer;
+}
+
+.grupo-estados {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 10px;
+  min-height: 40px;
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+.grupo-estados label,
+.grupo-tipos label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+/* ==========================================
+   TABLAS
+   ========================================== */
+
+.contenedor-tabla {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.tabla-prestamos,
+.tabla-detalle,
+.tabla-formulario {
+  width: 100%;
+  border-collapse: collapse;
+  background: white;
+  font-size: 14px;
+}
+
+.tabla-prestamos {
+  min-width: 850px;
+}
+
+.tabla-detalle {
+  min-width: 420px;
+}
+
+.tabla-formulario {
+  min-width: 400px;
+}
+
+.tabla-prestamos th,
+.tabla-prestamos td,
+.tabla-detalle th,
+.tabla-detalle td,
+.tabla-formulario th,
+.tabla-formulario td {
+  border: 1px solid #b0bec5;
+  padding: 10px 12px;
+  text-align: center;
+  vertical-align: middle;
+}
+
+.tabla-prestamos th,
+.tabla-detalle th,
+.tabla-formulario th {
+  background: #e3eaf2;
+  color: #263238;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.tabla-prestamos tbody tr:nth-child(even),
+.tabla-detalle tbody tr:nth-child(even),
+.tabla-formulario tbody tr:nth-child(even) {
+  background: #f5f8fc;
+}
+
+.tabla-prestamos tbody tr:hover,
+.tabla-detalle tbody tr:hover {
+  background: #eaf3ff;
+}
+
+.tabla-prestamos tbody tr.fila-seleccionada {
+  background: #dbeafe;
+}
+
+td.texto-izquierda {
+  text-align: left;
+}
+
+.tabla-prestamos td:nth-child(3),
+.tabla-prestamos td:nth-child(5),
+.tabla-prestamos td:nth-child(6) {
+  white-space: nowrap;
+}
+
+/* ==========================================
+   ESTADOS E ICONOS
+   ========================================== */
+
+.estado-activo {
+  color: #16803c;
+  font-weight: 600;
+}
+
+.estado-baja {
+  color: #c62828;
+  font-weight: 600;
+}
+
+.estado-prestado {
+  color: #b45309;
+  font-weight: 600;
+}
+
+.tabla-prestamos .estado-activo,
+.tabla-prestamos .estado-baja {
+  font-size: 20px;
+}
+
+.btn-icono {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: transparent;
+  padding: 5px 8px;
+  font-size: 23px;
+  line-height: 1;
+}
+
+.btn-icono svg {
+  width: 20px;
+  height: 20px;
+}
+
+.btn-icono.eliminar {
+  color: #c62828;
+}
+
+.btn-icono.visualizar,
+.btn-icono.adicionar-fila {
+  color: #1976d2;
+}
+
+.btn-icono:hover:not(:disabled) {
+  background: #e2e8f0;
+  border-radius: 5px;
+}
+
+/* ==========================================
+   PAGINACION
+   ========================================== */
+
+.paginacion {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 18px;
+  font-size: 14px;
+}
+
+.controles-paginacion {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.controles-paginacion button {
+  min-width: 38px;
+  height: 35px;
+  border: none;
+  border-radius: 4px;
+  background: #e8eef5;
+  color: #263238;
+  font-size: 14px;
+}
+
+.controles-paginacion button.pagina-activa {
+  background: #1976d2;
+  color: white;
+}
+
+.controles-paginacion button:hover:not(:disabled):not(.pagina-activa) {
+  background: #dbeafe;
+}
+
+/* ==========================================
+   DETALLE INFERIOR
+   ========================================== */
+
+.detalle-prestamo {
+  width: 90%;
+  margin: 32px auto 0;
+}
+
+.detalle-prestamo h3 {
+  text-align: center;
+  font-size: 17px;
+  margin: 0 0 16px;
+}
+
+.informacion-seleccion {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+  font-size: 14px;
+}
+
+.tabla-detalle th:first-child {
+  width: 110px;
+}
+
+.tabla-detalle th:last-child {
+  width: 140px;
+}
+
+.total-detalle {
+  margin-top: 12px;
+  font-size: 14px;
+}
+
+/* ==========================================
+   VENTANAS MODALES
+   ========================================== */
+
+.modal-fondo {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.45);
+  box-sizing: border-box;
+}
+
+.modal-prestamo,
+.modal-confirmacion,
+.modal-comprobante {
+  width: 100%;
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  background: #f8fafc;
+  border-radius: 7px;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.22);
+}
+
+.modal-prestamo {
+  max-width: 680px;
+}
+
+.modal-confirmacion {
+  max-width: 420px;
+}
+
+.modal-comprobante {
+  max-width: 760px;
+}
+
+.modal-cabecera {
+  padding: 16px 22px;
+  background: #edf2f7;
+  border-bottom: 0.5px solid #333333;
+}
+
+.modal-cabecera h3 {
+  margin: 0;
+  color: #263238;
+  font-size: 18px;
+}
+
+.modal-cuerpo {
+  padding: 22px;
+  background: #f8fafc;
+  color: #263238;
+}
+
+/* ==========================================
+   FORMULARIO NUEVO PRESTAMO
+   ========================================== */
+
+.formulario-prestamo {
+  display: grid;
+  grid-template-columns: 130px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+}
+
+.formulario-prestamo > label {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.grupo-tipos {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 18px;
+  min-height: 40px;
+}
+
+.titulo-detalle-formulario {
+  margin: 24px 0 12px;
+  font-size: 15px;
+  text-align: center;
+}
+
+.tabla-formulario td {
+  padding: 7px;
+}
+
+.tabla-formulario th:first-child,
+.tabla-formulario th:last-child {
+  width: 38px;
+}
+
+.tabla-formulario th:nth-child(2) {
+  width: 80px;
+}
+
+.botones-formulario {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+/* ==========================================
+   CONFIRMACIONES B-5
+   ========================================== */
+
+.fondo-confirmacion {
+  z-index: 1200;
+}
+
+.contenido-confirmacion {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.contenido-confirmacion p {
+  margin: 0;
+  font-size: 15px;
+}
+
+.icono-confirmacion {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border: 2px solid #1976d2;
+  border-radius: 50%;
+  color: #1976d2;
+  font-size: 28px;
+  font-weight: 600;
+}
+
+.datos-confirmacion {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 15px;
+  font-size: 14px;
+}
+
+/* ==========================================
+   MENSAJES
+   ========================================== */
+
+.mensaje-error,
+.mensaje-exito,
+.mensaje-aviso {
+  padding: 11px 14px;
+  margin-bottom: 15px;
+  border-radius: 5px;
+  font-size: 14px;
+}
+
+.mensaje-error {
+  color: #991b1b;
+  background: #fee2e2;
+  border: 1px solid #fecaca;
+}
+
+.mensaje-exito {
+  color: #166534;
+  background: #dcfce7;
+  border: 1px solid #bbf7d0;
+}
+
+.mensaje-aviso {
+  color: #92400e;
+  background: #fef3c7;
+  border: 1px solid #fde68a;
+  margin-top: 12px;
+}
+
+/* ==========================================
+   COMPROBANTE DE PRESTAMO
+   ========================================== */
+
+.fondo-comprobante {
+  z-index: 1100;
+}
+
+.comprobante-impresion {
+  background: white;
+  padding: 20px;
+  border: 1px solid #cbd5e1;
+}
+
+.comprobante-impresion h2 {
+  margin: 0 0 25px;
+  font-size: 20px;
+  text-align: center;
+}
+
+.comprobante-impresion h4 {
+  text-align: center;
+  margin: 24px 0 12px;
+  font-size: 15px;
+}
+
+.datos-comprobante {
+  display: grid;
+  grid-template-columns: 140px minmax(0, 1fr);
+  gap: 10px;
+  font-size: 14px;
+}
+
+.comprobante-impresion p {
+  font-size: 14px;
+  margin-top: 15px;
+}
+
+/* ==========================================
+   RESPONSIVIDAD
+   ========================================== */
+
+@media (max-width: 600px) {
+
+  .gestion-prestamos {
+    padding: 12px;
+  }
+
+  .cabecera-prestamos {
+    flex-wrap: wrap;
+  }
+
+  .detalle-prestamo {
+    width: 90%;
+  }
+
+  .modal-cuerpo {
+    padding: 16px;
+  }
+
+  .formulario-prestamo {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .datos-comprobante {
+    grid-template-columns: 110px minmax(0, 1fr);
+  }
+
+  .comprobante-impresion {
+    padding: 12px;
+    overflow-x: auto;
+  }
+}
+
+/* ==========================================
+   IMPRESION
+   ========================================== */
+
+@media print {
+
+  .gestion-prestamos,
+  .no-imprimir {
+    display: none !important;
+  }
+
+  .fondo-comprobante {
+    position: absolute;
+    inset: 0;
+    display: block;
+    padding: 0;
+    background: white;
+  }
+
+  .modal-comprobante {
+    max-width: none;
+    max-height: none;
+    overflow: visible;
+    box-shadow: none;
+    border-radius: 0;
+  }
+
+  .modal-comprobante .modal-cuerpo {
+    padding: 0;
+    background: white;
+  }
+
+  .comprobante-impresion {
+    border: none;
+    padding: 10px;
+    overflow: visible;
+  }
+
+  .comprobante-impresion table {
+    min-width: 0;
+  }
+
+  .comprobante-impresion tr {
+    break-inside: avoid;
+  }
+}

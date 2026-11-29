@@ -1,0 +1,256 @@
+<!-- =========================================
+     ICONO DEL USUARIO
+     ========================================= -->
+
+<button
+  class="boton-usuario"
+  (click)="abrirVentana()"
+  aria-label="Opciones del usuario">
+
+  <span class="avatar-pequeno">
+    👤
+  </span>
+
+</button>
+
+
+<!-- =========================================
+     VENTANA DEL USUARIO
+     ========================================= -->
+
+@if (mostrarVentana) {
+
+  <!-- FONDO PARA DETECTAR CLIC FUERA -->
+
+  <div
+    class="usuario-overlay"
+    (click)="cerrarVentanaPorFondo($event)">
+
+    <div
+      class="ventana-usuario"
+      (click)="$event.stopPropagation()">
+
+
+      <!-- FOTO + NOMBRE -->
+
+      <div class="informacion-usuario">
+
+        <div class="foto-container">
+
+          <div class="foto-usuario">
+
+            @if (fotoUsuarioUrl) {
+
+              <img
+                [src]="fotoUsuarioUrl"
+                alt="Fotografía del usuario"
+                class="imagen-usuario"
+                (error)="liberarFotoUsuario()">
+
+            } @else {
+
+              👤
+
+            }
+
+            <button
+              type="button"
+              class="cambiar-foto"
+              (click)="abrirModificarFoto()">
+              Cambiar foto
+            </button>
+          </div>
+        </div>
+
+        <!-- NOMBRE -->
+
+        @if (conectado) {
+
+          <div class="nombre-usuario">
+
+            {{ nombreUsuario }}
+
+          </div>
+
+        }
+
+      </div>
+
+
+      <!-- =================================
+           CONECTAR / DESCONECTAR
+           ================================= -->
+
+      <div class="zona-conexion">
+
+        @if (conectado) {
+
+          <button
+            type="button"
+            class="boton-conexion"
+            (click)="cambiarConexion()">
+
+            Desconectarse
+
+          </button>
+
+        } @else {
+
+          <button
+            type="button"
+            class="boton-conexion"
+            (click)="cambiarConexion()">
+
+            Conectarse
+
+          </button>
+
+        }
+
+      </div>
+
+    </div>
+
+  </div>
+
+}
+
+<!-- =========================================
+     B-3.2 MODIFICAR FOTO
+     ========================================= -->
+
+@if (mostrarModificarFoto) {
+
+  <div class="modificar-foto-overlay">
+
+    <div class="ventana-modificar-foto">
+
+      <!-- TÍTULO -->
+
+      <div class="titulo-modificar-foto">
+
+        Modificar Foto
+
+      </div>
+
+
+      <!-- CONTENIDO -->
+
+      <div class="contenido-modificar-foto">
+
+        <label class="etiqueta-nueva-foto">
+          Nueva Foto:
+        </label>
+
+        <div class="selector-foto">
+
+          <!-- Nombre del archivo -->
+          <input
+            type="text"
+            class="nombre-archivo"
+            [value]="nombreArchivoFoto"
+            readonly>
+
+
+          <!-- Botón visible -->
+          <label class="boton-browse">
+
+            Browse
+           
+            <input
+              type="file"
+              accept=".jpg,.jpeg,.png"
+              class="input-archivo"
+              (change)="seleccionarFoto($event)">
+
+
+          </label>
+
+        </div>
+
+      </div>
+
+
+      <!-- BOTONES -->
+
+      <div class="acciones-modificar-foto">
+   
+        <button
+          type="button"
+          class="boton-modificar-foto"
+          [disabled]="guardandoFoto"
+          (click)="modificarFoto()">
+
+          {{ guardandoFoto ? 'Modificando...' : 'Modificar' }}
+
+        </button>
+
+
+        <button
+          type="button"
+          class="boton-cancelar-foto"
+          (click)="cerrarModificarFoto()">
+
+          Cancelar
+
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+}
+<!-- =========================================
+     LOGIN
+     ========================================= -->
+
+@if (mostrarLogin) {
+
+  <div
+    class="login-overlay"
+    (click)="cerrarLoginPorFondo($event)">
+
+    <app-login
+      (cerrarLogin)="cerrarLogin()"
+      (click)="$event.stopPropagation()">
+    </app-login>
+
+  </div>
+
+}
+
+
+<!-- B-3.2: MENSAJES MODALES -->
+
+@if (mostrarMensajeFoto) {
+
+  <div class="modificar-foto-overlay">
+
+    <div class="ventana-modificar-foto">
+
+      <div class="titulo-modificar-foto">
+        {{ tituloMensajeFoto }}
+      </div>
+
+      <div class="contenido-modificar-foto">
+        <p>{{ textoMensajeFoto }}</p>
+      </div>
+
+      <div class="acciones-modificar-foto">
+
+        <button
+          type="button"
+          class="boton-cancelar-foto"
+          (click)="cerrarMensajeFoto()">
+          Aceptar
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+}

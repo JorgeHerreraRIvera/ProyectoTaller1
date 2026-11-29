@@ -1,0 +1,760 @@
+/* ==========================================
+   CONTENEDOR GENERAL
+   ========================================== */
+
+.personal-contenedor {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+
+/* ==========================================
+   ENCABEZADO
+   ========================================== */
+
+.personal-encabezado {
+  display: flex;
+
+  justify-content: space-between;
+  align-items: center;
+
+  gap: 20px;
+
+  margin-bottom: 20px;
+}
+
+.personal-encabezado h2 {
+  margin: 0;
+
+  font-size: 24px;
+}
+
+
+/* ==========================================
+   BOTÓN ADICIONAR
+   ========================================== */
+
+.boton-adicionar {
+  padding: 10px 16px;
+
+  border: none;
+  border-radius: 5px;
+
+  cursor: pointer;
+
+  font-size: 14px;
+
+  background-color: #2563eb;
+  color: white;
+}
+
+.boton-adicionar:hover {
+  background-color: #1d4ed8;
+}
+
+
+/* ==========================================
+   FILTROS
+   ========================================== */
+
+.personal-filtros {
+  display: flex;
+
+  align-items: end;
+
+  gap: 40px;
+
+  margin-bottom: 20px;
+
+  flex-wrap: wrap;
+}
+
+.filtro-busqueda {
+  display: flex;
+  flex-direction: column;
+
+  flex: 1;
+
+  min-width: 220px;
+}
+
+.filtro {
+  display: flex;
+  flex-direction: column;
+
+  min-width: 150px;
+}
+
+.personal-filtros label {
+  margin-bottom: 5px;
+
+  font-size: 13px;
+
+  font-weight: bold;
+}
+
+.personal-filtros input,
+.personal-filtros select {
+  height: 36px;
+
+  padding: 0 10px;
+
+  box-sizing: border-box;
+
+  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+
+  background-color: white;
+
+  font-size: 14px;
+}
+
+
+/* ==========================================
+   CONTENEDOR TABLA
+   ========================================== */
+
+.tabla-contenedor {
+  width: 100%;
+
+  overflow-x: auto;
+}
+
+
+/* ==========================================
+   TABLA
+   ========================================== */
+
+.tabla-personas {
+  width: 100%;
+
+  border-collapse: collapse;
+
+  background-color: white;
+}
+
+.tabla-personas th,
+.tabla-personas td {
+  padding: 10px;
+
+  border: 1px solid #555;
+
+  text-align: left;
+
+  vertical-align: middle;
+}
+
+.tabla-personas th {
+  background-color: #f3f4f6;
+
+  font-size: 13px;
+
+  font-weight: bold;
+}
+
+.tabla-personas td {
+  font-size: 14px;
+}
+
+.tabla-personas tbody tr:hover {
+  background-color: #f9fafb;
+}
+
+/* ==========================================
+   COLUMNAS B-4
+   ========================================== */
+
+.columna-numero {
+  width: 42px;
+
+  text-align: center !important;
+}
+
+.columna-foto {
+  width: 65px;
+
+  text-align: center !important;
+}
+
+.columna-estado {
+  width: 65px;
+
+  text-align: center !important;
+}
+
+.columna-icono {
+  width: 42px;
+
+  text-align: center !important;
+}
+
+.icono-estado {
+  font-size: 19px;
+}
+
+
+/* ==========================================
+   FOTO
+   ========================================== */
+
+.columna-foto {
+  width: 65px;
+
+  text-align: center !important;
+}
+
+.foto-defecto,
+.foto-texto {
+  display: inline-flex;
+
+  width: 38px;
+  height: 38px;
+
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 50%;
+
+  background-color: #e5e7eb;
+
+  font-size: 20px;
+}
+
+
+/* ==========================================
+   ESTADOS
+   ========================================== */
+
+.estado-activo {
+  font-weight: bold;
+}
+
+.estado-baja {
+  font-weight: bold;
+}
+
+
+/* ==========================================
+   ACCIONES
+   ========================================== */
+
+.acciones {
+  white-space: nowrap;
+}
+
+.boton-accion {
+  margin-right: 5px;
+
+  padding: 6px 8px;
+
+  border: none;
+  border-radius: 4px;
+
+  background-color: transparent;
+
+  cursor: pointer;
+
+  font-size: 16px;
+}
+
+.boton-accion:hover {
+  background-color: #e5e7eb;
+}
+
+
+/* ==========================================
+   SIN REGISTROS
+   ========================================== */
+
+.sin-registros {
+  padding: 25px !important;
+
+  text-align: center !important;
+}
+
+
+/* ==========================================
+   OPCIONES DE ESTADO
+   ========================================== */
+
+.filtro-estados {
+  display: flex;
+
+  align-items: center;
+
+  gap: 12px;
+}
+
+.opcion-estado {
+  display: flex;
+
+  align-items: center;
+
+  gap: 4px;
+
+  font-size: 13px;
+
+  white-space: nowrap;
+
+  cursor: pointer;
+}
+
+.opcion-estado input {
+  margin: 0;
+
+  cursor: pointer;
+}
+
+/* ==========================================
+   RESPONSIVE
+   ========================================== */
+
+
+@media (max-width: 768px) {
+
+  .personal-encabezado {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .boton-adicionar {
+    width: 100%;
+  }
+
+  .personal-filtros {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .filtro,
+  .filtro-busqueda {
+    width: 100%;
+  }
+
+}
+
+
+/* ==========================================
+   B-4.1 VENTANA ADICIONAR NUEVA PERSONA
+   ========================================== */
+
+.personal-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  padding: 15px;
+  box-sizing: border-box;
+
+  background-color: rgba(0, 0, 0, 0.45);
+}
+
+.personal-modal {
+  width: 100%;
+  max-width: 560px;
+  max-height: 90vh;
+  overflow-y: auto;
+
+  background-color: white;
+  border-radius: 6px;
+
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
+}
+
+.personal-modal-titulo {
+  padding: 15px 20px;
+
+  background-color: #f5f5f5;
+
+  font-size: 18px;
+  font-weight: bold;
+}
+
+.personal-modal-contenido {
+  padding: 20px;
+}
+
+.personal-campo {
+  display: grid;
+  grid-template-columns: 125px 1fr;
+  align-items: center;
+  gap: 12px;
+
+  margin-bottom: 14px;
+}
+
+.personal-campo > label {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.personal-campo > input,
+.personal-campo > select {
+  width: 100%;
+  min-width: 0;
+  height: 36px;
+
+  padding: 6px 10px;
+  box-sizing: border-box;
+
+  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+
+  font-size: 14px;
+}
+
+.personal-campo input[type="file"] {
+  height: auto;
+}
+
+.personal-genero {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.personal-genero label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+
+  font-size: 14px;
+  cursor: pointer;
+}
+
+/* TELÉFONOS */
+
+.personal-telefonos {
+  margin-top: 20px;
+
+  padding: 12px;
+
+  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+}
+
+.personal-telefonos-titulo {
+  margin-bottom: 10px;
+
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.personal-agregar-telefono {
+  padding: 5px 14px;
+
+  border: 1px solid #94a3b8;
+  border-radius: 4px;
+
+  background-color: #f1f5f9;
+
+  font-size: 20px;
+  cursor: pointer;
+}
+
+/* BOTONES */
+
+.personal-modal-acciones {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+
+  padding: 15px 20px;
+
+  background-color: #f5f5f5;
+}
+
+.personal-boton-guardar,
+.personal-boton-cancelar {
+  padding: 9px 20px;
+
+  border: none;
+  border-radius: 4px;
+
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.personal-boton-guardar {
+  background-color: #2563eb;
+  color: white;
+}
+
+.personal-boton-cancelar {
+  background-color: #e5e7eb;
+  color: #111827;
+}
+
+/* PANTALLAS PEQUEÑAS */
+
+@media (max-width: 480px) {
+
+  .personal-campo {
+    grid-template-columns: 1fr;
+    gap: 5px;
+  }
+
+  .personal-modal-acciones {
+    justify-content: center;
+  }
+
+}
+
+
+/* ==========================================
+   B-4.1 SELECTOR DE FOTOGRAFÍA
+   ========================================== */
+
+.personal-foto-selector {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.personal-foto-nombre {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  height: 36px;
+  box-sizing: border-box;
+  padding: 6px 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+  background-color: #fff;
+  font-size: 13px;
+}
+
+.personal-foto-browse {
+  flex-shrink: 0;
+  height: 36px;
+  padding: 0 14px;
+  border: 1px solid #94a3b8;
+  border-radius: 4px;
+  background-color: #e5e7eb;
+  cursor: pointer;
+}
+
+.personal-foto-browse:hover {
+  background-color: #d1d5db;
+}
+
+.personal-foto-oculta {
+  display: none;
+}
+
+
+/* B-4.1: Campos de teléfonos */
+
+.personal-telefono-fila {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.personal-telefono-fila input {
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+  padding: 6px 10px;
+  box-sizing: border-box;
+  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+  font-size: 14px;
+}
+
+.personal-eliminar-telefono {
+  width: 32px;
+  height: 32px;
+  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+  background-color: #f3f4f6;
+  cursor: pointer;
+  font-size: 20px;
+}
+
+.personal-agregar-telefono {
+  min-width: 34px;
+  height: 32px;
+  padding: 0 8px;
+  font-size: 20px;
+}
+
+
+
+/* ==========================================
+   VENTANA DE MENSAJES
+   ========================================== */
+
+.personal-mensaje {
+  width: 100%;
+  max-width: 360px;
+  padding: 22px;
+  box-sizing: border-box;
+
+  background-color: white;
+  border-radius: 6px;
+
+  text-align: center;
+
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
+}
+
+.personal-mensaje h3 {
+  margin-top: 0;
+  font-size: 18px;
+}
+
+.personal-mensaje p {
+  margin: 18px 0;
+  font-size: 14px;
+}
+
+.personal-mensaje button {
+  padding: 9px 24px;
+  border: none;
+  border-radius: 4px;
+
+  background-color: #2563eb;
+  color: white;
+
+  cursor: pointer;
+}
+
+
+/* ==========================================
+   B-5 VENTANA DE CONFIRMACIÓN
+   ========================================== */
+
+.personal-confirmacion {
+  width: 100%;
+  max-width: 380px;
+  box-sizing: border-box;
+
+  background-color: white;
+  border-radius: 6px;
+  overflow: hidden;
+
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
+}
+
+.personal-confirmacion-titulo {
+  padding: 14px 18px;
+
+  background-color: #f5f5f5;
+
+  font-size: 17px;
+  font-weight: bold;
+}
+
+.personal-confirmacion-texto {
+  padding: 25px 18px;
+
+  text-align: center;
+  font-size: 15px;
+}
+
+.personal-confirmacion-botones {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+
+  padding: 14px;
+
+  background-color: #f5f5f5;
+}
+
+.personal-confirmar-aceptar,
+.personal-confirmar-cancelar {
+  padding: 9px 22px;
+
+  border: none;
+  border-radius: 4px;
+
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.personal-confirmar-aceptar {
+  background-color: #2563eb;
+  color: white;
+}
+
+.personal-confirmar-cancelar {
+  background-color: #e5e7eb;
+  color: #111827;
+}
+
+
+
+/* Mostrar mensajes por encima de otros formularios */
+.personal-modal-overlay:has(.personal-mensaje) {
+  z-index: 1100;
+}
+
+
+/* Confirmación encima del formulario de modificación */
+.personal-overlay-confirmacion {
+  z-index: 1050;
+}
+
+/* ==========================================
+   B-4.5 DATOS DE ACCESO
+   ========================================== */
+
+.personal-modal-acceso {
+  max-width: 520px;
+}
+
+.personal-acceso-persona {
+  padding: 12px 14px;
+  margin-bottom: 22px;
+
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 4px;
+}
+
+.personal-acceso-subtitulo {
+  margin-bottom: 8px;
+
+  font-size: 12px;
+  font-weight: bold;
+  color: #475569;
+}
+
+.personal-acceso-nombre {
+  font-size: 15px;
+  font-weight: 600;
+  color: #111827;
+}
+
+.personal-modal-acceso .personal-campo {
+  grid-template-columns: 155px minmax(0, 1fr);
+}
+
+@media (max-width: 480px) {
+  .personal-modal-acceso .personal-campo {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* B-4.5 Ícono de acceso asignado */
+
+.personal-icono-acceso-asignado {
+  color: #16a34a;
+  font-size: 19px;
+}
+
+/* Confirmación B-4.5 por encima del formulario */
+
+.personal-modal-overlay.personal-overlay-confirmacion {
+  z-index: 1050;
+}
+
+

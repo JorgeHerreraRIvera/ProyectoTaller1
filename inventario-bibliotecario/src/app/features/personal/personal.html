@@ -1,0 +1,1238 @@
+<div class="personal-contenedor">
+
+  <!-- ==========================================
+       ENCABEZADO B-4
+       ========================================== -->
+
+  <div class="personal-encabezado">
+
+    <h2>Gestión Usuarios</h2>
+
+    <button
+      type="button"
+      class="boton-adicionar"
+      (click)="abrirFormulario()">
+      + Adicionar Nuevo Personal
+    </button>
+
+
+  </div>
+
+
+  <!-- ==========================================
+       FILTROS
+       ========================================== -->
+
+  <div class="personal-filtros">
+
+    <!-- ======================================
+        1. FILTRO
+        ====================================== -->
+
+    <div class="filtro-busqueda">
+
+      <label>
+        Filtro:
+      </label>
+
+      <input
+        type="text"
+        placeholder="Nombre y apellidos">
+
+    </div>
+
+
+    <!-- ======================================
+        2. TIPO PERSONAL
+        ====================================== -->
+
+    <div class="filtro">
+
+      <label>
+        Tipo Personal:
+      </label>
+
+      <select>
+
+        <option value="A">
+          Administrativo
+        </option>
+
+        <option value="P">
+          Público
+        </option>
+
+        <option value="todos">
+          Todos
+        </option>
+
+      </select>
+
+    </div>
+
+
+    <!-- ======================================
+        3. ESTADO
+        ====================================== -->
+
+    
+      <div class="filtro-estados">
+
+        <label class="opcion-estado">
+          <input
+            type="radio"
+            name="estadoPersona"
+            value="1"
+            [checked]="estadoSeleccionado === '1'"
+            (change)="estadoSeleccionado = '1'">
+          Activos
+        </label>
+
+        <label class="opcion-estado">
+          <input
+            type="radio"
+            name="estadoPersona"
+            value="0"
+            [checked]="estadoSeleccionado === '0'"
+            (change)="estadoSeleccionado = '0'">
+          Bajas
+        </label>
+
+        <label class="opcion-estado">
+          <input
+            type="radio"
+            name="estadoPersona"
+            value="todos"
+            [checked]="estadoSeleccionado === 'todos'"
+            (change)="estadoSeleccionado = 'todos'">
+          Todos
+        </label>
+      </div>
+  </div>
+
+  <!-- ==========================================
+       TABLA
+       ========================================== -->
+
+  <div class="tabla-contenedor">
+
+  <table class="tabla-personas">
+
+    <thead>
+
+      <tr>
+
+        <th class="columna-numero">
+          N°
+        </th>
+
+        <th class="columna-foto">
+          Foto
+        </th>
+
+        <th>
+          Apellidos y Nombres
+        </th>
+
+        <th class="columna-estado">
+          Estado
+        </th>
+
+        <th class="columna-icono">
+          M
+        </th>
+
+        <th class="columna-icono">
+          B
+        </th>
+
+        <th class="columna-icono">
+          H
+        </th>
+
+        <th class="columna-icono">
+          V
+        </th>
+
+        <th class="columna-icono">
+          K
+        </th>
+
+      </tr>
+
+    </thead>
+
+
+    <tbody>
+
+      @for (
+        persona of personasFiltradas;
+        track persona.codper;
+        let numero = $index
+      ) {
+
+        <tr>
+
+          <!-- =========================
+               NÚMERO AUTOMÁTICO
+               ========================= -->
+
+          <td class="columna-numero">
+
+            {{ numero + 1 }}
+
+          </td>
+
+
+          <!-- =========================
+               FOTO
+               ========================= -->
+
+          <td class="columna-foto">
+
+            @if (persona.foto) {
+
+              <span
+                class="foto-texto"
+                title="{{ persona.foto }}">
+
+                📷
+
+              </span>
+
+            } @else {
+
+              <span
+                class="foto-defecto"
+                title="Sin foto">
+
+                👤
+
+              </span>
+
+            }
+
+          </td>
+
+
+          <!-- =========================
+               APELLIDOS Y NOMBRES
+               ========================= -->
+
+          <td>
+
+            @if (persona.ap) {
+              {{ persona.ap }}
+            }
+
+            @if (persona.am) {
+              {{ persona.am }}
+            }
+
+            {{ persona.nombre }}
+
+          </td>
+
+
+          <!-- =========================
+               ESTADO
+               ========================= -->
+
+          <td class="columna-estado">
+
+            @if (persona.estado === 1) {
+
+              <span
+                class="icono-estado"
+                title="Persona activa">
+
+                👍
+
+              </span>
+
+            } @else {
+
+              <span
+                class="icono-estado"
+                title="Persona dada de baja">
+
+                👎
+
+              </span>
+
+            }
+
+          </td>
+
+
+          <!-- =========================
+               M = MODIFICAR
+               ========================= -->
+
+          <td class="columna-icono">
+
+            <button
+              type="button"
+              class="boton-accion"
+              title="Modificar datos"
+              [disabled]="cargandoDetallePersona"
+              (click)="abrirModificarPersona(persona.codper)">
+              ✏️
+            </button>
+
+          </td>
+
+
+          <!-- B = BAJA -->
+          <td class="columna-icono">
+          <button
+            type="button"
+            class="boton-accion"
+            title="Dar de baja"
+            [disabled]="persona.estado !== 1 || eliminandoPersona"
+            (click)="abrirEliminarPersona(persona)">
+            🗑️
+          </button>
+
+          </td>
+
+          <!-- H = HABILITAR -->
+          <td class="columna-icono">
+            <button
+              type="button"
+              class="boton-accion"
+              title="Habilitar persona"
+              [disabled]="persona.estado !== 0 || habilitandoPersona"
+              (click)="abrirHabilitarPersona(persona)">
+              👍
+            </button>
+          </td>
+
+
+          <!-- =========================
+               V = VISUALIZAR / IMPRIMIR
+               ========================= -->
+
+          <td class="columna-icono">
+
+            <button
+              type="button"
+              class="boton-accion"
+              title="Visualizar datos">
+
+              👁️
+
+            </button>
+          </td>
+            <!-- =========================
+               K = DATOS DE ACCESO
+               ========================= -->
+
+            <td class="columna-icono">
+              <button
+                type="button"
+                class="boton-accion"
+                [title]="tieneDatosAcceso(persona.codper)
+                  ? 'Datos de acceso asignados'
+                  : 'Asignar datos de acceso'"
+                (click)="abrirDatosAcceso(persona)">
+
+                @if (tieneDatosAcceso(persona.codper)) {
+                  <span class="personal-icono-acceso-asignado">🔒</span>
+                } @else {
+                  🔑
+                }
+
+              </button>
+            </td>
+        </tr>
+
+      } @empty {
+
+        <tr>
+
+          <td
+            colspan="9"
+            class="sin-registros">
+            No existen personas para mostrar.
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
+
+</div>
+
+
+<!-- ==========================================
+     B-4.1 ADICIONAR NUEVA PERSONA
+     ========================================== -->
+
+@if (mostrarFormulario) {
+
+  <div class="personal-modal-overlay">
+
+    <div class="personal-modal">
+
+      <div class="personal-modal-titulo">
+        Adicionar Nueva Persona...
+      </div>
+
+      <div class="personal-modal-contenido">
+        
+        <!-- CÉDULA -->
+        <div class="personal-campo">
+          <label>Cédula:</label>
+
+          <input
+            type="text"
+            inputmode="numeric"
+            placeholder="Ingrese la cédula"
+            [value]="nuevaPersona.ci"
+            (input)="nuevaPersona.ci = $any($event.target).value">
+        </div>
+
+        <!-- NOMBRE -->
+        <div class="personal-campo">
+          <label>Nombre:</label>
+
+          <input
+            type="text"
+            placeholder="Ingrese el nombre"
+            [value]="nuevaPersona.nombre"
+            (input)="nuevaPersona.nombre = $any($event.target).value">
+        </div>
+
+        <!-- APELLIDO PATERNO -->
+        <div class="personal-campo">
+          <label>Ap. Paterno:</label>
+
+          <input
+            type="text"
+            placeholder="Ingrese el apellido paterno"
+            [value]="nuevaPersona.ap"
+            (input)="nuevaPersona.ap = $any($event.target).value">
+        </div>
+
+        <!-- APELLIDO MATERNO -->
+        <div class="personal-campo">
+          <label>Ap. Materno:</label>
+
+          <input
+            type="text"
+            placeholder="Ingrese el apellido materno"
+            [value]="nuevaPersona.am"
+            (input)="nuevaPersona.am = $any($event.target).value">
+        </div>
+
+
+        <!-- GÉNERO -->
+        <div class="personal-campo">
+          <label>Género:</label>
+
+          <div class="personal-genero">
+
+            <label>
+              <input
+                type="radio"
+                name="generoNuevo"
+                value="M"
+                [checked]="nuevaPersona.genero === 'M'"
+                (change)="nuevaPersona.genero = 'M'">
+              Masculino
+            </label>
+
+            <label>
+              <input
+                type="radio"
+                name="generoNuevo"
+                value="F"
+                [checked]="nuevaPersona.genero === 'F'"
+                (change)="nuevaPersona.genero = 'F'">
+              Femenino
+            </label>
+
+          </div>
+        </div>
+
+        <!-- TIPO PERSONAL -->
+        <div class="personal-campo">
+          <label>Tipo Personal:</label>
+
+          <select
+            [value]="nuevaPersona.tipoper"
+            (change)="nuevaPersona.tipoper = $any($event.target).value">
+
+            <option value="">Seleccione...</option>
+            <option value="A">Administrativo</option>
+            <option value="P">Público</option>
+
+          </select>
+        </div>
+
+        <div class="personal-campo">
+          <label>Foto:</label>
+
+          <div class="personal-foto-selector">
+
+            <input
+              type="text"
+              class="personal-foto-nombre"
+              placeholder="Ningún archivo seleccionado"
+              readonly
+              [value]="nombreFotoSeleccionada">
+
+            <button
+              type="button"
+              class="personal-foto-browse"
+              (click)="selectorFoto.click()">
+              Browse
+            </button>
+
+            <input
+              #selectorFoto
+              type="file"
+              accept=".jpg,.jpeg,.png"
+              class="personal-foto-oculta"
+              (change)="seleccionarFoto($event)">
+
+          </div>
+        </div>
+
+        <div class="personal-telefonos">
+
+          <div class="personal-telefonos-titulo">
+            Número Telefónico
+          </div>
+
+          @for (telefono of telefonos; track $index; let i = $index) {
+
+            <div class="personal-telefono-fila">
+
+              <input
+                type="tel"
+                placeholder="Ingrese número telefónico"
+                [value]="telefono"
+                (input)="actualizarTelefono(i, $event)">
+
+              @if (telefonos.length > 1) {
+                <button
+                  type="button"
+                  class="personal-eliminar-telefono"
+                  title="Eliminar teléfono"
+                  (click)="eliminarTelefono(i)">
+                  ×
+                </button>
+              }
+
+            </div>
+
+          }
+
+          <button
+            type="button"
+            class="personal-agregar-telefono"
+            title="Adicionar otro teléfono"
+            (click)="agregarTelefono()">
+            +
+          </button>
+
+        </div>
+
+      </div>
+
+      <div class="personal-modal-acciones">
+
+        <button
+          type="button"
+          class="personal-boton-guardar"
+          (click)="validarFormulario()">
+          Guardar
+        </button>
+
+        <button
+          type="button"
+          class="personal-boton-cancelar"
+          (click)="cerrarFormulario()">
+          Cancelar
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+}
+
+
+
+<!-- ==========================================
+     VENTANA DE MENSAJES
+     ========================================== -->
+
+@if (mostrarMensaje) {
+
+  <div class="personal-modal-overlay">
+
+    <div class="personal-mensaje">
+
+      <h3>{{ tituloMensaje }}</h3>
+
+      <p>{{ textoMensaje }}</p>
+
+      <button
+        type="button"
+        (click)="cerrarMensaje()">
+        Aceptar
+      </button>
+
+    </div>
+
+  </div>
+
+}
+
+
+<!-- ==========================================
+     B-5 VENTANA DE CONFIRMACIÓN
+     ========================================== -->
+
+@if (mostrarConfirmacion) {
+
+  <div class="personal-modal-overlay">
+
+    <div class="personal-confirmacion">
+
+      <div class="personal-confirmacion-titulo">
+        Confirmación
+      </div>
+
+      <div class="personal-confirmacion-texto">
+        ¿Desea registrar a esta persona?
+      </div>
+
+      <div class="personal-confirmacion-botones">
+
+        <button
+        type="button"
+        class="personal-confirmar-aceptar"
+        [disabled]="guardandoPersona"
+        (click)="aceptarConfirmacion()">
+        Aceptar
+      </button>
+
+        <button
+          type="button"
+          class="personal-confirmar-cancelar"
+          (click)="cancelarConfirmacion()">
+          Cancelar
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+}
+
+
+<!-- B-4.2 Modificar datos de la persona -->
+@if (mostrarModificarPersona && personaSeleccionada) {
+
+  <div class="personal-modal-overlay">
+    <div class="personal-modal">
+
+      <div class="personal-modal-titulo">
+        Modificar Datos de la Persona...
+      </div>
+
+      <div class="personal-modal-contenido">
+
+        <!-- Cédula -->
+        <div class="personal-campo">
+          <label>Cédula:</label>
+          <input
+            type="text"
+            inputmode="numeric"
+            [value]="personaEditar.ci"
+            (input)="personaEditar.ci = $any($event.target).value">
+        </div>
+
+        <!-- Nombre -->
+        <div class="personal-campo">
+          <label>Nombre:</label>
+          <input
+            type="text"
+            [value]="personaEditar.nombre"
+            (input)="personaEditar.nombre = $any($event.target).value">
+        </div>
+
+        <!-- Apellido paterno -->
+        <div class="personal-campo">
+          <label>Ap. Paterno:</label>
+          <input
+            type="text"
+            [value]="personaEditar.ap"
+            (input)="personaEditar.ap = $any($event.target).value">
+        </div>
+
+        <!-- Apellido materno -->
+        <div class="personal-campo">
+          <label>Ap. Materno:</label>
+          <input
+            type="text"
+            [value]="personaEditar.am"
+            (input)="personaEditar.am = $any($event.target).value">
+        </div>
+
+        <!-- Género -->
+        <div class="personal-campo">
+          <label>Género:</label>
+
+          <div class="personal-genero">
+            <label>
+              <input
+                type="radio"
+                name="generoEditar"
+                value="M"
+                [checked]="personaEditar.genero === 'M'"
+                (change)="personaEditar.genero = 'M'">
+              Masculino
+            </label>
+
+            <label>
+              <input
+                type="radio"
+                name="generoEditar"
+                value="F"
+                [checked]="personaEditar.genero === 'F'"
+                (change)="personaEditar.genero = 'F'">
+              Femenino
+            </label>
+          </div>
+        </div>
+
+        <!-- Tipo de personal -->
+        <div class="personal-campo">
+          <label>Tipo Personal:</label>
+
+          <select
+            [value]="personaEditar.tipoper"
+            (change)="personaEditar.tipoper = $any($event.target).value">
+
+            <option value="">Seleccione...</option>
+            <option value="A">Administrativo</option>
+            <option value="P">Público</option>
+
+          </select>
+        </div>
+
+        <!-- Fotografía -->
+        <div class="personal-campo">
+          <label>Foto:</label>
+
+          <div class="personal-foto-selector">
+
+            <input
+              type="text"
+              class="personal-foto-nombre"
+              readonly
+              placeholder="Sin fotografía"
+              [value]="nombreFotoEditar">
+
+            <button
+              type="button"
+              class="personal-foto-browse"
+              (click)="selectorFotoEditar.click()">
+              Browse
+            </button>
+
+            <input
+              #selectorFotoEditar
+              type="file"
+              accept=".jpg,.jpeg,.png"
+              class="personal-foto-oculta"
+              (change)="seleccionarFotoEditar($event)">
+
+          </div>
+        </div>
+
+        <!-- Teléfonos -->
+        <div class="personal-telefonos">
+
+          <div class="personal-telefonos-titulo">
+            Número Telefónico
+          </div>
+
+          @for (
+            telefono of telefonosEditar;
+            track $index;
+            let i = $index
+          ) {
+
+            <div class="personal-telefono-fila">
+
+              <input
+                type="tel"
+                placeholder="Ingrese número telefónico"
+                [value]="telefono"
+                (input)="actualizarTelefonoEditar(i, $event)">
+
+              <button
+                type="button"
+                class="personal-eliminar-telefono"
+                title="Eliminar teléfono"
+                (click)="eliminarTelefonoEditar(i)">
+                ×
+              </button>
+
+            </div>
+
+          }
+
+          <button
+            type="button"
+            class="personal-agregar-telefono"
+            title="Agregar teléfono"
+            (click)="agregarTelefonoEditar()">
+            +
+          </button>
+
+        </div>
+
+      </div>
+
+      <div class="personal-modal-acciones">
+
+        <button
+          type="button"
+          class="personal-boton-guardar"
+          [disabled]="guardandoModificacion"
+          (click)="confirmarModificarPersona()">
+          Modificar
+        </button>
+
+        <button
+          type="button"
+          class="personal-boton-cancelar"
+          (click)="cerrarModificarPersona()">
+          Cancelar
+        </button>
+
+      </div>
+
+    </div>
+  </div>
+
+}
+
+
+<!-- Confirmación B-4.2 -->
+@if (mostrarConfirmacionEditar) {
+  <div class="personal-modal-overlay personal-overlay-confirmacion">
+
+    <div class="personal-confirmacion">
+
+      <h3>Confirmar modificación</h3>
+
+      <p>¿Desea modificar los datos de esta persona?</p>
+
+      <div class="personal-modal-acciones">
+
+        <button
+          type="button"
+          class="personal-boton-guardar"
+          [disabled]="guardandoModificacion"
+          (click)="aceptarModificarPersona()">
+          Aceptar
+        </button>
+
+        <button
+          type="button"
+          class="personal-boton-cancelar"
+          (click)="cancelarModificarPersona()">
+          Cancelar
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+}
+
+
+<!-- ==========================================
+     B-4.3 CONFIRMACIÓN DE ELIMINACIÓN LÓGICA
+     ========================================== -->
+
+@if (mostrarConfirmacionEliminar && personaEliminar) {
+
+  <div class="personal-modal-overlay personal-overlay-confirmacion">
+
+    <div class="personal-confirmacion">
+
+      <h3>Confirmar eliminación</h3>
+
+      <p>Seguro de Eliminar Datos de la Persona ?</p>
+
+      <div class="personal-modal-acciones">
+
+        <button
+          type="button"
+          class="personal-boton-guardar"
+          [disabled]="eliminandoPersona"
+          (click)="aceptarEliminarPersona()">
+          Aceptar
+        </button>
+
+        <button
+          type="button"
+          class="personal-boton-cancelar"
+          [disabled]="eliminandoPersona"
+          (click)="cancelarEliminarPersona()">
+          Cancelar
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+}
+
+
+<!-- ==========================================
+     B-4.4 HABILITAR PERSONA ELIMINADA
+     ========================================== -->
+
+@if (mostrarConfirmacionHabilitar && personaHabilitar) {
+
+  <div class="personal-modal-overlay personal-overlay-confirmacion">
+
+    <div class="personal-confirmacion">
+
+      <h3>Confirmar habilitación</h3>
+
+      <p>Seguro de Habilitar a la Persona ?</p>
+
+      <div class="personal-modal-acciones">
+
+        <button
+          type="button"
+          class="personal-boton-guardar"
+          [disabled]="habilitandoPersona"
+          (click)="aceptarHabilitarPersona()">
+          Aceptar
+        </button>
+
+        <button
+          type="button"
+          class="personal-boton-cancelar"
+          [disabled]="habilitandoPersona"
+          (click)="cancelarHabilitarPersona()">
+          Cancelar
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+}
+
+
+<!-- ==========================================
+     B-4.5 ASIGNAR DATOS DE ACCESO
+     ========================================== -->
+
+@if (mostrarDatosAcceso && personaAcceso) {
+
+  <div class="personal-modal-overlay">
+
+    <div class="personal-modal personal-modal-acceso">
+
+      <div class="personal-modal-titulo">
+        Modificar Datos de Acceso...
+      </div>
+
+      <div class="personal-modal-contenido">
+
+        <div class="personal-acceso-persona">
+          <div class="personal-acceso-subtitulo">
+            DATOS DE LA PERSONA
+          </div>
+
+          <div class="personal-acceso-nombre">
+            {{ personaAcceso.nombre }}
+            {{ personaAcceso.ap }}
+            {{ personaAcceso.am }}
+          </div>
+        </div>
+
+        <div class="personal-campo">
+          <label for="acceso-login">
+            Nombre del Usuario:
+          </label>
+
+          <input
+            id="acceso-login"
+            type="text"
+            autocomplete="off"
+            [value]="datosAcceso.login"
+            (input)="actualizarCampoAcceso('login', $event)"
+          />
+        </div>
+
+        <div class="personal-campo">
+          <label for="acceso-password">
+            Password:
+          </label>
+
+          <input
+            id="acceso-password"
+            type="password"
+            autocomplete="new-password"
+            [value]="datosAcceso.password"
+            (input)="actualizarCampoAcceso('password', $event)"
+          />
+        </div>
+
+        <div class="personal-campo">
+          <label for="acceso-repetir">
+            Repetir Password:
+          </label>
+
+          <input
+            id="acceso-repetir"
+            type="password"
+            autocomplete="new-password"
+            [value]="datosAcceso.repetirPassword"
+            (input)="actualizarCampoAcceso('repetirPassword', $event)"
+          />
+        </div>
+
+      </div>
+
+      <div class="personal-modal-acciones">
+
+        <button
+          type="button"
+          class="personal-boton-guardar"
+          (click)="validarDatosAcceso()">
+          Guardar
+        </button>
+
+        <button
+          type="button"
+          class="personal-boton-cancelar"
+          (click)="cerrarDatosAcceso()">
+          Cancelar
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+}
+
+<!-- ==========================================
+     B-4.5 CONFIRMACIÓN DATOS DE ACCESO
+     ========================================== -->
+
+@if (mostrarConfirmacionAcceso) {
+
+  <div class="personal-modal-overlay personal-overlay-confirmacion">
+
+    <div class="personal-confirmacion">
+
+      <div class="personal-confirmacion-titulo">
+        Confirmación
+      </div>
+
+      <div class="personal-confirmacion-texto">
+        ¿Está seguro de asignar los datos de acceso
+        a esta persona?
+      </div>
+
+      <div class="personal-confirmacion-botones">
+
+        <button
+          type="button"
+          class="personal-confirmar-aceptar"
+          [disabled]="guardandoAcceso"
+          (click)="aceptarConfirmacionAcceso()">
+
+          {{ guardandoAcceso ? 'Guardando...' : 'Aceptar' }}
+
+        </button>
+
+        <button
+          type="button"
+          class="personal-confirmar-cancelar"
+          [disabled]="guardandoAcceso"
+          (click)="cancelarConfirmacionAcceso()">
+
+          Cancelar
+
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+}
+
+
+<!-- ==========================================
+     B-4.6 MODIFICAR DATOS DE ACCESO
+     ========================================== -->
+
+@if (mostrarModificarAcceso && personaModificarAcceso) {
+
+  <div class="personal-modal-overlay">
+
+    <div class="personal-modal personal-modal-acceso">
+
+      <div class="personal-modal-titulo">
+        Modificar Datos de Acceso...
+      </div>
+
+      <div class="personal-modal-contenido">
+
+        <div class="personal-acceso-persona">
+
+          <div class="personal-acceso-subtitulo">
+            [DATOS DE LA PERSONA.]
+          </div>
+
+          <div class="personal-acceso-nombre">
+            {{ personaModificarAcceso.nombre }}
+            {{ personaModificarAcceso.ap }}
+            {{ personaModificarAcceso.am }}
+          </div>
+
+        </div>
+
+        <div class="personal-campo">
+
+          <label>Nombre del Usuario:</label>
+
+          <input
+            type="text"
+            [value]="loginModificarAcceso"
+            readonly>
+
+        </div>
+
+        <div class="personal-campo">
+
+          <label>Password:</label>
+
+          <input
+            type="password"
+            autocomplete="new-password"
+            [value]="passwordModificarAcceso"
+            (input)="actualizarPasswordModificar('password', $event)">
+
+        </div>
+
+        <div class="personal-campo">
+
+          <label>Repetir Password:</label>
+
+          <input
+            type="password"
+            autocomplete="new-password"
+            [value]="repetirPasswordModificarAcceso"
+            (input)="actualizarPasswordModificar('repetir', $event)">
+
+        </div>
+
+      </div>
+
+      <div class="personal-modal-acciones">
+
+        <button
+          type="button"
+          class="personal-boton-guardar"
+          (click)="validarModificarAcceso()">
+          Modificar
+        </button>
+
+        <button
+          type="button"
+          class="personal-boton-cancelar"
+          (click)="cerrarModificarAcceso()">
+          Cancelar
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+}
+
+<!-- ==========================================
+     B-5 CONFIRMACIÓN MODIFICAR CONTRASEÑA
+     ========================================== -->
+
+@if (mostrarConfirmacionModificarAcceso) {
+
+  <div class="personal-modal-overlay personal-overlay-confirmacion">
+
+    <div class="personal-confirmacion">
+
+      <div class="personal-confirmacion-titulo">
+        Confirmación
+      </div>
+
+      <div class="personal-confirmacion-texto">
+        ¿Está seguro de modificar la contraseña
+        de esta persona?
+      </div>
+
+      <div class="personal-confirmacion-botones">
+
+        <button
+          type="button"
+          class="personal-confirmar-aceptar"
+          [disabled]="guardandoModificarAcceso"
+          (click)="aceptarConfirmacionModificarAcceso()">
+
+          {{
+            guardandoModificarAcceso
+              ? 'Guardando...'
+              : 'Aceptar'
+          }}
+
+        </button>
+
+        <button
+          type="button"
+          class="personal-confirmar-cancelar"
+          [disabled]="guardandoModificarAcceso"
+          (click)="cancelarConfirmacionModificarAcceso()">
+
+          Cancelar
+
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+}

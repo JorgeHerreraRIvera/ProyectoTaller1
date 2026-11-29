@@ -1,0 +1,1927 @@
+ 
+================================================== 
+ARCHIVO: src\app\core\models\area.model.ts 
+================================================== 
+
+export interface Area {
+
+  coda: number;
+
+  nombre: string;
+
+  estado: number;
+
+}
+
+ 
+================================================== 
+ARCHIVO: src\app\core\models\editorial.model.ts 
+================================================== 
+
+export interface Editorial {
+  code: number;
+  nombre: string;
+  estado: number;
+}
+
+ 
+================================================== 
+ARCHIVO: src\app\core\models\autor.model.ts 
+================================================== 
+
+export interface Autor {
+  coda: number;
+  nombre: string;
+  ap: string | null;
+  am: string | null;
+  genero: string | null;
+  estado: number;
+}
+
+ 
+================================================== 
+ARCHIVO: src\app\core\models\tipo.model.ts 
+================================================== 
+
+export interface Tipo {
+  codtipo: number;
+  nombre: string;
+  estado: number;
+  sw: number;
+}
+
+ 
+================================================== 
+ARCHIVO: src\app\core\services\area.ts 
+================================================== 
+
+import { Injectable, inject } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
+
+import { Area } from '../models/area.model';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class AreaService {
+
+  private http = inject(HttpClient);
+
+  private readonly apiUrl = 'http://localhost:8081/areas';
+
+  // B-6: Listar todas las áreas
+  obtenerAreas(): Observable<Area[]> {
+
+    return this.http.get<Area[]>(
+      this.apiUrl
+    );
+  }
+
+  // B-6: Buscar área por código
+  obtenerArea(coda: number): Observable<Area> {
+
+    return this.http.get<Area>(
+      `${this.apiUrl}/${coda}`
+    );
+  }
+
+  // B-6.1: Adicionar nueva área
+  guardarArea(nombre: string): Observable<Area> {
+
+    return this.http.post<Area>(
+      this.apiUrl,
+      { nombre }
+    );
+  }
+
+  // B-6.2: Modificar área
+  modificarArea(coda: number, nombre: string): Observable<Area> {
+
+    return this.http.put<Area>(
+      `${this.apiUrl}/${coda}`,
+      { nombre }
+    );
+  }
+
+  // B-6: Eliminar lógicamente un área
+  eliminarArea(coda: number): Observable<Area> {
+
+    return this.http.put<Area>(
+      `${this.apiUrl}/${coda}/eliminar`,
+      {}
+    );
+  }
+
+  // B-6: Habilitar área dada de baja
+  habilitarArea(coda: number): Observable<Area> {
+
+    return this.http.put<Area>(
+      `${this.apiUrl}/${coda}/habilitar`,
+      {}
+    );
+  }
+
+}
+
+ 
+================================================== 
+ARCHIVO: src\app\core\services\editorial.ts 
+================================================== 
+
+import { Injectable, inject } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
+
+import { Editorial } from '../models/editorial.model';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class EditorialService {
+
+  private http = inject(HttpClient);
+
+  private apiUrl = 'http://localhost:8081/editoriales';
+
+  // B-7: LISTAR
+  obtenerEditoriales(): Observable<Editorial[]> {
+    return this.http.get<Editorial[]>(this.apiUrl);
+  }
+
+  // B-7: BUSCAR POR CÓDIGO
+  obtenerEditorial(code: number): Observable<Editorial> {
+    return this.http.get<Editorial>(
+      `${this.apiUrl}/${code}`
+    );
+  }
+
+  // B-7.1: ADICIONAR  
+  guardarEditorial(nombre: string): Observable<Editorial> {
+    return this.http.post<Editorial>(
+      this.apiUrl,
+      { nombre }
+    );
+  }
+
+  // B-7.2: MODIFICAR
+  modificarEditorial(
+    code: number,
+    nombre: string
+  ): Observable<Editorial> {
+
+    return this.http.put<Editorial>(
+      `${this.apiUrl}/${code}`,
+      { nombre }
+    );
+  }
+
+  // B-7: DAR DE BAJA
+  eliminarEditorial(code: number): Observable<Editorial> {
+    return this.http.put<Editorial>(
+      `${this.apiUrl}/${code}/eliminar`,
+      {}
+    );
+  }
+
+  // B-7: HABILITAR
+  habilitarEditorial(code: number): Observable<Editorial> {
+    return this.http.put<Editorial>(
+      `${this.apiUrl}/${code}/habilitar`,
+      {}
+    );
+  }
+}
+
+ 
+================================================== 
+ARCHIVO: src\app\core\services\autor.ts 
+================================================== 
+
+import { Injectable, inject } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
+
+import { Autor } from '../models/autor.model';
+
+export interface AutorDatos {
+  nombre: string;
+  ap: string | null;
+  am: string | null;
+  genero: string | null;
+}
+
+@Injectable({
+  providedIn: 'root'
+})
+export class AutorService {
+
+  private http = inject(HttpClient);
+
+  private readonly apiUrl =
+    'http://localhost:8081/autores';
+
+  // =====================================
+  // B-9: LISTAR AUTORES
+  // =====================================
+
+  obtenerAutores(): Observable<Autor[]> {
+    return this.http.get<Autor[]>(this.apiUrl);
+  }
+
+  // =====================================
+  // BUSCAR AUTOR POR CÓDIGO
+  // =====================================
+
+  obtenerAutor(coda: number): Observable<Autor> {
+    return this.http.get<Autor>(
+      `${this.apiUrl}/${coda}`
+    );
+  }
+
+  // =====================================
+  // B-9.1: ADICIONAR AUTOR
+  // =====================================
+
+  guardarAutor(datos: AutorDatos): Observable<Autor> {
+    return this.http.post<Autor>(
+      this.apiUrl,
+      datos
+    );
+  }
+
+  // =====================================
+  // B-9.2: MODIFICAR AUTOR
+  // =====================================
+
+  modificarAutor(
+    coda: number,
+    datos: AutorDatos
+  ): Observable<Autor> {
+
+    return this.http.put<Autor>(
+      `${this.apiUrl}/${coda}`,
+      datos
+    );
+  }
+
+  // =====================================
+  // B-9.3: DAR DE BAJA
+  // =====================================
+
+  eliminarAutor(coda: number): Observable<Autor> {
+    return this.http.put<Autor>(
+      `${this.apiUrl}/${coda}/eliminar`,
+      {}
+    );
+  }
+
+  // =====================================
+  // B-9.4: HABILITAR AUTOR
+  // =====================================
+
+  habilitarAutor(coda: number): Observable<Autor> {
+    return this.http.put<Autor>(
+      `${this.apiUrl}/${coda}/habilitar`,
+      {}
+    );
+  }
+}
+
+ 
+================================================== 
+ARCHIVO: src\app\core\services\tipo.ts 
+================================================== 
+
+import { Injectable, inject } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
+
+import { Tipo } from '../models/tipo.model';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class TipoService {
+
+  private http = inject(HttpClient);
+
+  private readonly apiUrl =
+    'http://localhost:8081/tipos';
+
+  // =====================================
+  // B-8: LISTAR TIPOS
+  // =====================================
+
+  obtenerTipos(): Observable<Tipo[]> {
+
+    return this.http.get<Tipo[]>(this.apiUrl);
+  }
+
+  // =====================================
+  // BUSCAR TIPO POR CÓDIGO
+  // =====================================
+
+  obtenerTipo(codtipo: number): Observable<Tipo> {
+
+    return this.http.get<Tipo>(
+      `${this.apiUrl}/${codtipo}`
+    );
+  }
+
+  // =====================================
+  // B-8.1: ADICIONAR TIPO
+  // =====================================
+
+  guardarTipo(
+    nombre: string,
+    sw: number
+  ): Observable<Tipo> {
+
+    return this.http.post<Tipo>(
+      this.apiUrl,
+      { nombre, sw }
+    );
+  }
+
+  // =====================================
+  // B-8.2: MODIFICAR TIPO
+  // =====================================
+
+  modificarTipo(
+    codtipo: number,
+    nombre: string,
+    sw: number
+  ): Observable<Tipo> {
+
+    return this.http.put<Tipo>(
+      `${this.apiUrl}/${codtipo}`,
+      { nombre, sw }
+    );
+  }
+
+  // =====================================
+  // DAR DE BAJA
+  // =====================================
+
+  eliminarTipo(codtipo: number): Observable<Tipo> {
+
+    return this.http.put<Tipo>(
+      `${this.apiUrl}/${codtipo}/eliminar`,
+      {}
+    );
+  }
+
+  // =====================================
+  // HABILITAR
+  // =====================================
+
+  habilitarTipo(codtipo: number): Observable<Tipo> {
+
+    return this.http.put<Tipo>(
+      `${this.apiUrl}/${codtipo}/habilitar`,
+      {}
+    );
+  }
+
+}
+
+ 
+================================================== 
+ARCHIVO: src\app\features\autores\autores.ts 
+================================================== 
+
+import { Component, OnInit, inject } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+
+import { AutorService, AutorDatos } from '../../core/services/autor';
+import { Autor } from '../../core/models/autor.model';
+
+type FiltroEstado = 'activos' | 'bajas' | 'todos';
+type AccionConfirmacion = 'guardar' | 'eliminar' | 'habilitar';
+
+@Component({
+  selector: 'app-autores',
+  standalone: true,
+  imports: [CommonModule, FormsModule],
+  templateUrl: './autores.html',
+  styleUrl: './autores.css'
+})
+export class Autores implements OnInit {
+
+  private autorService = inject(AutorService);
+
+  autores: Autor[] = [];
+
+  cargando = false;
+  procesando = false;
+  mensajeError = '';
+
+  // B-9: Búsqueda y filtros
+  textoBusqueda = '';
+  busquedaAplicada = '';
+  filtroEstado: FiltroEstado = 'activos';
+
+  // B-9: 15 registros por página
+  paginaActual = 1;
+  readonly registrosPorPagina = 15;
+
+  // B-9.1 y B-9.2: Formulario
+  mostrarFormulario = false;
+  codigoEdicion: number | null = null;
+
+  nombreFormulario = '';
+  apFormulario = '';
+  amFormulario = '';
+  generoFormulario = '';
+
+  // B-5: Confirmaciones
+  mostrarConfirmacion = false;
+  accionPendiente: AccionConfirmacion | null = null;
+  autorSeleccionado: Autor | null = null;
+
+  // B-9: Visualizar / imprimir
+  mostrarDetalle = false;
+  autorDetalle: Autor | null = null;
+
+  ngOnInit(): void {
+    this.cargarAutores();
+  }
+
+  // =====================================
+  // LISTAR AUTORES
+  // =====================================
+
+  cargarAutores(): void {
+    this.cargando = true;
+    this.mensajeError = '';
+
+    this.autorService.obtenerAutores().subscribe({
+      next: (respuesta) => {
+        this.autores = respuesta;
+        this.cargando = false;
+        this.ajustarPagina();
+      },
+      error: (error) => {
+        console.error(error);
+        this.mensajeError = 'No se pudo obtener la lista de autores.';
+        this.cargando = false;
+      }
+    });
+  }
+
+  // =====================================
+  // BÚSQUEDA POR NOMBRE Y APELLIDOS
+  // =====================================
+
+  buscar(): void {
+    this.busquedaAplicada = this.normalizar(this.textoBusqueda);
+    this.paginaActual = 1;
+  }
+
+  cambiarFiltro(): void {
+    this.paginaActual = 1;
+  }
+
+  private normalizar(texto: string): string {
+    return texto
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .trim()
+      .replace(/\s+/g, ' ');
+  }
+
+  get autoresFiltrados(): Autor[] {
+    return this.autores.filter(autor => {
+
+      const nombreCompleto = this.normalizar(
+        [
+          autor.nombre,
+          autor.ap ?? '',
+          autor.am ?? ''
+        ].join(' ')
+      );
+
+      const coincideNombre =
+        nombreCompleto.includes(this.busquedaAplicada);
+
+      const coincideEstado =
+        this.filtroEstado === 'todos' ||
+        (this.filtroEstado === 'activos' && autor.estado === 1) ||
+        (this.filtroEstado === 'bajas' && autor.estado === 0);
+
+      return coincideNombre && coincideEstado;
+    });
+  }
+
+  // =====================================
+  // PAGINACIÓN
+  // =====================================
+
+  get totalPaginas(): number {
+    return Math.max(
+      1,
+      Math.ceil(
+        this.autoresFiltrados.length / this.registrosPorPagina
+      )
+    );
+  }
+
+  get autoresPaginados(): Autor[] {
+    const inicio =
+      (this.paginaActual - 1) * this.registrosPorPagina;
+
+    return this.autoresFiltrados.slice(
+      inicio,
+      inicio + this.registrosPorPagina
+    );
+  }
+
+  paginaAnterior(): void {
+    if (this.paginaActual > 1) {
+      this.paginaActual--;
+    }
+  }
+
+  paginaSiguiente(): void {
+    if (this.paginaActual < this.totalPaginas) {
+      this.paginaActual++;
+    }
+  }
+
+  irAPagina(pagina: number): void {
+    if (pagina >= 1 && pagina <= this.totalPaginas) {
+      this.paginaActual = pagina;
+    }
+  }
+
+  get paginasVisibles(): number[] {
+    const total = this.totalPaginas;
+    const inicio = Math.max(
+      1,
+      Math.min(this.paginaActual - 2, total - 4)
+    );
+    const fin = Math.min(total, inicio + 4);
+
+    return Array.from(
+      { length: fin - inicio + 1 },
+      (_, i) => inicio + i
+    );
+  }
+
+  private ajustarPagina(): void {
+    if (this.paginaActual > this.totalPaginas) {
+      this.paginaActual = this.totalPaginas;
+    }
+  }
+
+  // =====================================
+  // B-9.1: ADICIONAR AUTOR
+  // =====================================
+
+  nuevoAutor(): void {
+    this.codigoEdicion = null;
+    this.nombreFormulario = '';
+    this.apFormulario = '';
+    this.amFormulario = '';
+    this.generoFormulario = '';
+    this.mensajeError = '';
+    this.mostrarFormulario = true;
+  }
+
+  // =====================================
+  // B-9.2: MODIFICAR AUTOR
+  // =====================================
+
+  editarAutor(autor: Autor): void {
+    if (autor.estado !== 1) {
+      return;
+    }
+
+    this.codigoEdicion = autor.coda;
+    this.nombreFormulario = autor.nombre;
+    this.apFormulario = autor.ap ?? '';
+    this.amFormulario = autor.am ?? '';
+    this.generoFormulario = autor.genero ?? '';
+    this.mensajeError = '';
+    this.mostrarFormulario = true;
+  }
+
+  cancelarFormulario(): void {
+    if (this.procesando) {
+      return;
+    }
+
+    this.mostrarFormulario = false;
+    this.codigoEdicion = null;
+    this.nombreFormulario = '';
+    this.apFormulario = '';
+    this.amFormulario = '';
+    this.generoFormulario = '';
+    this.mensajeError = '';
+  }
+
+  private obtenerDatosFormulario(): AutorDatos {
+    return {
+      nombre: this.nombreFormulario.trim(),
+      ap: this.apFormulario.trim() || null,
+      am: this.amFormulario.trim() || null,
+      genero: this.generoFormulario || null
+    };
+  }
+
+  // =====================================
+  // CONFIRMACIÓN DE GUARDADO
+  // =====================================
+
+  solicitarGuardar(): void {
+    const datos = this.obtenerDatosFormulario();
+
+    if (!datos.nombre) {
+      this.mensajeError = 'Debe ingresar el nombre del autor.';
+      return;
+    }
+
+    if (!datos.ap && !datos.am) {
+      this.mensajeError = 'Debe ingresar al menos un apellido del autor.';
+      return;
+    }
+
+    if (datos.nombre.length > 60) {
+      this.mensajeError = 'El nombre no puede superar 60 caracteres.';
+      return;
+    }
+
+    if ((datos.ap?.length ?? 0) > 40) {
+      this.mensajeError =
+        'El apellido paterno no puede superar 40 caracteres.';
+      return;
+    }
+
+    if ((datos.am?.length ?? 0) > 40) {
+      this.mensajeError =
+        'El apellido materno no puede superar 40 caracteres.';
+      return;
+    }
+
+    if (datos.genero !== null &&
+        datos.genero !== 'M' &&
+        datos.genero !== 'F') {
+      this.mensajeError = 'Seleccione un género válido.';
+      return;
+    }
+
+    this.mensajeError = '';
+    this.accionPendiente = 'guardar';
+    this.autorSeleccionado = null;
+    this.mostrarConfirmacion = true;
+  }
+
+  // =====================================
+  // B-9.3: DAR DE BAJA
+  // =====================================
+
+  solicitarEliminar(autor: Autor): void {
+    if (autor.estado !== 1) {
+      return;
+    }
+
+    this.autorSeleccionado = autor;
+    this.accionPendiente = 'eliminar';
+    this.mensajeError = '';
+    this.mostrarConfirmacion = true;
+  }
+
+  // =====================================
+  // B-9.4: HABILITAR
+  // =====================================
+
+  solicitarHabilitar(autor: Autor): void {
+    if (autor.estado !== 0) {
+      return;
+    }
+
+    this.autorSeleccionado = autor;
+    this.accionPendiente = 'habilitar';
+    this.mensajeError = '';
+    this.mostrarConfirmacion = true;
+  }
+
+  cancelarConfirmacion(): void {
+    if (this.procesando) {
+      return;
+    }
+
+    this.mostrarConfirmacion = false;
+    this.accionPendiente = null;
+    this.autorSeleccionado = null;
+  }
+
+  nombreCompleto(autor: Autor): string {
+    return [
+      autor.nombre,
+      autor.ap ?? '',
+      autor.am ?? ''
+    ].filter(Boolean).join(' ');
+  }
+
+  get mensajeConfirmacion(): string {
+    switch (this.accionPendiente) {
+
+      case 'guardar':
+        return this.codigoEdicion === null
+          ? '¿Está seguro de adicionar este autor?'
+          : '¿Está seguro de modificar los datos de este autor?';
+
+      case 'eliminar':
+        return this.autorSeleccionado
+          ? `¿Está seguro de dar de baja al autor "${this.nombreCompleto(this.autorSeleccionado)}"?`
+          : '';
+
+      case 'habilitar':
+        return this.autorSeleccionado
+          ? `¿Está seguro de habilitar al autor "${this.nombreCompleto(this.autorSeleccionado)}"?`
+          : '';
+
+      default:
+        return '';
+    }
+  }
+
+  // =====================================
+  // EJECUTAR OPERACIÓN CONFIRMADA
+  // =====================================
+
+  confirmarAccion(): void {
+    if (this.procesando) {
+      return;
+    }
+
+    const accion = this.accionPendiente;
+    const autor = this.autorSeleccionado;
+
+    this.mensajeError = '';
+
+    if (accion === 'guardar') {
+      const datos = this.obtenerDatosFormulario();
+   
+      if (!datos.nombre || datos.nombre.length > 60 ||
+          (!datos.ap && !datos.am) ||
+          (datos.ap?.length ?? 0) > 40 ||
+          (datos.am?.length ?? 0) > 40 ||
+          (datos.genero !== null &&
+           datos.genero !== 'M' &&
+           datos.genero !== 'F')) {
+        this.mostrarConfirmacion = false;
+        this.mensajeError = 'Verifique los datos del autor.';
+        return;
+      }
+
+      this.procesando = true;
+
+      const solicitud = this.codigoEdicion === null
+        ? this.autorService.guardarAutor(datos)
+        : this.autorService.modificarAutor(
+            this.codigoEdicion,
+            datos
+          );
+
+      solicitud.subscribe({
+        next: () => {
+          this.finalizarAccion();
+          this.cancelarFormulario();
+          this.cargarAutores();
+        },
+        error: (error) => this.manejarError(error)
+      });
+
+      return;
+    }
+
+    if (!autor) {
+      return;
+    }
+
+    if (accion === 'eliminar' || accion === 'habilitar') {
+      this.procesando = true;
+
+      const solicitud = accion === 'eliminar'
+        ? this.autorService.eliminarAutor(autor.coda)
+        : this.autorService.habilitarAutor(autor.coda);
+
+      solicitud.subscribe({
+        next: () => {
+          this.finalizarAccion();
+          this.cargarAutores();
+        },
+        error: (error) => this.manejarError(error)
+      });
+    }
+  }
+
+  private finalizarAccion(): void {
+    this.procesando = false;
+    this.mostrarConfirmacion = false;
+    this.accionPendiente = null;
+    this.autorSeleccionado = null;
+  }
+
+  private manejarError(error: any): void {
+    console.error(error);
+    this.procesando = false;
+    this.mostrarConfirmacion = false;
+
+    this.mensajeError =
+      error.error?.mensaje ||
+      'No se pudo completar la operación.';
+  }
+
+  // =====================================
+  // VER DATOS COMPLETOS DEL AUTOR
+  // =====================================
+
+  verDetalle(autor: Autor): void {
+    this.autorDetalle = autor;
+    this.mostrarDetalle = true;
+  }
+
+  cerrarDetalle(): void {
+    this.mostrarDetalle = false;
+    this.autorDetalle = null;
+  }
+
+  textoGenero(genero: string | null): string {
+    if (genero === 'M') return 'Masculino';
+    if (genero === 'F') return 'Femenino';
+    return 'No especificado';
+  }
+
+  // =====================================
+  // IMPRIMIR DATOS DEL AUTOR
+  // =====================================
+
+  imprimirDetalle(): void {
+    window.print();
+  }
+}
+
+ 
+================================================== 
+ARCHIVO: src\app\features\autores\autores.html 
+================================================== 
+
+<section class="gestion-autores">
+
+  <h2>GESTIÓN DE AUTORES</h2>
+
+  <!-- B-9: Búsqueda y filtros -->
+  <div class="barra-herramientas">
+
+    <div class="grupo-busqueda">
+      <label for="buscarAutor">Filtro:</label>
+
+      <input
+        id="buscarAutor"
+        type="text"
+        [(ngModel)]="textoBusqueda"
+        (keyup.enter)="buscar()"
+        placeholder="Nombre y apellidos del autor"
+      />
+    </div>
+
+    <div class="grupo-estados">
+
+      <label class="opcion-estado">
+        <input
+          type="radio"
+          name="estadoAutor"
+          value="activos"
+          [(ngModel)]="filtroEstado"
+          (ngModelChange)="cambiarFiltro()"
+        />
+        Activos
+      </label>
+
+      <label class="opcion-estado">
+        <input
+          type="radio"
+          name="estadoAutor"
+          value="bajas"
+          [(ngModel)]="filtroEstado"
+          (ngModelChange)="cambiarFiltro()"
+        />
+        Bajas
+      </label>
+
+      <label class="opcion-estado">
+        <input
+          type="radio"
+          name="estadoAutor"
+          value="todos"
+          [(ngModel)]="filtroEstado"
+          (ngModelChange)="cambiarFiltro()"
+        />
+        Todos
+      </label>
+
+    </div>
+
+    <button
+      type="button"
+      class="btn-nuevo"
+      (click)="nuevoAutor()"
+    >
+      + Nuevo Autor
+    </button>
+
+  </div>
+
+  <p
+    *ngIf="mensajeError && !mostrarFormulario"
+    class="mensaje-error"
+  >
+    {{ mensajeError }}
+  </p>
+
+  <p *ngIf="cargando" class="mensaje-info">
+    Cargando autores...
+  </p>
+
+  <!-- B-9: Tabla de autores -->
+  <div class="contenedor-tabla" *ngIf="!cargando">
+
+    <table class="tabla-autores">
+
+      <thead>
+        <tr>
+          <th>N°</th>
+          <th>Apellidos y Nombres</th>
+          <th>Estado</th>
+          <th>M</th>
+          <th>B</th>
+          <th>H</th>
+          <th>V</th>
+        </tr>
+      </thead>
+
+      <tbody>
+
+        <tr
+          *ngFor="let autor of autoresPaginados; let i = index"
+        >
+
+          <td>
+            {{ (paginaActual - 1) * registrosPorPagina + i + 1 }}
+          </td>
+
+          <td class="celda-nombre">
+            {{ autor.ap || '' }}
+            {{ autor.am || '' }}
+            {{ autor.nombre }}
+          </td>
+
+          <td>
+            <span
+              class="estado"
+              [class.activo]="autor.estado === 1"
+              [class.baja]="autor.estado === 0"
+            >
+              {{ autor.estado === 1 ? '● Activo' : '● Baja' }}
+            </span>
+          </td>
+
+          <!-- Modificar -->
+          <td>
+            <button
+              type="button"
+              class="btn-icono btn-editar"
+              [disabled]="autor.estado !== 1"
+              (click)="editarAutor(autor)"
+              title="Modificar autor"
+              aria-label="Modificar autor"
+            >
+              ✎
+            </button>
+          </td>
+
+          <!-- Dar de baja -->
+          <td>
+            <button
+              type="button"
+              class="btn-icono btn-eliminar"
+              [disabled]="autor.estado !== 1"
+              (click)="solicitarEliminar(autor)"
+              title="Dar de baja"
+              aria-label="Dar de baja"
+            >
+              ✕
+            </button>
+          </td>
+
+          <!-- Habilitar -->
+          <td>
+            <button
+              type="button"
+              class="btn-icono btn-habilitar"
+              [disabled]="autor.estado !== 0"
+              (click)="solicitarHabilitar(autor)"
+              title="Habilitar autor"
+              aria-label="Habilitar autor"
+            >
+              ↻
+            </button>
+          </td>
+
+          <!-- Visualizar / imprimir -->
+          <td>
+            <button
+              type="button"
+              class="btn-icono btn-ver"
+              (click)="verDetalle(autor)"
+              title="Ver datos completos"
+              aria-label="Ver datos completos"
+            >
+              ▣
+            </button>
+          </td>
+
+        </tr>
+
+        <tr *ngIf="autoresPaginados.length === 0">
+          <td colspan="7" class="sin-registros">
+            No existen autores para mostrar.
+          </td>
+        </tr>
+
+      </tbody>
+
+    </table>
+
+  </div>
+
+  <!-- Paginación: 15 registros por página -->
+  <div class="paginacion" *ngIf="!cargando">
+
+    <span>
+      Registros encontrados: {{ autoresFiltrados.length }}
+    </span>
+
+    <div class="controles-paginacion">
+
+      <button
+        type="button"
+        (click)="paginaAnterior()"
+        [disabled]="paginaActual === 1"
+      >
+        &lt;&lt;
+      </button>
+
+      <button
+        type="button"
+        *ngFor="let pagina of paginasVisibles"
+        [class.pagina-activa]="pagina === paginaActual"
+        (click)="irAPagina(pagina)"
+      >
+        {{ pagina }}
+      </button>
+
+      <button
+        type="button"
+        (click)="paginaSiguiente()"
+        [disabled]="paginaActual === totalPaginas"
+      >
+        &gt;&gt;
+      </button>
+
+    </div>
+
+  </div>
+
+</section>
+
+<!-- =====================================
+     B-9.1 / B-9.2
+     FORMULARIO DEL AUTOR
+     ===================================== -->
+
+<div class="fondo-modal" *ngIf="mostrarFormulario">
+
+  <div
+    class="ventana-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="tituloFormularioAutor"
+  >
+
+    <div class="modal-cabecera">
+      <h3 id="tituloFormularioAutor">
+        {{ codigoEdicion === null
+          ? 'ADICIONAR NUEVO AUTOR'
+          : 'MODIFICAR DATOS DEL AUTOR' }}
+      </h3>
+    </div>
+
+    <form
+      class="modal-cuerpo"
+      (ngSubmit)="solicitarGuardar()"
+    >
+
+      <label for="nombreAutor">Nombre:</label>
+      <input
+        id="nombreAutor"
+        type="text"
+        name="nombreAutor"
+        [(ngModel)]="nombreFormulario"
+        maxlength="60"
+        required
+        autocomplete="off"
+      />
+
+      <label for="apAutor">Ap. Paterno:</label>
+      <input
+        id="apAutor"
+        type="text"
+        name="apAutor"
+        [(ngModel)]="apFormulario"
+        maxlength="40"
+        autocomplete="off"
+      />
+
+      <label for="amAutor">Ap. Materno:</label>
+      <input
+        id="amAutor"
+        type="text"
+        name="amAutor"
+        [(ngModel)]="amFormulario"
+        maxlength="40"
+        autocomplete="off"
+      />
+
+      <label>Género:</label>
+
+      <div class="grupo-genero">
+
+        <label class="opcion-genero">
+          <input
+            type="radio"
+            name="generoAutor"
+            value="M"
+            [(ngModel)]="generoFormulario"
+          />
+          Masculino
+        </label>
+
+        <label class="opcion-genero">
+          <input
+            type="radio"
+            name="generoAutor"
+            value="F"
+            [(ngModel)]="generoFormulario"
+          />
+          Femenino
+        </label>
+
+      </div>
+
+      <p *ngIf="mensajeError" class="mensaje-error">
+        {{ mensajeError }}
+      </p>
+
+      <div class="botones-modal">
+
+        <button
+          type="submit"
+          class="btn-guardar"
+          [disabled]="procesando"
+        >
+          {{ codigoEdicion === null ? 'Guardar' : 'Modificar' }}
+        </button>
+
+        <button
+          type="button"
+          class="btn-cancelar"
+          [disabled]="procesando"
+          (click)="cancelarFormulario()"
+        >
+          Cancelar
+        </button>
+
+      </div>
+
+    </form>
+
+  </div>
+
+</div>
+
+<!-- =====================================
+     B-5: CONFIRMACIÓN
+     ===================================== -->
+
+<div
+  class="fondo-modal fondo-confirmacion"
+  *ngIf="mostrarConfirmacion"
+>
+
+  <div
+    class="ventana-modal modal-confirmacion"
+    role="alertdialog"
+    aria-modal="true"
+    aria-labelledby="tituloConfirmacionAutor"
+    aria-describedby="mensajeConfirmacionAutor"
+  >
+
+    <div class="modal-cabecera">
+      <h3 id="tituloConfirmacionAutor">
+        CONFIRMACIÓN
+      </h3>
+    </div>
+
+    <div class="modal-cuerpo">
+
+      <p id="mensajeConfirmacionAutor">
+        {{ mensajeConfirmacion }}
+      </p>
+
+      <div class="botones-modal">
+
+        <button
+          type="button"
+          class="btn-guardar"
+          [disabled]="procesando"
+          (click)="confirmarAccion()"
+        >
+          {{ procesando ? 'Procesando...' : 'Aceptar' }}
+        </button>
+
+        <button
+          type="button"
+          class="btn-cancelar"
+          [disabled]="procesando"
+          (click)="cancelarConfirmacion()"
+        >
+          Cancelar
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+<!-- =====================================
+     VISUALIZAR / IMPRIMIR AUTOR
+     ===================================== -->
+
+<div class="fondo-modal fondo-detalle" *ngIf="mostrarDetalle">
+
+  <div
+    class="ventana-modal modal-detalle"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="tituloDetalleAutor"
+  >
+
+    <div class="modal-cabecera">
+      <h3 id="tituloDetalleAutor">
+        DATOS COMPLETOS DEL AUTOR
+      </h3>
+    </div>
+
+    <div class="modal-cuerpo" *ngIf="autorDetalle">
+
+      <div class="fila-detalle">
+        <strong>Código:</strong>
+        <span>{{ autorDetalle.coda }}</span>
+      </div>
+
+      <div class="fila-detalle">
+        <strong>Nombre:</strong>
+        <span>{{ autorDetalle.nombre }}</span>
+      </div>
+
+      <div class="fila-detalle">
+        <strong>Apellido paterno:</strong>
+        <span>{{ autorDetalle.ap || 'No registrado' }}</span>
+      </div>
+
+      <div class="fila-detalle">
+        <strong>Apellido materno:</strong>
+        <span>{{ autorDetalle.am || 'No registrado' }}</span>
+      </div>
+
+      <div class="fila-detalle">
+        <strong>Género:</strong>
+        <span>{{ textoGenero(autorDetalle.genero) }}</span>
+      </div>
+
+      <div class="fila-detalle">
+        <strong>Estado:</strong>
+        <span>
+          {{ autorDetalle.estado === 1 ? 'Activo' : 'Baja' }}
+        </span>
+      </div>
+
+      <div class="botones-modal botones-no-imprimir">
+
+        <button
+          type="button"
+          class="btn-guardar"
+          (click)="imprimirDetalle()"
+        >
+          Imprimir
+        </button>
+
+        <button
+          type="button"
+          class="btn-cancelar"
+          (click)="cerrarDetalle()"
+        >
+          Cerrar
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+ 
+================================================== 
+ARCHIVO: src\app\features\autores\autores.css 
+================================================== 
+
+/* =========================================
+   B-9 GESTIÓN DE AUTORES
+   ========================================= */
+
+.gestion-autores {
+  width: 100%;
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+.gestion-autores h2 {
+  margin: 0 0 22px;
+  font-size: 22px;
+  color: #263238;
+}
+
+/* Búsqueda y filtros */
+
+.barra-herramientas {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+
+.grupo-busqueda {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1 1 240px;
+  min-width: 180px;
+  max-width: 420px;
+}
+
+label {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.grupo-busqueda input {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 5px;
+  font-size: 14px;
+  box-sizing: border-box;
+}
+
+.grupo-estados {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 18px;
+  min-height: 40px;
+}
+
+.opcion-estado {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: normal;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.opcion-estado input[type="radio"],
+.opcion-genero input[type="radio"] {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: #1976d2;
+  cursor: pointer;
+}
+
+/* Botones */
+
+button {
+  cursor: pointer;
+  border: none;
+  border-radius: 5px;
+  padding: 10px 14px;
+  font-size: 14px;
+}
+
+button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.btn-nuevo,
+.btn-guardar {
+  background-color: #1976d2;
+  color: #ffffff;
+}
+
+.btn-nuevo:hover,
+.btn-guardar:hover:not(:disabled) {
+  background-color: #1565c0;
+}
+
+.btn-cancelar {
+  background-color: #e2e8f0;
+  color: #263238;
+}
+
+.btn-cancelar:hover:not(:disabled) {
+  background-color: #cbd5e1;
+}
+
+/* Tabla */
+
+.contenedor-tabla {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.tabla-autores {
+  width: 100%;
+  border-collapse: collapse;
+  border: 1px solid #b0bec5;
+  background-color: #ffffff;
+  font-size: 14px;
+}
+
+.tabla-autores th,
+.tabla-autores td {
+  border: 1px solid #b0bec5;
+  padding: 10px 12px;
+  vertical-align: middle;
+  text-align: center;
+}
+
+.tabla-autores thead th {
+  background-color: #e3eaf2;
+  color: #263238;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.tabla-autores tbody tr:nth-child(even) {
+  background-color: #f5f8fc;
+}
+
+.tabla-autores tbody tr:hover {
+  background-color: #eaf3ff;
+}
+
+.tabla-autores td.celda-nombre,
+.tabla-autores th:nth-child(2) {
+  text-align: left;
+}
+
+.tabla-autores td.celda-nombre {
+  font-weight: 500;
+}
+
+.tabla-autores th:nth-child(1) {
+  width: 60px;
+}
+
+.tabla-autores th:nth-child(3) {
+  width: 110px;
+}
+
+.tabla-autores th:nth-child(n+4) {
+  width: 60px;
+}
+
+.estado {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.estado.activo {
+  color: #16803c;
+}
+
+.estado.baja {
+  color: #c62828;
+}
+
+.btn-icono {
+  background: transparent;
+  padding: 5px 10px;
+  font-size: 19px;
+}
+
+.btn-editar {
+  color: #1976d2;
+}
+
+.btn-eliminar {
+  color: #c62828;
+}
+
+.btn-habilitar {
+  color: #16803c;
+}
+
+.btn-ver {
+  color: #475569;
+}
+
+.btn-icono:hover:not(:disabled) {
+  background-color: #e2e8f0;
+}
+
+.sin-registros {
+  padding: 25px !important;
+  color: #64748b;
+  text-align: center !important;
+  font-weight: normal;
+}
+
+/* Paginación */
+
+.paginacion {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 18px;
+  font-size: 14px;
+}
+
+.controles-paginacion {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.controles-paginacion button {
+  background-color: #e8eef5;
+  color: #263238;
+  min-width: 38px;
+}
+
+.controles-paginacion button.pagina-activa {
+  background-color: #1976d2;
+  color: #ffffff;
+  font-weight: 700;
+}
+
+/* Mensajes */
+
+.mensaje-error {
+  color: #c62828;
+  font-size: 14px;
+  margin: 12px 0;
+}
+
+.mensaje-info {
+  color: #475569;
+}
+
+/* Ventanas modales */
+
+.fondo-modal {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 15px;
+  z-index: 1000;
+  box-sizing: border-box;
+}
+
+.ventana-modal {
+  width: 100%;
+  max-width: 460px;
+  padding: 0;
+  overflow: hidden;
+  background-color: #f8fafc;
+  border: 1px solid #aab4bf;
+  border-radius: 8px;
+  box-sizing: border-box;
+  box-shadow: 0 10px 35px rgba(0, 0, 0, 0.2);
+}
+
+.modal-cabecera {
+  background-color: #edf2f7;
+  padding: 16px 22px;
+  border-bottom: 0.5px solid #333333;
+}
+
+.modal-cabecera h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: #263238;
+}
+
+.modal-cuerpo {
+  background-color: #f8fafc;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-sizing: border-box;
+}
+
+.ventana-modal input[type="text"] {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 5px;
+  font-size: 14px;
+  background-color: #ffffff;
+  box-sizing: border-box;
+}
+
+.ventana-modal input[type="text"]:focus,
+.grupo-busqueda input:focus {
+  outline: 2px solid #90caf9;
+  border-color: #1976d2;
+}
+
+/* Género */
+
+.grupo-genero {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 24px;
+  margin: 5px 0;
+}
+
+.opcion-genero {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: normal;
+  cursor: pointer;
+}
+
+.botones-modal {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+/* Confirmación B-5 */
+
+.fondo-confirmacion {
+  z-index: 1100;
+}
+
+.modal-confirmacion p {
+  line-height: 1.6;
+  margin: 0;
+}
+
+/* Datos completos del autor */
+
+.fondo-detalle {
+  z-index: 1050;
+}
+
+.fila-detalle {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  gap: 12px;
+  padding: 7px 0;
+  border-bottom: 1px solid #e2e8f0;
+  font-size: 14px;
+}
+
+.fila-detalle strong {
+  color: #263238;
+}
+
+/* Impresión */
+
+@media print {
+
+  body * {
+    visibility: hidden !important;
+  }
+
+  .modal-detalle,
+  .modal-detalle * {
+    visibility: visible !important;
+  }
+
+  .modal-detalle {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    max-width: none;
+    border: none;
+    box-shadow: none;
+  }
+
+  .fondo-detalle {
+    position: static;
+    background: white;
+    padding: 0;
+  }
+
+  .botones-no-imprimir {
+    display: none !important;
+  }
+
+  .modal-cabecera,
+  .modal-cuerpo {
+    background-color: white;
+  }
+}
+
+/* Responsive */
+
+@media (max-width: 600px) {
+
+  .gestion-autores {
+    padding: 12px;
+  }
+
+  .barra-herramientas {
+    gap: 12px;
+  }
+
+  .grupo-busqueda {
+    flex: 1 1 100%;
+    max-width: none;
+  }
+
+  .grupo-estados {
+    width: 100%;
+    gap: 15px;
+  }
+
+  .btn-nuevo {
+    width: 100%;
+  }
+
+  .paginacion {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .tabla-autores th,
+  .tabla-autores td {
+    padding: 9px 7px;
+  }
+
+  .modal-cabecera {
+    padding: 14px 18px;
+  }
+
+  .modal-cuerpo {
+    padding: 18px;
+  }
+
+  .fila-detalle {
+    grid-template-columns: 120px 1fr;
+  }
+}
+
+ 
+================================================== 
+ARCHIVO: src\app\features\libros\libros.ts 
+================================================== 
+import { Component } from '@angular/core';
+
+@Component({
+  selector: 'app-libros',
+  imports: [],
+  templateUrl: './libros.html',
+  styleUrl: './libros.css',
+})
+export class Libros {
+
+}
+
+ 
+================================================== 
+ARCHIVO: src\app\app.routes.ts 
+================================================== 
+
+import { Routes } from '@angular/router';
+
+// Estructura principal del sistema
+import { MainLayout } from './layout/main-layout/main-layout';
+
+// Autenticación
+import { Login } from './features/auth/login/login';
+
+// Módulos del sistema
+import { Personal } from './features/personal/personal';
+import { Roles } from './features/roles/roles';
+import { Menus } from './features/menus/menus';
+import { Libros } from './features/libros/libros';
+import { Prestamos } from './features/prestamos/prestamos';
+
+// Módulos de Biblioteca
+import { Areas } from './features/areas/areas';
+import { Editoriales } from './features/editoriales/editoriales';
+import { Tipos } from './features/tipos/tipos';
+import { Autores } from './features/autores/autores';
+
+export const routes: Routes = [
+
+  {
+    path: '',
+    component: MainLayout,
+    children: [
+
+      // Gestión general
+      {
+        path: 'personal',
+        component: Personal
+      },
+      {
+        path: 'roles',
+        component: Roles
+      },
+      {
+        path: 'menus',
+        component: Menus
+      },
+
+      // Biblioteca
+      {
+        path: 'libros',
+        component: Libros
+      },
+      {
+        path: 'prestamos',
+        component: Prestamos
+      },
+      {
+        path: 'areas',
+        component: Areas
+      },
+      {
+        path: 'editoriales',
+        component: Editoriales
+      },
+      {
+        path: 'tipos',
+        component: Tipos
+      },
+
+      // B-9 Gestión de Autores
+      {
+        path: 'autores',
+        component: Autores
+      }
+
+    ]
+  },
+
+  // Pantalla de conexión
+  {
+    path: 'login',
+    component: Login
+  }
+
+];
+

@@ -1,0 +1,1053 @@
+<section class="gestion-ejemplares">
+
+  <!-- CABECERA -->
+
+  <div class="cabecera-ejemplares">
+
+    <h2>Gestión de Ejemplares</h2>
+
+  </div>
+
+  <!-- FILTROS SUPERIORES -->
+
+  <div class="contenedor-filtros">
+
+    <div class="barra-herramientas">
+
+      <div class="grupo-filtro filtro-busqueda">
+
+        <label for="filtroTexto">Filtro:</label>
+
+        <input
+          id="filtroTexto"
+          type="text"
+          placeholder="Buscar..."
+          [(ngModel)]="filtro"
+          (keyup.enter)="buscarTextos()"
+          [disabled]="procesando">
+
+      </div>
+
+      <div class="grupo-filtro filtro-editorial">
+
+        <label for="filtroEditorial">
+          Editorial:
+        </label>
+
+        <select
+          id="filtroEditorial"
+          [(ngModel)]="editorialSeleccionada"
+          (ngModelChange)="cambiarFiltroTexto()"
+          [disabled]="procesando">
+
+          <option [ngValue]="null">
+            Todas
+          </option>
+
+          @for (editorial of editoriales;
+                track editorial.code) {
+
+            <option [ngValue]="editorial.code">
+              {{ editorial.nombre }}
+            </option>
+          }
+
+        </select>
+
+      </div>
+
+      <div class="grupo-filtro filtro-area">
+
+        <label for="filtroArea">
+          Áreas:
+        </label>
+
+        <select
+          id="filtroArea"
+          [(ngModel)]="areaSeleccionada"
+          (ngModelChange)="cambiarFiltroTexto()"
+          [disabled]="procesando">
+
+          <option [ngValue]="null">
+            Todas
+          </option>
+
+          @for (area of areas; track area.coda) {
+
+            <option [ngValue]="area.coda">
+              {{ area.nombre }}
+            </option>
+          }
+
+        </select>
+
+      </div>
+
+      <div class="grupo-filtro filtro-tipo">
+
+        <label for="filtroTipo">
+          Tipos:
+        </label>
+
+        <select
+          id="filtroTipo"
+          [(ngModel)]="tipoSeleccionado"
+          (ngModelChange)="cambiarFiltroTexto()"
+          [disabled]="procesando">
+
+          <option [ngValue]="null">
+            Todos
+          </option>
+
+          @for (tipo of tipos; track tipo.codtipo) {
+
+            <option [ngValue]="tipo.codtipo">
+              {{ tipo.nombre }}
+            </option>
+          }
+
+        </select>
+
+      </div>
+
+      <div class="grupo-estados">
+
+        <label class="opcion-estado">
+
+          <input
+            type="radio"
+            name="estadoTexto"
+            [value]="1"
+            [(ngModel)]="estadoTexto"
+            (ngModelChange)="cambiarFiltroTexto()"
+            [disabled]="procesando">
+
+          Activos
+
+        </label>
+
+        <label class="opcion-estado">
+
+          <input
+            type="radio"
+            name="estadoTexto"
+            [value]="0"
+            [(ngModel)]="estadoTexto"
+            (ngModelChange)="cambiarFiltroTexto()"
+            [disabled]="procesando">
+
+          Bajas
+
+        </label>
+
+        <label class="opcion-estado">
+
+          <input
+            type="radio"
+            name="estadoTexto"
+            [value]="null"
+            [(ngModel)]="estadoTexto"
+            (ngModelChange)="cambiarFiltroTexto()"
+            [disabled]="procesando">
+
+          Todos
+
+        </label>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  @if (errorCatalogos) {
+
+    <p class="mensaje-error">
+      {{ errorCatalogos }}
+    </p>
+  }
+
+  @if (errorTextos) {
+
+    <p class="mensaje-error">
+      {{ errorTextos }}
+    </p>
+  }
+
+  <!-- TABLA SUPERIOR: TEXTOS -->
+
+  <div class="contenedor-tabla">
+
+    <table class="tabla-textos">
+
+      <thead>
+
+        <tr>
+
+          <th>#</th>
+
+          <th>Título</th>
+
+          <th>Área</th>
+
+          <th>Editorial</th>
+
+          <th>Tipos</th>
+
+          <th>Estado</th>
+
+        </tr>
+
+      </thead>
+
+      <tbody>
+
+        @if (cargandoTextos) {
+
+          <tr>
+
+            <td colspan="6" class="sin-registros">
+              Cargando textos...
+            </td>
+
+          </tr>
+
+        } @else {
+
+          @for (texto of textos; track texto.codt) {
+
+            <tr
+              [class.fila-seleccionada]="
+                textoSeleccionado?.codt === texto.codt
+              ">
+
+              <td>
+
+                <input
+                  type="radio"
+                  name="textoSeleccionado"
+                  class="radio-texto"
+                  [attr.aria-label]="
+                    'Seleccionar ' + texto.titulo
+                  "
+                  [checked]="
+                    textoSeleccionado?.codt === texto.codt
+                  "
+                  (change)="seleccionarTexto(texto)"
+                  [disabled]="procesando">
+
+              </td>
+
+              <td class="celda-titulo">
+                {{ texto.titulo }}
+              </td>
+
+              <td>
+                {{ texto.area }}
+              </td>
+
+              <td>
+                {{ texto.editorial }}
+              </td>
+
+              <td>
+                {{ nombresTipos(texto) }}
+              </td>
+
+              <td>
+
+                <span
+                  class="estado"
+                  [class.activo]="texto.estado === 1"
+                  [class.baja]="texto.estado === 0"
+                  [title]="
+                    texto.estado === 1
+                    ? 'Activo'
+                    : 'Baja'
+                  ">
+
+                  @if (texto.estado === 1) {
+                    👍︎
+                  } @else {
+                    👎︎
+                  }
+
+                </span>
+
+              </td>
+
+            </tr>
+
+          } @empty {
+
+            <tr>
+
+              <td colspan="6" class="sin-registros">
+                No se encontraron textos.
+              </td>
+
+            </tr>
+
+          }
+
+        }
+
+      </tbody>
+
+    </table>
+
+  </div>
+
+  <!-- PAGINACIÓN SUPERIOR -->
+
+  <div class="paginacion">
+
+    <span>
+
+      Total de textos: {{ totalTextos }}
+
+    </span>
+
+    <div class="controles-paginacion">
+
+      <button
+        type="button"
+        title="Primera página"
+        (click)="irPaginaTextos(1)"
+        [disabled]="
+          paginaTextos <= 1 ||
+          cargandoTextos ||
+          procesando
+        ">
+
+        «
+
+      </button>
+
+      <button
+        type="button"
+        title="Página anterior"
+        (click)="irPaginaTextos(paginaTextos - 1)"
+        [disabled]="
+          paginaTextos <= 1 ||
+          cargandoTextos ||
+          procesando
+        ">
+
+        ‹
+
+      </button>
+
+      @for (pagina of paginasTextos; track pagina) {
+
+        <button
+          type="button"
+          [class.pagina-activa]="
+            pagina === paginaTextos
+          "
+          (click)="irPaginaTextos(pagina)"
+          [disabled]="cargandoTextos || procesando">
+
+          {{ pagina }}
+
+        </button>
+
+      }
+
+      <button
+        type="button"
+        title="Página siguiente"
+        (click)="irPaginaTextos(paginaTextos + 1)"
+        [disabled]="
+          paginaTextos >= totalPaginasTextos ||
+          cargandoTextos ||
+          procesando
+        ">
+
+        ›
+
+      </button>
+
+      <button
+        type="button"
+        title="Última página"
+        (click)="irPaginaTextos(totalPaginasTextos)"
+        [disabled]="
+          paginaTextos >= totalPaginasTextos ||
+          cargandoTextos ||
+          procesando
+        ">
+
+        »
+
+      </button>
+
+    </div>
+
+  </div>
+
+  <!-- DETALLE DE EJEMPLARES -->
+
+  <section class="detalle-ejemplares">
+
+    <h3 class="titulo-detalle">
+      DETALLE DE EJEMPLARES
+    </h3>
+
+    @if (textoSeleccionado) {
+
+      <p class="texto-seleccionado">
+
+        <strong>Texto:</strong>
+
+        {{ textoSeleccionado.titulo }}
+
+      </p>
+
+    }
+
+    <div class="barra-detalle">
+
+      <div class="grupo-estados-detalle">
+
+        <label class="opcion-estado">
+
+          <input
+            type="radio"
+            name="estadoEjemplar"
+            [value]="1"
+            [(ngModel)]="estadoEjemplar"
+            (ngModelChange)="cambiarEstadoEjemplar()"
+            [disabled]="
+              !textoSeleccionado || procesando
+            ">
+
+          Activos
+
+        </label>
+
+        <label class="opcion-estado">
+
+          <input
+            type="radio"
+            name="estadoEjemplar"
+            [value]="0"
+            [(ngModel)]="estadoEjemplar"
+            (ngModelChange)="cambiarEstadoEjemplar()"
+            [disabled]="
+              !textoSeleccionado || procesando
+            ">
+
+          Bajas
+
+        </label>
+
+      </div>
+
+      <button
+        type="button"
+        class="btn-adicionar"
+        title="Adicionar nuevo ejemplar"
+        aria-label="Adicionar nuevo ejemplar"
+        (click)="abrirAdicionar()"
+        [disabled]="
+          !textoSeleccionado ||
+          textoSeleccionado.estado !== 1 ||
+          cargandoEjemplares ||
+          procesando
+        ">
+
+        +
+
+      </button>
+
+    </div>
+
+    @if (mensajeError) {
+
+      <p class="mensaje-error">
+        {{ mensajeError }}
+      </p>
+    }
+
+    @if (mensajeExito) {
+
+      <p class="mensaje-exito" role="status">
+        {{ mensajeExito }}
+      </p>
+    }
+
+    @if (errorEjemplares) {
+
+      <p class="mensaje-error">
+        {{ errorEjemplares }}
+      </p>
+    }
+
+    <!-- TABLA INFERIOR -->
+
+    <div class="contenedor-tabla">
+
+      <table class="tabla-ejemplares">
+
+        <thead>
+
+          <tr>
+
+            <th>CodInv.</th>
+
+            <th>Disponible</th>
+
+            <th>Estado</th>
+
+            <th>M</th>
+
+            <th>B</th>
+
+            <th>H</th>
+
+          </tr>
+
+        </thead>
+
+        <tbody>
+
+          @if (!textoSeleccionado) {
+
+            <tr>
+
+              <td colspan="6" class="sin-registros">
+                Seleccione un texto.
+              </td>
+
+            </tr>
+
+          } @else if (cargandoEjemplares) {
+
+            <tr>
+
+              <td colspan="6" class="sin-registros">
+                Cargando ejemplares...
+              </td>
+
+            </tr>
+
+          } @else {
+
+            @for (ejemplar of ejemplares;
+                  track ejemplar.codinv) {
+
+              <tr>
+
+                <td>
+                  {{ ejemplar.codinv }}
+                </td>
+
+                <td>
+
+                  <span
+                    [class.disponible]="
+                      ejemplar.disponible === 1
+                    "
+                    [class.ocupado]="
+                      ejemplar.disponible === 0
+                    ">
+
+                    {{
+                      ejemplar.disponible === 1
+                        ? 'Libre'
+                        : 'Ocupado'
+                    }}
+
+                  </span>
+
+                </td>
+
+                <td>
+
+                  <span
+                    class="estado"
+                    [class.activo]="
+                      ejemplar.estado === 1
+                    "
+                    [class.baja]="
+                      ejemplar.estado === 0
+                    "
+                    [title]="
+                      ejemplar.estado === 1
+                      ? 'Activo'
+                      : 'Baja'
+                    ">
+
+                    @if (ejemplar.estado === 1) {
+                      👍︎
+                    } @else {
+                      👎︎
+                    }
+
+                  </span>
+
+                </td>
+
+                <!-- MODIFICAR -->
+
+                <td>
+
+                  <button
+                    type="button"
+                    class="btn-icono btn-editar"
+                    title="Modificar ejemplar"
+                    aria-label="Modificar ejemplar"
+                    (click)="abrirModificar(ejemplar)"
+                    [disabled]="
+                      ejemplar.estado !== 1 ||
+                      procesando ||
+                      cargandoEjemplares
+                    ">
+
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round">
+
+                      <path
+                        d="M12 20h9"/>
+
+                      <path
+                        d="M16.5 3.5a2.1 2.1 0 0 1 3 3
+                        L9 17l-4 1 1-4Z"/>
+
+                    </svg>
+
+                  </button>
+
+                </td>
+
+                <!-- ELIMINAR -->
+
+                <td>
+
+                  <button
+                    type="button"
+                    class="btn-icono btn-eliminar"
+                    title="Eliminar ejemplar"
+                    aria-label="Eliminar ejemplar"
+                    (click)="solicitarEliminar(ejemplar)"
+                    [disabled]="
+                      ejemplar.estado !== 1 ||
+                      ejemplar.disponible !== 1 ||
+                      procesando ||
+                      cargandoEjemplares
+                    ">
+
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round">
+
+                      <path d="M3 6h18"/>
+
+                      <path
+                        d="M19 6l-1 14H6L5 6"/>
+
+                      <path
+                        d="M9 6V3h6v3"/>
+
+                      <path d="M10 10v6"/>
+
+                      <path d="M14 10v6"/>
+
+                    </svg>
+
+                  </button>
+
+                </td>
+
+                <!-- HABILITAR -->
+
+                <td>
+
+                  <button
+                    type="button"
+                    class="btn-icono btn-habilitar"
+                    title="Habilitar ejemplar"
+                    aria-label="Habilitar ejemplar"
+                    (click)="solicitarHabilitar(ejemplar)"
+                    [disabled]="
+                      ejemplar.estado !== 0 ||
+                      textoSeleccionado.estado !== 1 ||
+                      procesando ||
+                      cargandoEjemplares
+                    ">
+
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round">
+
+                      <path
+                        d="M20 11a8 8 0 1 0-2.3 5.7"/>
+
+                      <path
+                        d="M20 4v7h-7"/>
+
+                    </svg>
+
+                  </button>
+
+                </td>
+
+              </tr>
+
+            } @empty {
+
+              <tr>
+
+                <td colspan="6" class="sin-registros">
+
+                  No se encontraron ejemplares.
+
+                </td>
+
+              </tr>
+
+            }
+
+          }
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+    <!-- PAGINACIÓN INFERIOR -->
+
+    <div class="paginacion">
+
+      <span>
+
+        Total de ejemplares: {{ totalEjemplares }}
+
+      </span>
+
+      <div class="controles-paginacion">
+
+        <button
+          type="button"
+          title="Primera página"
+          (click)="irPaginaEjemplares(1)"
+          [disabled]="
+            paginaEjemplares <= 1 ||
+            cargandoEjemplares ||
+            procesando
+          ">
+
+          «
+
+        </button>
+
+        <button
+          type="button"
+          title="Página anterior"
+          (click)="irPaginaEjemplares(
+            paginaEjemplares - 1
+          )"
+          [disabled]="
+            paginaEjemplares <= 1 ||
+            cargandoEjemplares ||
+            procesando
+          ">
+
+          ‹
+
+        </button>
+
+        @for (pagina of paginasEjemplares;
+              track pagina) {
+
+          <button
+            type="button"
+            [class.pagina-activa]="
+              pagina === paginaEjemplares
+            "
+            (click)="irPaginaEjemplares(pagina)"
+            [disabled]="
+              cargandoEjemplares || procesando
+            ">
+
+            {{ pagina }}
+
+          </button>
+
+        }
+
+        <button
+          type="button"
+          title="Página siguiente"
+          (click)="irPaginaEjemplares(
+            paginaEjemplares + 1
+          )"
+          [disabled]="
+            paginaEjemplares >= totalPaginasEjemplares ||
+            cargandoEjemplares ||
+            procesando
+          ">
+
+          ›
+
+        </button>
+
+        <button
+          type="button"
+          title="Última página"
+          (click)="irPaginaEjemplares(
+            totalPaginasEjemplares
+          )"
+          [disabled]="
+            paginaEjemplares >= totalPaginasEjemplares ||
+            cargandoEjemplares ||
+            procesando
+          ">
+
+          »
+
+        </button>
+
+      </div>
+
+    </div>
+
+  </section>
+
+</section>
+
+<!-- =========================================
+     B-11.1 Y B-11.2: FORMULARIO
+     ========================================= -->
+
+@if (mostrarFormulario) {
+
+  <div class="fondo-modal">
+
+    <section
+      class="modal-ejemplar"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="tituloFormulario"
+      [attr.inert]="
+        mostrarConfirmacion ? '' : null
+      ">
+
+      <header class="modal-cabecera">
+
+        <h3 id="tituloFormulario">
+
+          {{ tituloFormulario }}
+
+        </h3>
+
+      </header>
+
+      <div class="modal-cuerpo">
+
+        <p class="texto-formulario">
+
+          <strong>Texto:</strong>
+
+          {{ textoSeleccionado?.titulo }}
+
+        </p>
+
+        <div class="formulario-ejemplar">
+
+          @if (accion === 'modificar') {
+
+            <div class="campo-formulario">
+
+              <label for="datoAnterior">
+                Dato Anterior:
+              </label>
+
+              <input
+                id="datoAnterior"
+                type="number"
+                [value]="
+                  ejemplarSeleccionado?.codinv
+                "
+                readonly>
+
+            </div>
+
+          }
+
+          <div class="campo-formulario">
+
+            <label for="numeroInventario">
+
+              {{
+                accion === 'adicionar'
+                ? 'Nro. Inventario:'
+                : 'Nro. Inventario Nuevo:'
+              }}
+
+              <span class="campo-obligatorio">
+                *
+              </span>
+
+            </label>
+
+            <input
+              id="numeroInventario"
+              type="number"
+              min="1"
+              max="2147483647"
+              step="1"
+              [(ngModel)]="numeroInventario"
+              (keyup.enter)="solicitarGuardar()"
+              [disabled]="procesando">
+
+          </div>
+
+        </div>
+
+        @if (errorFormulario) {
+
+          <p class="error-formulario">
+
+            {{ errorFormulario }}
+
+          </p>
+
+        }
+
+        <div class="botones-formulario">
+
+          <button
+            type="button"
+            class="btn-guardar"
+            (click)="solicitarGuardar()"
+            [disabled]="procesando">
+
+            {{
+              accion === 'adicionar'
+              ? 'Guardar'
+              : 'Modificar'
+            }}
+
+          </button>
+
+          <button
+            type="button"
+            class="btn-cancelar"
+            (click)="cancelarFormulario()"
+            [disabled]="procesando">
+
+            Cancelar
+
+          </button>
+
+        </div>
+
+      </div>
+
+    </section>
+
+  </div>
+
+}
+
+<!-- =========================================
+     B-5: CONFIRMACIÓN
+     ========================================= -->
+
+@if (mostrarConfirmacion) {
+
+  <div class="fondo-modal fondo-confirmacion">
+
+    <section
+      class="modal-ejemplar modal-confirmacion"
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby="tituloConfirmacion">
+
+      <header class="modal-cabecera">
+
+        <h3 id="tituloConfirmacion">
+          Confirmación
+        </h3>
+
+      </header>
+
+      <div class="modal-cuerpo">
+
+        <div class="contenido-confirmacion">
+
+          <span class="icono-confirmacion">
+
+            ?
+
+          </span>
+
+          <div>
+
+            <p>
+              {{ textoConfirmacion }}
+            </p>
+
+            <p class="numero-confirmacion">
+
+              <strong>Nro. Inventario:</strong>
+
+              {{ numeroConfirmacion }}
+
+            </p>
+
+          </div>
+
+        </div>
+
+        <div class="botones-formulario">
+
+          <button
+            type="button"
+            class="btn-guardar"
+            (click)="confirmarAccion()"
+            [disabled]="procesando">
+
+            {{
+              procesando
+              ? 'Procesando...'
+              : 'Aceptar'
+            }}
+
+          </button>
+
+          <button
+            type="button"
+            class="btn-cancelar"
+            (click)="cancelarConfirmacion()"
+            [disabled]="procesando">
+
+            Cancelar
+
+          </button>
+
+        </div>
+
+      </div>
+
+    </section>
+
+  </div>
+
+}

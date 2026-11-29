@@ -1,0 +1,331 @@
+
+<section class="gestion-editoriales">
+
+  <h2>GESTIÓN DE EDITORIALES</h2>
+
+  <div class="barra-herramientas">
+
+    <div class="grupo-busqueda">
+      <label for="buscarEditorial">Filtro:</label>
+
+      <input
+        id="buscarEditorial"
+        type="text"
+        [(ngModel)]="textoBusqueda"
+        (keyup.enter)="buscar()"
+        placeholder="Ingrese el nombre de la editorial"
+      />
+    </div>
+
+    <div class="grupo-estados">
+
+      <label class="opcion-estado">
+        <input
+          type="radio"
+          name="estadoEditorial"
+          value="activos"
+          [(ngModel)]="filtroEstado"
+          (ngModelChange)="cambiarFiltro()"
+        />
+        Activos
+      </label>
+
+      <label class="opcion-estado">
+        <input
+          type="radio"
+          name="estadoEditorial"
+          value="bajas"
+          [(ngModel)]="filtroEstado"
+          (ngModelChange)="cambiarFiltro()"
+        />
+        Bajas
+      </label>
+
+      <label class="opcion-estado">
+        <input
+          type="radio"
+          name="estadoEditorial"
+          value="todos"
+          [(ngModel)]="filtroEstado"
+          (ngModelChange)="cambiarFiltro()"
+        />
+        Todos
+      </label>
+
+    </div>
+
+    <button
+      type="button"
+      class="btn-nuevo"
+      (click)="nuevaEditorial()"
+    >
+      + Adicionar editorial
+    </button>
+
+  </div>
+
+  <p
+    *ngIf="mensajeError && !mostrarFormulario"
+    class="mensaje-error"
+  >
+    {{ mensajeError }}
+  </p>
+
+  <p *ngIf="cargando" class="mensaje-info">
+    Cargando editoriales...
+  </p>
+
+  <div class="contenedor-tabla" *ngIf="!cargando">
+
+    <table class="tabla-editoriales">
+
+      <thead>
+        <tr>
+          <th>N°</th>
+          <th>Nombre de la editorial</th>
+          <th>Estado</th>
+          <th>M</th>
+          <th>B</th>
+          <th>H</th>
+        </tr>
+      </thead>
+
+      <tbody>
+
+        <tr
+          *ngFor="let editorial of editorialesPaginadas; let i = index"
+        >
+
+          <td>
+            {{ (paginaActual - 1) * registrosPorPagina + i + 1 }}
+          </td>
+
+          <td class="celda-nombre">
+            {{ editorial.nombre }}
+          </td>
+
+          <td>
+            <span
+              class="estado"
+              [class.activo]="editorial.estado === 1"
+              [class.baja]="editorial.estado === 0"
+            >
+              {{ editorial.estado === 1 ? '● Activo' : '● Baja' }}
+            </span>
+          </td>
+
+          <td>
+            <button
+              type="button"
+              class="btn-icono btn-editar"
+              [disabled]="editorial.estado !== 1"
+              (click)="editarEditorial(editorial)"
+              title="Modificar editorial"
+              aria-label="Modificar editorial"
+            >
+              ✎
+            </button>
+          </td>
+
+          <td>
+            <button
+              type="button"
+              class="btn-icono btn-eliminar"
+              [disabled]="editorial.estado !== 1"
+              (click)="solicitarEliminar(editorial)"
+              title="Dar de baja"
+              aria-label="Dar de baja"
+            >
+              ✕
+            </button>
+          </td>
+
+          <td>
+            <button
+              type="button"
+              class="btn-icono btn-habilitar"
+              [disabled]="editorial.estado !== 0"
+              (click)="solicitarHabilitar(editorial)"
+              title="Habilitar editorial"
+              aria-label="Habilitar editorial"
+            >
+              ✓
+            </button>
+          </td>
+
+        </tr>
+
+        <tr *ngIf="editorialesPaginadas.length === 0">
+          <td colspan="6" class="sin-registros">
+            No existen editoriales para mostrar.
+          </td>
+        </tr>
+
+      </tbody>
+
+    </table>
+
+  </div>
+
+  <div class="paginacion" *ngIf="!cargando">
+
+    <span>
+      Registros encontrados: {{ editorialesFiltradas.length }}
+    </span>
+
+    <div class="controles-paginacion">
+
+      <button
+        type="button"
+        (click)="paginaAnterior()"
+        [disabled]="paginaActual === 1"
+      >
+        Anterior
+      </button>
+
+      <span>
+        Página {{ paginaActual }} de {{ totalPaginas }}
+      </span>
+
+      <button
+        type="button"
+        (click)="paginaSiguiente()"
+        [disabled]="paginaActual === totalPaginas"
+      >
+        Siguiente
+      </button>
+
+    </div>
+
+  </div>
+
+</section>
+
+<!-- =====================================
+     FORMULARIO ADICIONAR / MODIFICAR
+     ===================================== -->
+
+<div class="fondo-modal" *ngIf="mostrarFormulario">
+
+  <div
+    class="ventana-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="tituloFormularioEditorial"
+  >
+
+    <div class="modal-cabecera">
+      <h3 id="tituloFormularioEditorial">
+        {{ codigoEdicion === null
+          ? 'ADICIONAR EDITORIAL'
+          : 'MODIFICAR EDITORIAL' }}
+      </h3>
+    </div>
+
+    <form
+      class="modal-cuerpo"
+      (ngSubmit)="solicitarGuardar()"
+    >
+
+      <label for="nombreEditorial">
+        Nombre de la editorial:
+      </label>
+
+      <input
+        id="nombreEditorial"
+        type="text"
+        name="nombreEditorial"
+        [(ngModel)]="nombreFormulario"
+        maxlength="40"
+        required
+        autocomplete="off"
+      />
+
+      <!-- NUEVO CAMPO SOLICITADO POR EL DOCENTE -->
+      <p *ngIf="mensajeError" class="mensaje-error">
+        {{ mensajeError }}
+      </p>
+
+      <div class="botones-modal">
+
+        <button
+          type="submit"
+          class="btn-guardar"
+          [disabled]="procesando"
+        >
+          Guardar
+        </button>
+
+        <button
+          type="button"
+          class="btn-cancelar"
+          [disabled]="procesando"
+          (click)="cancelarFormulario()"
+        >
+          Cancelar
+        </button>
+
+      </div>
+
+    </form>
+
+  </div>
+
+</div>
+
+<!-- =====================================
+     B-5: CONFIRMACIÓN
+     ===================================== -->
+
+<div
+  class="fondo-modal fondo-confirmacion"
+  *ngIf="mostrarConfirmacion"
+>
+
+  <div
+    class="ventana-modal modal-confirmacion"
+    role="alertdialog"
+    aria-modal="true"
+    aria-labelledby="tituloConfirmacionEditorial"
+    aria-describedby="mensajeConfirmacionEditorial"
+  >
+
+    <div class="modal-cabecera">
+      <h3 id="tituloConfirmacionEditorial">
+        CONFIRMACIÓN
+      </h3>
+    </div>
+
+    <div class="modal-cuerpo">
+
+      <p id="mensajeConfirmacionEditorial">
+        {{ mensajeConfirmacion }}
+      </p>
+
+      <div class="botones-modal">
+
+        <button
+          type="button"
+          class="btn-guardar"
+          [disabled]="procesando"
+          (click)="confirmarAccion()"
+        >
+          {{ procesando ? 'Procesando...' : 'Aceptar' }}
+        </button>
+
+        <button
+          type="button"
+          class="btn-cancelar"
+          [disabled]="procesando"
+          (click)="cancelarConfirmacion()"
+        >
+          Cancelar
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>

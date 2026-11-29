@@ -1,0 +1,1312 @@
+<section class="gestion-textos">
+
+  <!-- Cabecera principal -->
+
+  <div class="cabecera-textos">
+
+    <h2>GESTIÓN DE TEXTOS</h2>
+
+    <button
+      type="button"
+      class="btn-nuevo"
+      (click)="abrirFormulario()"
+      [disabled]="
+        cargandoCatalogos ||
+        cargandoTexto ||
+        procesando
+      "
+      title="Adicionar nuevo texto"
+    >
+      + Nuevo Texto
+    </button>
+
+  </div>
+
+  <!-- B-10: Búsqueda y filtros -->
+
+  <div class="barra-herramientas">
+
+    <!-- Filtro por título o autor -->
+
+    <div class="grupo-busqueda">
+
+      <label for="buscarTexto">Filtro:</label>
+
+      <input
+        id="buscarTexto"
+        type="text"
+        [(ngModel)]="textoBusqueda"
+        (keyup.enter)="buscar()"
+        placeholder="Título o autor"
+      />
+
+    </div>
+
+    <!-- Filtro por editorial -->
+
+    <div class="grupo-filtro filtro-editorial">
+
+      <label for="filtroEditorial">Editorial:</label>
+
+      <select
+        id="filtroEditorial"
+        [(ngModel)]="filtroEditorial"
+        (ngModelChange)="cambiarFiltro()"
+        [disabled]="cargandoCatalogos"
+      >
+
+        <option [ngValue]="null">Todas</option>
+
+        <option
+          *ngFor="let editorial of editoriales"
+          [ngValue]="editorial.code"
+        >
+          {{ editorial.nombre }}
+        </option>
+
+      </select>
+
+    </div>
+
+    <!-- Filtro por área -->
+
+    <div class="grupo-filtro filtro-area">
+
+      <label for="filtroArea">Área:</label>
+
+      <select
+        id="filtroArea"
+        [(ngModel)]="filtroArea"
+        (ngModelChange)="cambiarFiltro()"
+        [disabled]="cargandoCatalogos"
+      >
+
+        <option [ngValue]="null">Todas</option>
+
+        <option
+          *ngFor="let area of areas"
+          [ngValue]="area.coda"
+        >
+          {{ area.nombre }}
+        </option>
+
+      </select>
+
+    </div>
+
+    <!-- Filtro por tipo -->
+
+    <div class="grupo-filtro filtro-tipo">
+
+      <label for="filtroTipo">Tipo:</label>
+
+      <select
+        id="filtroTipo"
+        [(ngModel)]="filtroTipo"
+        (ngModelChange)="cambiarFiltro()"
+        [disabled]="cargandoCatalogos"
+      >
+
+        <option [ngValue]="null">Todos</option>
+
+        <option
+          *ngFor="let tipo of tipos"
+          [ngValue]="tipo.codtipo"
+        >
+          {{ tipo.nombre }}
+        </option>
+
+      </select>
+
+    </div>
+
+    <!-- Filtro por estado -->
+
+    <div class="grupo-estados">
+
+      <label class="opcion-estado">
+
+        <input
+          type="radio"
+          name="estadoTexto"
+          value="activos"
+          [(ngModel)]="filtroEstado"
+          (ngModelChange)="cambiarFiltro()"
+        />
+
+        Activos
+
+      </label>
+
+      <label class="opcion-estado">
+
+        <input
+          type="radio"
+          name="estadoTexto"
+          value="bajas"
+          [(ngModel)]="filtroEstado"
+          (ngModelChange)="cambiarFiltro()"
+        />
+
+        Bajas
+
+      </label>
+
+      <label class="opcion-estado">
+
+        <input
+          type="radio"
+          name="estadoTexto"
+          value="todos"
+          [(ngModel)]="filtroEstado"
+          (ngModelChange)="cambiarFiltro()"
+        />
+
+        Todos
+
+      </label>
+
+    </div>
+
+  </div>
+
+  <!-- Mensajes -->
+
+  <p
+    *ngIf="mensajeExito"
+    class="mensaje-exito"
+    role="status"
+  >
+    {{ mensajeExito }}
+  </p>
+
+  <p
+    *ngIf="mensajeErrorFormulario"
+    class="mensaje-error error-formulario"
+    role="alert"
+  >
+    {{ mensajeErrorFormulario }}
+  </p>
+
+  <p
+    *ngIf="mensajeError"
+    class="mensaje-error"
+  >
+    {{ mensajeError }}
+  </p>
+
+  <p
+    *ngIf="cargando"
+    class="mensaje-info"
+  >
+    Cargando textos...
+  </p>
+
+  <!-- Tabla principal -->
+
+  <div
+    class="contenedor-tabla"
+    *ngIf="!cargando"
+  >
+
+    <table class="tabla-textos">
+
+      <thead>
+
+        <tr>
+          <th>Título</th>
+          <th>Área</th>
+          <th>Editorial</th>
+          <th>Tipos</th>
+          <th>Estado</th>
+          <th>M</th>
+          <th>B</th>
+          <th>H</th>
+          <th>V</th>
+        </tr>
+
+      </thead>
+
+      <tbody>
+
+        <tr *ngFor="let texto of textos">
+
+          <td class="celda-titulo">
+            {{ texto.titulo }}
+          </td>
+
+          <td>
+            {{ texto.area }}
+          </td>
+
+          <td>
+            {{ texto.editorial }}
+          </td>
+
+          <td>
+            {{ nombresTipos(texto) }}
+          </td>
+
+          <!-- Estado -->
+
+          <td>
+
+            <span
+              class="estado"
+              [class.activo]="texto.estado === 1"
+              [class.baja]="texto.estado === 0"
+              [attr.title]="
+                texto.estado === 1 ? 'Activo' : 'Baja'
+              "
+              [attr.aria-label]="
+                texto.estado === 1 ? 'Activo' : 'Baja'
+              "
+            >
+              {{ texto.estado === 1 ? '👍' : '👎' }}
+            </span>
+
+          </td>
+
+          <!-- B-10.2: Modificar -->
+
+          <td>
+
+            <button
+              type="button"
+              class="btn-icono btn-editar"
+              (click)="abrirModificar(texto)"
+              [disabled]="
+                texto.estado !== 1 ||
+                procesando ||
+                cargandoTexto ||
+                cargandoCatalogos
+              "
+              title="Modificar texto"
+              aria-label="Modificar texto"
+            >
+              ✎
+            </button>
+
+          </td>
+
+          <!-- B-10.3: Dar de baja -->
+
+          <td>
+
+            <button
+              type="button"
+              class="btn-icono btn-eliminar"
+              (click)="solicitarEliminar(texto)"
+              [disabled]="
+                texto.estado !== 1 ||
+                procesando ||
+                cargandoTexto
+              "
+              title="Dar de baja"
+              aria-label="Dar de baja"
+            >
+              ✕
+            </button>
+
+          </td>
+
+          <!-- B-10.4: Habilitar -->
+
+          <td>
+
+            <button
+              type="button"
+              class="btn-icono btn-habilitar"
+              (click)="solicitarHabilitar(texto)"
+              [disabled]="
+                texto.estado !== 0 ||
+                procesando ||
+                cargandoTexto
+              "
+              title="Habilitar texto"
+              aria-label="Habilitar texto"
+            >
+              ↻
+            </button>
+
+          </td>
+
+          <!-- Visualizar / imprimir -->
+
+          <td>
+
+            <button
+              type="button"
+              class="btn-icono btn-ver"
+              disabled
+              title="Ver datos completos"
+              aria-label="Ver datos completos"
+            >
+              ▣
+            </button>
+
+          </td>
+
+        </tr>
+
+        <tr *ngIf="textos.length === 0">
+
+          <td
+            colspan="9"
+            class="sin-registros"
+          >
+            No existen textos para mostrar.
+          </td>
+
+        </tr>
+
+      </tbody>
+
+    </table>
+
+  </div>
+
+  <!-- Paginación -->
+
+  <div
+    class="paginacion"
+    *ngIf="!cargando"
+  >
+
+    <span>
+      Registros encontrados: {{ totalElementos }}
+    </span>
+
+    <div class="controles-paginacion">
+
+      <button
+        type="button"
+        (click)="paginaAnterior()"
+        [disabled]="paginaActual <= 1"
+      >
+        &lt;&lt;
+      </button>
+
+      <button
+        type="button"
+        *ngFor="let pagina of paginasVisibles"
+        [class.pagina-activa]="pagina === paginaActual"
+        (click)="irAPagina(pagina)"
+      >
+        {{ pagina }}
+      </button>
+
+      <button
+        type="button"
+        (click)="paginaSiguiente()"
+        [disabled]="paginaActual >= totalPaginas"
+      >
+        &gt;&gt;
+      </button>
+
+    </div>
+
+  </div>
+
+</section>
+<!-- =====================================
+     B-10.1: ADICIONAR NUEVO TEXTO
+     ===================================== -->
+
+<div
+  class="fondo-modal"
+  *ngIf="mostrarFormulario"
+>
+
+  <div
+    class="modal-texto"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="tituloModalTexto"
+  >
+
+    <!-- Cabecera -->
+
+    <div class="modal-cabecera">
+
+      <h3 id="tituloModalTexto">
+        {{
+          modoFormulario === 'modificar'
+            ? 'Modificar Datos del Texto'
+            : 'Adicionar Nuevo Texto'
+        }}
+      </h3>
+
+    </div>
+
+    <!-- Cuerpo -->
+
+    <div class="modal-cuerpo">
+
+      <p
+        *ngIf="cargandoCatalogos"
+        class="mensaje-info"
+      >
+        Cargando catálogos...
+      </p>
+
+      <p
+        *ngIf="mensajeErrorCatalogos"
+        class="mensaje-error"
+      >
+        {{ mensajeErrorCatalogos }}
+      </p>
+
+      <div
+        class="formulario-texto"
+        [attr.inert]="
+          procesando || mostrarConfirmacion
+            ? ''
+            : null
+        "
+      >
+
+        <!-- Título -->
+
+        <div class="campo-formulario campo-completo">
+
+          <label for="tituloFormulario">
+            Título:
+            <span class="campo-obligatorio">*</span>
+          </label>
+
+          <input
+            id="tituloFormulario"
+            type="text"
+            maxlength="150"
+            [(ngModel)]="tituloFormulario"
+          />
+
+        </div>
+
+        <!-- ISBN -->
+
+        <div class="campo-formulario">
+
+          <label for="isbnFormulario">
+            ISBN:
+          </label>
+
+          <input
+            id="isbnFormulario"
+            type="text"
+            maxlength="20"
+            [(ngModel)]="isbnFormulario"
+          />
+
+        </div>
+
+        <!-- Edición -->
+
+        <div class="campo-formulario">
+
+          <label for="edicionFormulario">
+            Edición:
+          </label>
+
+          <input
+            id="edicionFormulario"
+            type="number"
+            min="1"
+            step="1"
+            [(ngModel)]="edicionFormulario"
+          />
+
+        </div>
+
+        <!-- Fecha de publicación -->
+
+        <div class="campo-formulario">
+
+          <label for="fechaPubFormulario">
+            Fecha Pub.:
+          </label>
+
+          <input
+            id="fechaPubFormulario"
+            type="date"
+            [(ngModel)]="fechaPubFormulario"
+          />
+
+        </div>
+
+        <!-- Área -->
+
+        <div class="campo-formulario">
+
+          <label for="areaFormulario">
+            Área:
+            <span class="campo-obligatorio">*</span>
+          </label>
+
+          <select
+            id="areaFormulario"
+            [(ngModel)]="areaFormulario"
+            [disabled]="cargandoCatalogos"
+          >
+
+            <option [ngValue]="null">
+              Seleccione un área
+            </option>
+
+            <option
+              *ngFor="let area of areasActivas"
+              [ngValue]="area.coda"
+            >
+              {{ area.nombre }}
+            </option>
+
+          </select>
+
+        </div>
+
+        <!-- Editorial -->
+
+        <div class="campo-formulario">
+
+          <label for="editorialFormulario">
+            Editorial:
+            <span class="campo-obligatorio">*</span>
+          </label>
+
+          <select
+            id="editorialFormulario"
+            [(ngModel)]="editorialFormulario"
+            [disabled]="cargandoCatalogos"
+          >
+
+            <option [ngValue]="null">
+              Seleccione una editorial
+            </option>
+
+            <option
+              *ngFor="let editorial of editorialesActivas"
+              [ngValue]="editorial.code"
+            >
+              {{ editorial.nombre }}
+            </option>
+
+          </select>
+
+        </div>
+
+        <!-- Tipo -->
+
+        <div class="campo-formulario">
+
+          <label id="etiquetaTipoFormulario">
+            Tipo:
+            <span class="campo-obligatorio">*</span>
+          </label>
+
+          <div
+            class="grupo-tipos-formulario"
+            role="group"
+            aria-labelledby="etiquetaTipoFormulario"
+          >
+
+            <div
+              class="fila-tipo-formulario"
+              *ngFor="let tipo of tiposActivos"
+            >
+
+              <label class="opcion-tipo">
+
+                <input
+                  type="radio"
+                  name="tipoFormulario"
+                  [value]="tipo.codtipo"
+                  [checked]="tipoFormulario === tipo.codtipo"
+                  (click)="$event.preventDefault(); seleccionarTipo(tipo)"
+                  [disabled]="cargandoCatalogos || procesando"
+                />
+
+                {{ tipo.nombre }}
+
+              </label>
+
+              <span
+                *ngIf="
+                  tipo.sw === 1 &&
+                  tipoFormulario === tipo.codtipo &&
+                  nombreDocumentoActual
+                "
+                class="nombre-documento"
+                [title]="nombreDocumentoActual"
+              >
+                {{ nombreDocumentoActual }}
+              </span>
+
+            </div>
+
+          </div>
+
+        </div>
+
+        <!-- Resumen -->
+
+        <div class="campo-formulario campo-completo">
+
+          <label for="resumenFormulario">
+            Resumen:
+          </label>
+
+          <textarea
+            id="resumenFormulario"
+            rows="3"
+            maxlength="1000"
+            [(ngModel)]="resumenFormulario"
+          ></textarea>
+
+        </div>
+
+        <!-- Autores -->
+
+        <div class="campo-completo">
+
+          <div class="cabecera-autores-formulario">
+
+            <label>
+              Autores:
+              <span class="campo-obligatorio">*</span>
+            </label>
+
+            <button
+              type="button"
+              class="btn-adicionar-autor"
+              (click)="abrirSelectorAutores()"
+              [disabled]="cargandoCatalogos || procesando"
+              title="Adicionar autor"
+              aria-label="Adicionar autor"
+            >
+              +
+            </button>
+
+          </div>
+
+          <div class="contenedor-autores-formulario">
+
+            <table class="tabla-autores-formulario">
+
+              <thead>
+
+                <tr>
+                  <th>Nombre y apellidos</th>
+                  <th>X</th>
+                </tr>
+
+              </thead>
+
+              <tbody>
+
+                <tr
+                  *ngFor="let autor of autoresSeleccionados"
+                >
+
+                  <td>
+                    {{ nombreCompletoAutor(autor) }}
+                  </td>
+
+                  <td>
+
+                    <button
+                      type="button"
+                      class="btn-icono btn-eliminar"
+                      (click)="retirarAutor(autor.coda)"
+                      [disabled]="procesando"
+                      title="Retirar autor"
+                      aria-label="Retirar autor"
+                    >
+                      ✕
+                    </button>
+
+                  </td>
+
+                </tr>
+
+                <tr *ngIf="autoresSeleccionados.length === 0">
+
+                  <td
+                    colspan="2"
+                    class="sin-autores-formulario"
+                  >
+                    No hay autores seleccionados.
+                  </td>
+
+                </tr>
+
+              </tbody>
+
+            </table>
+
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- Mensaje de error -->
+
+      <p
+        *ngIf="mensajeErrorFormulario"
+        class="mensaje-error"
+      >
+        {{ mensajeErrorFormulario }}
+      </p>
+
+      <!-- Botones -->
+
+      <div class="botones-formulario">
+
+        <button
+          type="button"
+          class="btn-guardar"
+          (click)="solicitarGuardar()"
+          [disabled]="procesando || cargandoCatalogos"
+        >
+          {{
+            procesando
+
+              ? (modoFormulario === 'modificar'
+                  ? 'Modificando...'
+                  : 'Guardando...')
+
+              : (modoFormulario === 'modificar'
+                  ? 'Modificar'
+                  : 'Guardar')
+          }}
+        </button>
+
+        <button
+          type="button"
+          class="btn-cancelar"
+          (click)="cerrarFormulario()"
+          [disabled]="procesando"
+        >
+          Cancelar
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+<!-- =====================================
+     B-10.1: SELECCIONAR AUTORES
+     ===================================== -->
+
+<div
+  class="fondo-modal fondo-selector-autores"
+  *ngIf="mostrarSelectorAutores"
+>
+
+  <div
+    class="modal-texto modal-selector-autores"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="tituloSelectorAutores"
+  >
+
+    <!-- Cabecera -->
+
+    <div class="modal-cabecera">
+
+      <h3 id="tituloSelectorAutores">
+        Seleccionar Autor
+      </h3>
+
+    </div>
+
+    <!-- Cuerpo -->
+
+    <div class="modal-cuerpo">
+
+      <!-- Búsqueda -->
+
+      <div class="campo-formulario">
+
+        <label for="buscarAutorFormulario">
+          Buscar autor:
+        </label>
+
+        <input
+          id="buscarAutorFormulario"
+          type="text"
+          [(ngModel)]="busquedaAutor"
+          placeholder="Nombre o apellidos"
+        />
+
+      </div>
+
+      <!-- Lista de autores -->
+
+      <div class="contenedor-selector-autores">
+
+        <table class="tabla-selector-autores">
+
+          <thead>
+
+            <tr>
+              <th>Nombre y apellidos</th>
+              <th>Seleccionar</th>
+            </tr>
+
+          </thead>
+
+          <tbody>
+
+            <tr
+              *ngFor="let autor of autoresDisponibles"
+            >
+
+              <td>
+                {{ nombreCompletoAutor(autor) }}
+              </td>
+
+              <td>
+
+                <button
+                  type="button"
+                  class="btn-seleccionar-autor"
+                  (click)="adicionarAutor(autor)"
+                  [disabled]="
+                    autorYaSeleccionado(autor.coda)
+                  "
+                >
+                  {{
+                    autorYaSeleccionado(autor.coda)
+                      ? 'Agregado'
+                      : 'Agregar'
+                  }}
+                </button>
+
+              </td>
+
+            </tr>
+
+            <tr
+              *ngIf="autoresDisponibles.length === 0"
+            >
+
+              <td
+                colspan="2"
+                class="sin-autores-formulario"
+              >
+                No se encontraron autores.
+              </td>
+
+            </tr>
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+      <!-- Botones -->
+
+      <div class="botones-formulario">
+
+        <button
+          type="button"
+          class="btn-cancelar"
+          (click)="cerrarSelectorAutores()"
+        >
+          Cancelar
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+<!-- =====================================
+     B-10.1: DOCUMENTO DIGITAL
+     ===================================== -->
+
+<div
+  class="fondo-modal fondo-selector-documento"
+  *ngIf="mostrarSelectorDocumento"
+>
+
+  <div
+    class="modal-texto modal-selector-documento"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="tituloSelectorDocumento"
+  >
+
+    <!-- Cabecera -->
+
+    <div class="modal-cabecera">
+
+      <h3 id="tituloSelectorDocumento">
+        Documento Digital
+      </h3>
+
+    </div>
+
+    <!-- Cuerpo -->
+
+    <div class="modal-cuerpo">
+
+      <div class="campo-formulario">
+
+        <label for="nombreDocumentoTemporal">
+          Documento Digital:
+        </label>
+
+        <div class="grupo-documento">
+
+          <input
+            id="nombreDocumentoTemporal"
+            type="text"
+            readonly
+            [value]="nombreDocumentoTemporal"
+            placeholder="Seleccione un documento"
+          />
+
+          <input
+            #entradaDocumento
+            type="file"
+            accept=".pdf,.docx,.txt"
+            (change)="seleccionarArchivoDocumento($event)"
+            hidden
+          />
+
+          <button
+            type="button"
+            class="btn-examinar"
+            (click)="entradaDocumento.click()"
+          >
+            Examinar...
+          </button>
+
+        </div>
+
+      </div>
+
+      <!-- Información -->
+
+      <div class="informacion-documento">
+
+        <span>
+          Formatos permitidos: PDF, DOCX y TXT.
+        </span>
+
+        <span>
+          Tamaño máximo: 50 MB.
+        </span>
+
+      </div>
+
+      <!-- Error -->
+
+      <p
+        *ngIf="mensajeErrorDocumento"
+        class="mensaje-error"
+      >
+        {{ mensajeErrorDocumento }}
+      </p>
+
+      <!-- Botones -->
+
+      <div class="botones-formulario">
+
+        <button
+          type="button"
+          class="btn-guardar"
+          (click)="aceptarDocumento()"
+        >
+          Aceptar
+        </button>
+
+        <button
+          type="button"
+          class="btn-cancelar"
+          (click)="cerrarSelectorDocumento()"
+        >
+          Cancelar
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+<!-- =====================================
+     B-5: CONFIRMACIÓN DE ADICIÓN
+     ===================================== -->
+
+<div
+  class="fondo-modal fondo-confirmacion"
+  *ngIf="mostrarConfirmacion"
+>
+
+  <div
+    class="modal-texto modal-confirmacion"
+    role="alertdialog"
+    aria-modal="true"
+    aria-labelledby="tituloConfirmacionTexto"
+    aria-describedby="mensajeConfirmacionTexto"
+  >
+
+    <!-- Cabecera -->
+
+    <div class="modal-cabecera">
+
+      <h3 id="tituloConfirmacionTexto">
+        Confirmación
+      </h3>
+
+    </div>
+
+    <!-- Cuerpo -->
+
+    <div class="modal-cuerpo">
+
+      <div class="contenido-confirmacion">
+
+        <span
+          class="icono-confirmacion"
+          aria-hidden="true"
+        >
+          ?
+        </span>
+
+        <p id="mensajeConfirmacionTexto">
+
+          {{
+            modoFormulario === 'modificar'
+
+              ? '¿Está seguro de modificar los datos del texto?'
+
+              : '¿Está seguro de adicionar el nuevo texto?'
+          }}
+
+        </p>
+
+      </div>
+
+      <!-- Botones -->
+
+      <div class="botones-formulario">
+
+        <button
+          type="button"
+          class="btn-guardar"
+          (click)="confirmarGuardar()"
+          [disabled]="procesando"
+        >
+          Aceptar
+        </button>
+
+        <button
+          type="button"
+          class="btn-cancelar"
+          (click)="cancelarConfirmacion()"
+          [disabled]="procesando"
+        >
+          Cancelar
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+<!-- =====================================
+     B-10.3: ELIMINAR DATOS DEL TEXTO
+     ===================================== -->
+
+<div
+  class="fondo-modal fondo-confirmacion"
+  *ngIf="textoEliminar"
+>
+
+  <div
+    class="modal-texto modal-confirmacion"
+    role="alertdialog"
+    aria-modal="true"
+    aria-labelledby="tituloEliminarTexto"
+    aria-describedby="mensajeEliminarTexto"
+  >
+
+    <!-- Cabecera -->
+
+    <div class="modal-cabecera">
+
+      <h3 id="tituloEliminarTexto">
+        Eliminar Datos del Texto
+      </h3>
+
+    </div>
+
+    <!-- Cuerpo -->
+
+    <div class="modal-cuerpo">
+
+      <div class="contenido-confirmacion">
+
+        <span
+          class="icono-confirmacion"
+          aria-hidden="true"
+        >
+          ?
+        </span>
+
+        <p id="mensajeEliminarTexto">
+
+          ¿Está seguro de eliminar los datos del texto?
+
+        </p>
+
+      </div>
+
+      <p style="text-align: center; overflow-wrap: anywhere;">
+
+        <strong>
+          {{ textoEliminar.titulo }}
+        </strong>
+
+      </p>
+
+      <!-- Botones -->
+
+      <div class="botones-formulario">
+
+        <button
+          type="button"
+          class="btn-guardar"
+          (click)="confirmarEliminar()"
+          [disabled]="procesando"
+        >
+          {{
+            procesando
+              ? 'Procesando...'
+              : 'Aceptar'
+          }}
+        </button>
+
+        <button
+          type="button"
+          class="btn-cancelar"
+          (click)="cancelarEliminar()"
+          [disabled]="procesando"
+        >
+          Cancelar
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+<!-- =====================================
+     B-10.4: HABILITAR DATOS DEL TEXTO
+     ===================================== -->
+
+<div
+  class="fondo-modal fondo-confirmacion"
+  *ngIf="textoHabilitar"
+>
+
+  <div
+    class="modal-texto modal-confirmacion"
+    role="alertdialog"
+    aria-modal="true"
+    aria-labelledby="tituloHabilitarTexto"
+    aria-describedby="mensajeHabilitarTexto"
+  >
+
+    <!-- Cabecera -->
+
+    <div class="modal-cabecera">
+
+      <h3 id="tituloHabilitarTexto">
+        Habilitar Datos del Texto
+      </h3>
+
+    </div>
+
+    <!-- Cuerpo -->
+
+    <div class="modal-cuerpo">
+
+      <div class="contenido-confirmacion">
+
+        <span
+          class="icono-confirmacion"
+          aria-hidden="true"
+        >
+          ?
+        </span>
+
+        <p id="mensajeHabilitarTexto">
+
+          ¿Está seguro de habilitar los datos del texto?
+
+        </p>
+
+      </div>
+
+      <p style="text-align: center; overflow-wrap: anywhere;">
+
+        <strong>
+          {{ textoHabilitar.titulo }}
+        </strong>
+
+      </p>
+
+      <!-- Botones -->
+
+      <div class="botones-formulario">
+
+        <button
+          type="button"
+          class="btn-guardar"
+          (click)="confirmarHabilitar()"
+          [disabled]="procesando"
+        >
+          {{
+            procesando
+              ? 'Procesando...'
+              : 'Aceptar'
+          }}
+        </button>
+
+        <button
+          type="button"
+          class="btn-cancelar"
+          (click)="cancelarHabilitar()"
+          [disabled]="procesando"
+        >
+          Cancelar
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>

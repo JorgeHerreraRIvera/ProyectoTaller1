@@ -1,0 +1,346 @@
+
+<section class="gestion-areas">
+
+  <h2>GESTIÓN DE ÁREAS</h2>
+
+  <!-- B-6: Filtro por nombre y estado -->
+  <div class="barra-herramientas">
+
+    <div class="grupo-busqueda">
+      <label for="buscarArea">Filtro:</label>
+
+      <input
+        id="buscarArea"
+        type="text"
+        [(ngModel)]="textoBusqueda"
+        (keyup.enter)="buscar()"
+        placeholder="Ingrese el nombre del área"
+      />
+    </div>
+
+    <!-- Opciones circulares -->
+    <div class="grupo-estados">
+
+      <label class="opcion-estado">
+        <input
+          type="radio"
+          name="estadoArea"
+          value="activos"
+          [(ngModel)]="filtroEstado"
+          (ngModelChange)="cambiarFiltro()"
+        />
+        Activos
+      </label>
+
+      <label class="opcion-estado">
+        <input
+          type="radio"
+          name="estadoArea"
+          value="bajas"
+          [(ngModel)]="filtroEstado"
+          (ngModelChange)="cambiarFiltro()"
+        />
+        Bajas
+      </label>
+
+      <label class="opcion-estado">
+        <input
+          type="radio"
+          name="estadoArea"
+          value="todos"
+          [(ngModel)]="filtroEstado"
+          (ngModelChange)="cambiarFiltro()"
+        />
+        Todos
+      </label>
+
+    </div>
+
+    <button
+      type="button"
+      class="btn-nuevo"
+      (click)="nuevaArea()"
+    >
+      + Adicionar área
+    </button>
+
+  </div>
+
+  <!-- Mensajes del sistema -->
+  <!-- Errores generales al cargar áreas -->
+  <p
+    *ngIf="mensajeError && !mostrarFormulario && !mostrarConfirmacion && cargando"
+    class="mensaje-error"
+  >
+    {{ mensajeError }}
+  </p>
+
+
+  <p *ngIf="cargando" class="mensaje-info">
+    Cargando áreas...
+  </p>
+
+  <!-- B-6: Tabla de áreas -->
+  <div class="contenedor-tabla" *ngIf="!cargando">
+
+    <table class="tabla-areas">
+
+      <thead>
+        <tr>
+          <th>N°</th>
+          <th>Nombre del área</th>
+          <th>Estado</th>
+          <th>M</th>
+          <th>B</th>
+          <th>H</th>
+        </tr>
+      </thead>
+
+      <tbody>
+
+        <tr *ngFor="let area of areasPaginadas; let i = index">
+
+          <!-- Número correlativo -->
+          <td>
+            {{ (paginaActual - 1) * registrosPorPagina + i + 1 }}
+          </td>
+
+          <!-- Nombre -->
+          <td class="celda-nombre">
+            {{ area.nombre }}
+          </td>
+
+          <!-- Estado -->
+          <td>
+            <span
+              class="estado"
+              [class.activo]="area.estado === 1"
+              [class.baja]="area.estado === 0"
+            >
+              {{ area.estado === 1 ? '● Activo' : '● Baja' }}
+            </span>
+          </td>
+
+          <!-- M: Modificar -->
+          <td>
+            <button
+              type="button"
+              class="btn-icono btn-editar"
+              [disabled]="area.estado !== 1"
+              (click)="editarArea(area)"
+              title="Modificar área"
+              aria-label="Modificar área"
+            >
+              ✎
+            </button>
+          </td>
+
+          <!-- B: Dar de baja -->
+          <td>
+            <button
+              type="button"
+              class="btn-icono btn-eliminar"
+              [disabled]="area.estado !== 1"
+              (click)="solicitarEliminar(area)"
+              title="Dar de baja"
+              aria-label="Dar de baja"
+            >
+              ✕
+            </button>
+          </td>
+
+          <!-- H: Habilitar -->
+          <td>
+            <button
+              type="button"
+              class="btn-icono btn-habilitar"
+              [disabled]="area.estado !== 0"
+              (click)="solicitarHabilitar(area)"
+              title="Habilitar área"
+              aria-label="Habilitar área"
+            >
+              ✓
+            </button>
+          </td>
+
+        </tr>
+
+        <!-- Sin registros -->
+        <tr *ngIf="areasPaginadas.length === 0">
+          <td colspan="6" class="sin-registros">
+            No existen áreas para mostrar.
+          </td>
+        </tr>
+
+      </tbody>
+
+    </table>
+
+  </div>
+
+  <!-- Paginación: 10 registros por página -->
+  <div class="paginacion" *ngIf="!cargando">
+
+    <span>
+      Registros encontrados: {{ areasFiltradas.length }}
+    </span>
+
+    <div class="controles-paginacion">
+
+      <button
+        type="button"
+        (click)="paginaAnterior()"
+        [disabled]="paginaActual === 1"
+      >
+        Anterior
+      </button>
+
+      <span>
+        Página {{ paginaActual }} de {{ totalPaginas }}
+      </span>
+
+      <button
+        type="button"
+        (click)="paginaSiguiente()"
+        [disabled]="paginaActual === totalPaginas"
+      >
+        Siguiente
+      </button>
+
+    </div>
+
+  </div>
+
+</section>
+
+<!-- =====================================
+     B-6.1 / B-6.2
+     ADICIONAR Y MODIFICAR ÁREA
+     ===================================== -->
+
+<div class="fondo-modal" *ngIf="mostrarFormulario">
+
+  <div
+    class="ventana-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="tituloFormularioArea"
+  >
+
+    <!-- CABECERA -->
+    <div class="modal-cabecera">
+      <h3 id="tituloFormularioArea">
+        {{ codigoEdicion === null ? 'ADICIONAR ÁREA' : 'MODIFICAR ÁREA' }}
+      </h3>
+    </div>
+
+    <!-- CUERPO -->
+    <form
+      class="modal-cuerpo"
+      (ngSubmit)="solicitarGuardar()"
+    >
+
+      <label for="nombreArea">
+        Nombre del área:
+      </label>
+
+      <input
+        id="nombreArea"
+        type="text"
+        name="nombreArea"
+        [(ngModel)]="nombreFormulario"
+        maxlength="40"
+        required
+        autocomplete="off"
+      />
+
+      <p *ngIf="mensajeError" class="mensaje-error">
+        {{ mensajeError }}
+      </p>
+
+      <div class="botones-modal">
+
+        <button
+          type="submit"
+          class="btn-guardar"
+          [disabled]="procesando"
+        >
+          Guardar
+        </button>
+
+        <button
+          type="button"
+          class="btn-cancelar"
+          [disabled]="procesando"
+          (click)="cancelarFormulario()"
+        >
+          Cancelar
+        </button>
+
+      </div>
+
+    </form>
+
+  </div>
+
+</div>
+
+<!-- =====================================
+     B-5: VENTANA DE CONFIRMACIÓN
+     Guardar / Modificar / Baja / Habilitar
+     ===================================== -->
+
+<div
+  class="fondo-modal fondo-confirmacion"
+  *ngIf="mostrarConfirmacion"
+>
+
+  <div
+    class="ventana-modal modal-confirmacion"
+    role="alertdialog"
+    aria-modal="true"
+    aria-labelledby="tituloConfirmacionArea"
+    aria-describedby="mensajeConfirmacionArea"
+  >
+
+    <!-- CABECERA -->
+    <div class="modal-cabecera">
+      <h3 id="tituloConfirmacionArea">
+        CONFIRMACIÓN
+      </h3>
+    </div>
+
+    <!-- CUERPO -->
+    <div class="modal-cuerpo">
+
+      <p id="mensajeConfirmacionArea">
+        {{ mensajeConfirmacion }}
+      </p>
+
+      <div class="botones-modal">
+
+        <button
+          type="button"
+          class="btn-guardar"
+          [disabled]="procesando"
+          (click)="confirmarAccion()"
+        >
+          {{ procesando ? 'Procesando...' : 'Aceptar' }}
+        </button>
+
+        <button
+          type="button"
+          class="btn-cancelar"
+          [disabled]="procesando"
+          (click)="cancelarConfirmacion()"
+        >
+          Cancelar
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>

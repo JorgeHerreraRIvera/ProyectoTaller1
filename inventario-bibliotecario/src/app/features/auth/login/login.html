@@ -1,0 +1,77 @@
+<div class="contenedor-login">
+
+  <div class="ventana-login">
+
+    <!-- ZONA 1 - TÍTULO -->
+    <div class="titulo-login">
+      Conexión del sistema
+    </div>
+
+    <!-- ZONA 2 - DATOS Y BOTONES -->
+    <div class="contenido-login">
+
+      <!-- USUARIO -->
+      <div class="campo-login">
+
+        <label for="usuario">
+          Usuario
+        </label>
+
+        <input
+          id="usuario"
+          type="text"
+          placeholder="Ingrese su usuario"
+          [(ngModel)]="login">
+
+      </div>
+
+      <!-- CONTRASEÑA -->
+      <div class="campo-login">
+
+        <label for="password">
+          Contraseña
+        </label>
+
+        <input
+          id="password"
+          type="password"
+          placeholder="Ingrese su contraseña"
+          [(ngModel)]="password">
+
+      </div>
+
+      <!-- ERROR -->
+      @if (error) {
+        <div class="error-login">
+          {{ error }}
+        </div>
+      }
+
+      <!-- BOTONES -->
+      <div class="botones-login">
+
+        <button
+          type="button"
+          class="boton-aceptar"
+          (click)="iniciarSesion()">
+
+          Aceptar
+
+        </button>
+
+        <button
+          type="button"
+          class="boton-cancelar"
+          (click)="cancelar()">
+
+          Cancelar
+
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>

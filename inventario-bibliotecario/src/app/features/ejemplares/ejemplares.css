@@ -1,0 +1,623 @@
+/* =========================================
+   B-11 GESTIÓN DE EJEMPLARES
+   ========================================= */
+
+.gestion-ejemplares {
+  width: 100%;
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+/* Cabecera principal */
+
+.cabecera-ejemplares {
+  margin-bottom: 20px;
+}
+
+.cabecera-ejemplares h2 {
+  margin: 0;
+  font-size: 22px;
+  color: #263238;
+}
+
+/* =========================================
+   FILTROS SUPERIORES
+   ========================================= */
+
+.contenedor-filtros {
+  width: 100%;
+  overflow-x: auto;
+  margin-bottom: 20px;
+  padding: 3px;
+  box-sizing: border-box;
+}
+
+.barra-herramientas {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: nowrap;
+  gap: 10px;
+  min-width: max-content;
+}
+
+.grupo-filtro {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.filtro-busqueda {
+  flex: 1 1 115px;
+  min-width: 115px;
+  max-width: 220px;
+}
+
+.filtro-editorial {
+  flex: 1 1 100px;
+  min-width: 100px;
+  max-width: 160px;
+}
+
+.filtro-area {
+  flex: 1 1 80px;
+  min-width: 80px;
+  max-width: 140px;
+}
+
+.filtro-tipo {
+  flex: 1 1 85px;
+  min-width: 85px;
+  max-width: 140px;
+}
+
+label {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.grupo-filtro input,
+.grupo-filtro select {
+  width: 100%;
+  height: 40px;
+  padding: 8px;
+  border: 1px solid #cbd5e1;
+  border-radius: 5px;
+  font-size: 14px;
+  background-color: #ffffff;
+  box-sizing: border-box;
+}
+
+.grupo-filtro input:focus,
+.grupo-filtro select:focus {
+  outline: 2px solid #90caf9;
+  border-color: #1976d2;
+}
+
+/* Estados superiores e inferiores */
+
+.grupo-estados,
+.grupo-estados-detalle {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  flex-shrink: 0;
+  gap: 10px;
+  min-height: 40px;
+}
+
+.grupo-estados {
+  margin-left: auto;
+}
+
+.opcion-estado {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 14px;
+  font-weight: normal;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.opcion-estado input[type="radio"],
+.radio-texto {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: #1976d2;
+  cursor: pointer;
+}
+
+/* =========================================
+   BOTONES
+   ========================================= */
+
+button {
+  cursor: pointer;
+  border: none;
+  border-radius: 5px;
+  padding: 10px 14px;
+  font-size: 14px;
+}
+
+button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.btn-adicionar {
+  background-color: #16803c;
+  color: #ffffff;
+  padding: 3px 13px;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 28px;
+}
+
+.btn-adicionar:hover:not(:disabled) {
+  background-color: #166534;
+}
+
+/* =========================================
+   TABLAS
+   ========================================= */
+
+.contenedor-tabla {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.tabla-textos,
+.tabla-ejemplares {
+  width: 100%;
+  border-collapse: collapse;
+  border: 1px solid #b0bec5;
+  background-color: #ffffff;
+  font-size: 14px;
+}
+
+.tabla-textos {
+  min-width: 650px;
+}
+
+.tabla-ejemplares {
+  min-width: 420px;
+}
+
+.tabla-textos th,
+.tabla-textos td,
+.tabla-ejemplares th,
+.tabla-ejemplares td {
+  border: 1px solid #b0bec5;
+  padding: 10px 12px;
+  vertical-align: middle;
+  text-align: center;
+}
+
+.tabla-textos thead th,
+.tabla-ejemplares thead th {
+  background-color: #e3eaf2;
+  color: #263238;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.tabla-textos tbody tr:nth-child(even),
+.tabla-ejemplares tbody tr:nth-child(even) {
+  background-color: #f5f8fc;
+}
+
+.tabla-textos tbody tr:hover,
+.tabla-ejemplares tbody tr:hover {
+  background-color: #eaf3ff;
+}
+
+.tabla-textos tbody tr.fila-seleccionada {
+  background-color: #dbeafe;
+}
+
+.tabla-textos th:first-child {
+  width: 35px;
+}
+
+.tabla-textos th:nth-child(2),
+.tabla-textos td.celda-titulo {
+  text-align: left;
+}
+
+.tabla-textos th:last-child {
+  width: 65px;
+}
+
+.celda-titulo {
+  font-weight: 500;
+  min-width: 180px;
+  overflow-wrap: anywhere;
+}
+
+.tabla-ejemplares th:nth-child(n+4) {
+  width: 45px;
+}
+
+.sin-registros {
+  padding: 25px !important;
+  color: #64748b;
+  text-align: center !important;
+  font-weight: normal;
+}
+
+/* =========================================
+   ESTADO Y DISPONIBILIDAD
+   ========================================= */
+
+.estado {
+  font-weight: 600;
+  font-size: 20px;
+  white-space: nowrap;
+}
+
+.estado.activo,
+.disponible {
+  color: #16803c;
+}
+
+.estado.baja,
+.ocupado {
+  color: #c62828;
+}
+
+/* =========================================
+   ICONOS DE OPERACIONES
+   ========================================= */
+
+.btn-icono {
+  background: transparent;
+  padding: 5px 10px;
+  font-size: 19px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-icono svg {
+  width: 19px;
+  height: 19px;
+}
+
+.btn-editar {
+  color: #1976d2;
+}
+
+.btn-eliminar {
+  color: #c62828;
+}
+
+.btn-habilitar {
+  color: #1976d2;
+}
+
+.btn-icono:hover:not(:disabled) {
+  background-color: #e2e8f0;
+}
+
+/* =========================================
+   PAGINACIÓN
+   ========================================= */
+
+.paginacion {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 18px;
+  font-size: 14px;
+}
+
+.controles-paginacion {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.controles-paginacion button {
+  background-color: #e8eef5;
+  color: #263238;
+  min-width: 38px;
+}
+
+.controles-paginacion button.pagina-activa {
+  background-color: #1976d2;
+  color: #ffffff;
+  font-weight: 700;
+}
+
+/* =========================================
+   DETALLE DE EJEMPLARES
+   ========================================= */
+
+.detalle-ejemplares {
+  width: 90%;
+  margin: 30px auto 0;
+}
+
+.titulo-detalle {
+  margin: 0 0 16px;
+  font-size: 18px;
+  color: #263238;
+  text-align: center;
+}
+
+.texto-seleccionado {
+  margin: 0 0 10px;
+  font-size: 14px;
+  color: #475569;
+  overflow-wrap: anywhere;
+}
+
+.barra-detalle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+/* =========================================
+   MENSAJES
+   ========================================= */
+
+.mensaje-error {
+  color: #c62828;
+  font-size: 14px;
+  margin: 12px 0;
+  overflow-wrap: anywhere;
+}
+
+.mensaje-exito {
+  padding: 10px 14px;
+  margin: 12px 0;
+  background-color: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  border-radius: 5px;
+  color: #166534;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+/* =========================================
+   B-11.1 Y B-11.2
+   VENTANAS MODALES
+   ========================================= */
+
+.fondo-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background-color: rgba(0, 0, 0, 0.45);
+  box-sizing: border-box;
+}
+
+.modal-ejemplar {
+  width: 100%;
+  max-width: 440px;
+  max-height: calc(100dvh - 32px);
+  display: flex;
+  flex-direction: column;
+  background-color: #f8fafc;
+  border: 1px solid #aab4bf;
+  border-radius: 8px;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.modal-cabecera {
+  flex-shrink: 0;
+  padding: 16px 22px;
+  background-color: #edf2f7;
+  border-bottom: 0.5px solid #333333;
+}
+
+.modal-cabecera h3 {
+  margin: 0;
+  font-size: 18px;
+  color: #263238;
+}
+
+.modal-cuerpo {
+  padding: 22px;
+  background-color: #f8fafc;
+  overflow-y: auto;
+}
+
+.texto-formulario {
+  margin: 0 0 18px;
+  font-size: 14px;
+  color: #475569;
+  overflow-wrap: anywhere;
+}
+
+.formulario-ejemplar {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.campo-formulario {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.campo-formulario input {
+  width: 100%;
+  height: 36px;
+  padding: 8px 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 5px;
+  background-color: #ffffff;
+  color: #263238;
+  font-family: inherit;
+  font-size: 14px;
+  box-sizing: border-box;
+}
+
+.campo-formulario input:focus {
+  outline: 2px solid #90caf9;
+  border-color: #1976d2;
+}
+
+.campo-formulario input[readonly] {
+  background-color: #e8eef5;
+  color: #475569;
+}
+
+.campo-obligatorio {
+  color: #c62828;
+  font-weight: 700;
+}
+
+.error-formulario {
+  margin: 14px 0 0;
+  padding: 10px 12px;
+  background-color: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 5px;
+  color: #b91c1c;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+/* Botones de formularios */
+
+.botones-formulario {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.btn-guardar {
+  background-color: #1976d2;
+  color: #ffffff;
+}
+
+.btn-guardar:hover:not(:disabled) {
+  background-color: #1565c0;
+}
+
+.btn-cancelar {
+  background-color: #e2e8f0;
+  color: #263238;
+}
+
+.btn-cancelar:hover:not(:disabled) {
+  background-color: #cbd5e1;
+}
+
+/* =========================================
+   B-5 CONFIRMACIÓN
+   ========================================= */
+
+.fondo-confirmacion {
+  z-index: 1200;
+}
+
+.modal-confirmacion {
+  max-width: 420px;
+}
+
+.contenido-confirmacion {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.contenido-confirmacion p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #263238;
+}
+
+.contenido-confirmacion .numero-confirmacion {
+  margin-top: 8px;
+}
+
+.icono-confirmacion {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  border: 2px solid #1976d2;
+  border-radius: 50%;
+  color: #1976d2;
+  font-size: 28px;
+  font-weight: 600;
+}
+
+/* =========================================
+   RESPONSIVE
+   ========================================= */
+
+@media (max-width: 600px) {
+
+  .gestion-ejemplares {
+    padding: 12px;
+  }
+
+  .barra-herramientas {
+    flex-wrap: nowrap;
+    gap: 10px;
+  }
+
+  .grupo-estados {
+    flex-wrap: nowrap;
+  }
+
+  .detalle-ejemplares {
+    width: 100%;
+  }
+
+  .tabla-textos th,
+  .tabla-textos td,
+  .tabla-ejemplares th,
+  .tabla-ejemplares td {
+    padding: 9px 7px;
+  }
+
+  .paginacion {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .fondo-modal {
+    padding: 10px;
+  }
+
+  .modal-ejemplar {
+    max-height: calc(100dvh - 20px);
+  }
+
+  .modal-cabecera {
+    padding: 14px 18px;
+  }
+
+  .modal-cuerpo {
+    padding: 18px;
+  }
+
+  .botones-formulario button {
+    flex: 1;
+  }
+}

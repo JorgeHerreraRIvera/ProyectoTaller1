@@ -1,0 +1,185 @@
+/* =========================================
+   CONTENEDOR DEL LOGIN
+   CENTRADO EN LA PANTALLA
+   ========================================= */
+
+.contenedor-login {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+}
+
+/* =========================================
+   VENTANA DE CONEXIÓN
+   ========================================= */
+
+.ventana-login {
+  width: 400px;
+  max-width: calc(100vw - 40px);
+
+  background-color: #ffffff;
+
+  box-shadow: 0 5px 18px rgba(0, 0, 0, 0.25);
+
+  display: flex;
+  flex-direction: column;
+}
+
+
+/* =========================================
+   ZONA 1
+   TÍTULO
+   ========================================= */
+
+.titulo-login {
+  width: 100%;
+
+  min-height: 55px;
+
+  padding-left: 20px;
+
+  box-sizing: border-box;
+
+  background-color: #f5f5f5;
+
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+
+  font-size: 18px;
+  font-weight: bold;
+}
+
+
+/* =========================================
+   ZONA 2
+   CONTENIDO
+   ========================================= */
+
+.contenido-login {
+  padding: 25px 30px 15px;
+
+  display: flex;
+  flex-direction: column;
+}
+
+
+/* =========================================
+   CAMPOS
+   ========================================= */
+
+.campo-login {
+  display: flex;
+  align-items: center;
+
+  margin-bottom: 18px;
+}
+
+
+/* =========================================
+   ETIQUETAS
+   ========================================= */
+
+.campo-login label {
+  width: 90px;
+
+  flex-shrink: 0;
+
+  font-size: 14px;
+  font-weight: bold;
+}
+
+
+/* =========================================
+   CAJAS DE ENTRADA
+   ========================================= */
+
+.campo-login input {
+  flex: 1;
+
+  height: 38px;
+
+  padding: 0 10px;
+
+  box-sizing: border-box;
+
+  border: 1px solid #cccccc;
+  border-radius: 4px;
+
+  font-size: 14px;
+}
+
+
+/* =========================================
+   BOTONES
+   ========================================= */
+
+.botones-login {
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+  margin-top: 5px;
+}
+
+.boton-aceptar,
+.boton-cancelar {
+  width: 110px;
+  height: 36px;
+
+  border: none;
+  border-radius: 5px;
+
+  font-size: 14px;
+
+  cursor: pointer;
+}
+
+/* =========================================
+   ACEPTAR
+   ========================================= */
+
+.boton-aceptar {
+  background-color: #2563eb;
+  color: white;
+}
+
+.boton-aceptar:hover {
+  background-color: #1d4ed8;
+}
+
+
+/* =========================================
+   CANCELAR
+   ========================================= */
+
+.boton-cancelar {
+  background-color: #e5e7eb;
+  color: #333333;
+}
+
+.boton-cancelar:hover {
+  background-color: #d1d5db;
+}
+
+
+/* =========================================
+   RESPONSIVE
+   ========================================= */
+
+@media (max-width: 500px) {
+
+  .ventana-login {
+    width: calc(100vw - 30px);
+  }
+
+  .contenido-login {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+
+  .campo-login label {
+    width: 85px;
+  }
+
+}

@@ -1,0 +1,139 @@
+<div class="layout">
+
+  <!-- =====================================
+       ÁREA 1 + LOGO
+       ===================================== -->
+
+  <header class="area-superior">
+
+    <!-- =====================================
+        BOTÓN DEL MENÚ
+        ===================================== -->
+
+    <div class="zona-boton-menu">
+
+      <button
+        type="button"
+        class="boton-menu"
+        (click)="alternarMenuLateral()"
+        aria-label="Mostrar u ocultar menú">
+
+        ☰
+
+      </button>
+
+    </div>
+    <!-- =====================================
+        LOGO
+        ===================================== -->
+    <div class="logo">
+      <span>LOGO</span>
+    </div>
+
+    <!-- FECHA -->
+
+    <!-- FECHA ACTUAL EN FORMATO LITERAL -->
+    <div class="fecha">
+      {{ fechaActual.toLocaleDateString('es-BO', {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric'
+      }) }}
+    </div>
+
+    <!-- ROLES -->
+    <!-- ROLES -->
+
+    <div class="roles">
+      <select
+        (change)="cambiarRol($event)"
+        [disabled]="roles.length === 0">
+        @if (roles.length === 0) {
+          <option value="">
+            Sin roles
+          </option>
+        } @else {
+          @for (rol of roles; track rol.codr) {
+            <option
+              [value]="rol.codr"
+              [selected]="
+                rolSeleccionado?.codr === rol.codr
+              ">
+              {{ rol.nombre }}
+
+            </option>
+          }
+        }
+      </select>
+    </div>
+
+    <!-- USUARIO -->
+    <!-- USUARIO -->
+
+<div class="usuario">
+  <app-user-menu
+    (estadoSesionCambiado)="
+      estadoSesionCambiado($event)
+    ">
+  </app-user-menu>
+</div>
+
+  </header>
+
+
+  <!-- =====================================
+       CUERPO
+       ===================================== -->
+
+  <div class="cuerpo" [class.menu-lateral-cerrado]="!menuLateralAbierto">
+
+
+    <!-- =================================
+         ÁREA 2: MENÚ
+         ================================= -->
+
+    <aside class="area-menu" [class.menu-cerrado]="!menuLateralAbierto">
+
+      <!-- MENÚS DEL ROL SELECCIONADO -->
+
+      @for (menu of menus; track menu.codm) {
+        <div class="grupo-menu">
+
+          <!-- MENÚ PRINCIPAL -->
+          <button
+            type="button"
+            class="grupo-titulo"
+            [class.menu-activo]="menuSeleccionado?.codm === menu.codm"
+            (click)="seleccionarMenu(menu)">
+            {{ menu.nombre }}
+          </button>
+
+          <!-- SUBMENÚS / PROCESOS -->
+          @if (menuSeleccionado?.codm === menu.codm) {
+            <div class="submenus">
+              @for (proceso of procesos; track proceso.codp) {
+                <button
+                  type="button"
+                  class="opcion-proceso"
+                  [class.proceso-activo]="procesoEstaActivo(proceso)"
+                  (click)="seleccionarProceso(proceso)">
+                  {{ proceso.nombre }}
+                </button>
+              }
+            </div>
+          }
+        </div>
+      }
+    </aside>
+
+    <!-- =================================
+     ÁREA 3: CONTENIDO
+     ================================= -->
+
+    <main class="area-contenido">
+      <router-outlet></router-outlet>
+    </main>
+
+  </div>
+
+</div>

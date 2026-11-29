@@ -1,0 +1,437 @@
+/* ==========================================
+   ESTRUCTURA GENERAL
+   ========================================== */
+/* ==========================================
+   COMPONENTE PRINCIPAL
+   La página completa NO hace scroll
+   ========================================== */
+
+:host {
+  display: block;
+
+  width: 100%;
+  height: 100vh;
+
+  overflow: hidden;
+}
+
+.layout {
+  width: 100%;
+  height: 100vh;
+
+  display: grid;
+
+  grid-template-columns: 230px 1fr;
+  grid-template-rows: 80px minmax(0, 1fr);
+
+  overflow: hidden;
+
+  font-family: Arial, sans-serif;
+}
+
+
+/* ==========================================
+   ÁREA 1
+   ========================================== */
+
+.area-superior {
+  grid-column: 1 / 3;
+  grid-row: 1;
+  display: grid;
+  grid-template-columns:
+    60px
+    170px
+    1fr
+    auto
+    70px;
+  align-items: center;
+  background-color: #dbeafe;
+  overflow: visible;
+  z-index: 10;
+}
+.boton-menu:hover {
+  background-color: #60a5fa;
+}
+
+/* ==========================================
+   ZONA FIJA DEL BOTÓN DEL MENÚ
+   ========================================== */
+
+.zona-boton-menu {
+  width: 60px;
+  height: 80px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background-color: #93c5fd;
+}
+
+/* ==========================================
+   LOGO
+   ========================================== */
+
+.logo {
+  height: 80px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #bfdbfe;
+}
+
+.logo span {
+  font-size: 18px;
+  font-weight: bold;
+}
+
+
+/* ==========================================
+   FECHA
+   ========================================== */
+
+.fecha {
+  text-align: center;
+  font-size: 14px;
+}
+
+/* ==========================================
+   ROLES
+   ========================================== */
+
+.roles {
+  padding: 10px;
+}
+
+.roles select {
+  width: 130px;
+  height: 32px;
+
+  border: none;
+}
+
+
+/* ==========================================
+   USUARIO
+   ========================================== */
+.usuario {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ==========================================
+   CUERPO
+   ========================================== */
+.cuerpo {
+  grid-column: 1 / 3;
+  grid-row: 2;
+  display: grid;
+  grid-template-columns:
+    230px
+    minmax(0, 1fr);
+
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.cuerpo.menu-lateral-cerrado {
+  grid-template-columns: 0 1fr;
+}
+.cuerpo.menu-lateral-cerrado .area-menu {
+  padding: 0;
+  overflow: hidden;
+}
+
+/* ==========================================
+   ÁREA 2
+   MENÚ
+   ========================================== */
+.area-menu {
+  background-color: #dcfce7;
+  padding: 15px;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* ==========================================
+   GRUPOS
+   ========================================== */
+.grupo-menu {
+  margin-bottom: 12px;
+  background-color: #f0fdf4;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+/* ==========================================
+   MENÚ CERRADO MANUALMENTE
+   ========================================== */
+.area-menu.menu-cerrado .grupo-menu {
+  display: none;
+}
+
+/* ==========================================
+   TÍTULO DEL GRUPO
+   ========================================== */
+.grupo-titulo {
+  width: 100%;
+  padding: 12px;
+  border: none;
+  background-color: #bbf7d0;
+  text-align: left;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.grupo-titulo:hover {
+  background-color: #86efac;
+}
+
+.grupo-titulo.menu-activo {
+  background-color: #86efac;
+}
+
+/* ==========================================
+   SUBMENÚS / PROCESOS
+   ========================================== */
+.submenus {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 6px;
+}
+
+
+/* ==========================================
+   BOTÓN DE CADA PROCESO
+   ========================================== */
+
+.opcion-proceso {
+  width: 100%;
+  padding: 9px 12px 9px 28px;
+  border: none;
+  background-color: #f0fdf4;
+  text-align: left;
+  font-size: 13px;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    padding-left 0.2s ease;
+}
+
+/* Al pasar el mouse */
+.opcion-proceso:hover {
+  background-color: #bbf7d0;
+  padding-left: 30px;
+}
+
+/* =========================================
+   PROCESO ACTIVO
+   ========================================= */
+.opcion-proceso.proceso-activo {
+  background-color: #ffffff;
+  font-weight: bold;
+  padding-left: 32px;
+}
+
+/* ==========================================
+   MENÚ DIRECTO
+   ========================================== */
+
+.menu-directo {
+  padding: 0;
+}
+
+.opcion-directa {
+  display: block;
+  padding: 12px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.opcion-directa:hover {
+  background-color: #bbf7d0;
+}
+
+
+/* ==========================================
+   ÁREA 3
+   ========================================== */
+
+.area-contenido {
+  background-color: #fef3c7;
+
+  padding: 30px;
+
+  min-width: 0;
+  min-height: 0;
+
+  overflow-y: auto;
+  overflow-x: auto;
+}
+
+
+.bienvenida {
+  max-width: 900px;
+
+  margin: 50px auto;
+
+  text-align: center;
+}
+
+
+/* ==========================================
+   BOTÓN ABRIR / CERRAR MENÚ
+   Siempre visible
+   ========================================== */
+
+.boton-menu {
+  display: flex;
+
+  width: 42px;
+  height: 42px;
+
+  align-items: center;
+  justify-content: center;
+
+  border: none;
+  border-radius: 5px;
+
+  background-color: transparent;
+
+  font-size: 25px;
+
+  cursor: pointer;
+}
+
+.boton-menu:hover {
+  background-color: #93c5fd;
+}
+
+/* ==========================================
+   RESPONSIVE
+   ========================================== */
+
+@media (max-width: 768px) {
+
+  /* ========================================
+     LAYOUT
+     ======================================== */
+
+  .layout {
+    grid-template-rows:
+      60px
+      minmax(0, 1fr);
+  }
+
+
+  /* ========================================
+     ENCABEZADO
+     ======================================== */
+
+  .area-superior {
+    grid-template-columns:
+      60px
+      1fr
+      auto
+      50px;
+
+    height: 60px;
+
+    position: relative;
+
+    z-index: 2000;
+  }
+
+
+  .logo {
+    display: none;
+  }
+
+
+  .zona-boton-menu {
+    width: 60px;
+    height: 60px;
+  }
+
+
+  .fecha {
+    font-size: 11px;
+  }
+
+
+  /* ========================================
+     CUERPO
+     ======================================== */
+
+  .cuerpo,
+  .cuerpo.menu-lateral-cerrado {
+    grid-template-columns: 1fr;
+
+    min-width: 0;
+    min-height: 0;
+
+    overflow: hidden;
+  }
+
+
+  /* ========================================
+     MENÚ EN PANTALLA PEQUEÑA
+     ======================================== */
+  .area-menu {
+    position: fixed;
+    /*
+     * MUY IMPORTANTE:
+     * empieza exactamente después
+     * del encabezado de 60px
+     */
+    top: 60px;
+    left: 0;
+    bottom: 0;
+    width: 230px;
+    padding: 15px;
+    background-color: #dcfce7;
+    overflow: hidden;
+    z-index: 1000;
+  }
+
+
+  /* ========================================
+     MENÚ CERRADO
+     ======================================== */
+  .area-menu.menu-cerrado {
+    display: none;
+  }
+
+
+  /* ========================================
+     GRUPOS DEL MENÚ
+     ======================================== */
+  .area-menu .grupo-menu {
+    display: block;
+    width: 100%;
+  }
+
+
+  /* ========================================
+     ÁREA 3
+     ======================================== */
+  .area-contenido {
+    width: 100%;
+    height: 100%;
+
+    min-width: 0;
+    min-height: 0;
+
+    padding: 20px;
+
+    overflow-y: auto;
+    overflow-x: auto;
+  }
+
+}
