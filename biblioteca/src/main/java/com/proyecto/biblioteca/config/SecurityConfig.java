@@ -3,6 +3,7 @@ package com.proyecto.biblioteca.config;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -34,7 +35,25 @@ public class SecurityConfig {
                         )
                 )
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/auth/**").permitAll()
+
+                        // Autenticación existente
+                        .requestMatchers("/auth/**")
+                        .permitAll()
+
+                        // B-20: Búsqueda pública
+                        .requestMatchers(
+                            HttpMethod.GET,
+                            "/api/digital/buscar",
+                            "/api/digital/catalogos"
+                        ).permitAll()
+
+                        // B-20.1: Visualización pública
+                        .requestMatchers(
+                            HttpMethod.GET,
+                            "/api/digital/documento/*/*"
+                        ).permitAll()
+
+                        // Demás operaciones protegidas
                         .anyRequest().authenticated()
                 )
                 

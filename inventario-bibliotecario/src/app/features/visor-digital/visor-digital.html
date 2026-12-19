@@ -1,0 +1,98 @@
+<section class="visor-digital">
+
+  <div class="cabecera-visor">
+
+    <button
+      type="button"
+      class="btn-volver"
+      (click)="volver()">
+
+      ← Volver a la búsqueda
+
+    </button>
+
+    <h2>Visualización de Ejemplar Digital</h2>
+
+    @if (formato) {
+
+      <span class="formato">
+        {{ formato }}
+      </span>
+
+    }
+
+  </div>
+
+  @if (cargando) {
+
+    <div class="mensaje-cargando">
+
+      Cargando documento digital...
+
+    </div>
+
+  }
+
+  @if (mensajeError) {
+
+    <div class="mensaje-error">
+
+      {{ mensajeError }}
+
+    </div>
+
+  }
+
+  <!-- VISOR PDF -->
+
+  @if (
+    formato === 'PDF'
+    && urlPdf
+    && !mensajeError
+  ) {
+
+    <iframe
+
+      class="visor-pdf"
+
+      [src]="urlPdf"
+
+      title="Documento PDF"
+
+    ></iframe>
+
+  }
+
+  <!-- VISOR TXT -->
+
+  @if (
+    formato === 'TXT'
+    && !cargando
+    && !mensajeError
+  ) {
+
+    <div class="visor-texto">
+
+      <pre>{{ contenidoTexto }}</pre>
+
+    </div>
+
+  }
+
+  <!-- VISOR DOCX -->
+
+  <div
+
+    #contenedorDocx
+
+    class="visor-docx"
+
+    [hidden]="
+      formato !== 'DOCX'
+      || cargando
+      || !!mensajeError
+    "
+
+  ></div>
+
+</section>

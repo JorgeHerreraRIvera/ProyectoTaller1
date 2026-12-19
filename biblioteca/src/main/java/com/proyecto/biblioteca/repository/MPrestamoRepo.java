@@ -1,6 +1,7 @@
 package com.proyecto.biblioteca.repository;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
 
 import jakarta.persistence.LockModeType;
@@ -16,6 +17,19 @@ import com.proyecto.biblioteca.model.MPrestamoE;
 
 public interface MPrestamoRepo
         extends JpaRepository<MPrestamoE, Integer> {
+	
+    // 8.2: Listar préstamos personales del usuario
+
+    @Query("""
+        SELECT m
+        FROM MPrestamoE m
+        WHERE m.estudiante.codper = :codper
+          AND m.estado = 1
+        ORDER BY m.fecha DESC, m.codp DESC
+        """)
+    List<MPrestamoE> listarMisPrestamos(
+            @Param("codper") Integer codper
+    );
 
     // B-12: Listar préstamos con filtros y paginación
 

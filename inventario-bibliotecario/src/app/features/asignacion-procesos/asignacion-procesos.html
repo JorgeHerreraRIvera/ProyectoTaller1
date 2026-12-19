@@ -1,0 +1,493 @@
+
+<div class="gestion-asignaciones">
+
+  <h2>Asignación de Procesos a Menú</h2>
+
+  @if (mensajeError) {
+
+    <div class="mensaje-error">
+      {{ mensajeError }}
+    </div>
+
+  }
+
+  @if (mensajeExito) {
+
+    <div class="mensaje-exito">
+      {{ mensajeExito }}
+    </div>
+
+  }
+
+  <div class="listas-asignacion">
+
+    <!-- ==================================
+         LISTA DE MENUS
+         ================================== -->
+
+    <section class="panel-lista">
+
+      <h3>Lista de Menús</h3>
+
+      <div class="contenedor-filtros">
+
+        <div class="barra-filtros">
+
+          <div class="grupo-filtro">
+
+            <label for="filtroMenu">
+              Filtro:
+            </label>
+
+            <input
+              id="filtroMenu"
+              type="text"
+              placeholder="Nombre del menú"
+              [(ngModel)]="filtroMenu"
+              (keyup.enter)="buscarMenus()"
+              [disabled]="procesando">
+
+          </div>
+
+        </div>
+
+      </div>
+
+      <div class="contenedor-tabla">
+
+        <table class="tabla-asignacion">
+
+          <thead>
+
+            <tr>
+              <th class="columna-seleccion">#</th>
+              <th>LISTA DE MENÚS</th>
+            </tr>
+
+          </thead>
+
+          <tbody>
+
+            @if (cargandoMenus) {
+
+              <tr>
+                <td colspan="2">
+                  Cargando menús...
+                </td>
+              </tr>
+
+            } @else {
+
+              @for (menu of menus; track menu.codm) {
+
+                <tr
+                  [class.fila-seleccionada]="
+                    menuSeleccionado?.codm === menu.codm
+                  ">
+
+                  <td>
+
+                    <input
+                      type="radio"
+                      name="menuSeleccionado"
+                      [checked]="
+                        menuSeleccionado?.codm === menu.codm
+                      "
+                      [attr.aria-label]="
+                        'Seleccionar ' + menu.nombre
+                      "
+                      (change)="seleccionarMenu(menu)"
+                      [disabled]="procesando">
+
+                  </td>
+
+                  <td class="nombre-elemento">
+
+                    {{ menu.nombre }}
+
+                  </td>
+
+                </tr>
+
+              } @empty {
+
+                <tr>
+                  <td colspan="2">
+                    No se encontraron menús.
+                  </td>
+                </tr>
+
+              }
+
+            }
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+      <!-- PAGINACION MENUS -->
+
+      <div class="paginacion">
+
+        <span>Total: {{ totalMenus }}</span>
+
+        <div class="controles-paginacion">
+
+          <button
+            type="button"
+            (click)="irPaginaMenu(1)"
+            [disabled]="
+              paginaMenu === 1 ||
+              cargandoMenus ||
+              procesando
+            ">
+            &laquo;
+          </button>
+
+          <button
+            type="button"
+            (click)="irPaginaMenu(paginaMenu - 1)"
+            [disabled]="
+              paginaMenu === 1 ||
+              cargandoMenus ||
+              procesando
+            ">
+            &lsaquo;
+          </button>
+
+          @for (pagina of paginasMenu; track pagina) {
+
+            <button
+              type="button"
+              (click)="irPaginaMenu(pagina)"
+              [class.pagina-activa]="
+                paginaMenu === pagina
+              "
+              [disabled]="
+                cargandoMenus || procesando
+              ">
+
+              {{ pagina }}
+
+            </button>
+
+          }
+
+          <button
+            type="button"
+            (click)="irPaginaMenu(paginaMenu + 1)"
+            [disabled]="
+              paginaMenu >= totalPaginasMenu ||
+              cargandoMenus ||
+              procesando
+            ">
+            &rsaquo;
+          </button>
+
+          <button
+            type="button"
+            (click)="irPaginaMenu(totalPaginasMenu)"
+            [disabled]="
+              paginaMenu >= totalPaginasMenu ||
+              cargandoMenus ||
+              procesando
+            ">
+            &raquo;
+          </button>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- ==================================
+         LISTA DE PROCESOS
+         ================================== -->
+
+    <section class="panel-lista">
+
+      <h3>Lista de Procesos</h3>
+
+      <div class="contenedor-filtros">
+
+        <div class="barra-filtros">
+
+          <div class="grupo-filtro">
+
+            <label for="filtroProceso">
+              Filtro:
+            </label>
+
+            <input
+              id="filtroProceso"
+              type="text"
+              placeholder="Nombre del proceso"
+              [(ngModel)]="filtroProceso"
+              (keyup.enter)="buscarProcesos()"
+              [disabled]="
+                !menuSeleccionado ||
+                procesando
+              ">
+
+          </div>
+
+          <div class="grupo-estados">
+
+            <label>
+
+              <input
+                type="radio"
+                name="tipoAsignacion"
+                [value]="2"
+                [(ngModel)]="tipoAsignacion"
+                (change)="cambiarTipoAsignacion()"
+                [disabled]="
+                  !menuSeleccionado ||
+                  procesando
+                ">
+
+              Todos
+
+            </label>
+
+            <div class="grupo-asignados">
+
+              <label>
+
+                <input
+                  type="radio"
+                  name="tipoAsignacion"
+                  [value]="1"
+                  [(ngModel)]="tipoAsignacion"
+                  (change)="cambiarTipoAsignacion()"
+                  [disabled]="
+                    !menuSeleccionado ||
+                    procesando
+                  ">
+
+                Sí asignados
+
+              </label>
+
+              <label>
+
+                <input
+                  type="radio"
+                  name="tipoAsignacion"
+                  [value]="0"
+                  [(ngModel)]="tipoAsignacion"
+                  (change)="cambiarTipoAsignacion()"
+                  [disabled]="
+                    !menuSeleccionado ||
+                    procesando
+                  ">
+
+                No asignados
+
+              </label>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+      <div class="contenedor-tabla">
+
+        <table class="tabla-asignacion">
+
+          <thead>
+
+            <tr>
+              <th class="columna-seleccion">#</th>
+              <th>LISTA DE PROCESOS</th>
+            </tr>
+
+          </thead>
+
+          <tbody>
+
+            @if (!menuSeleccionado) {
+
+              <tr>
+
+                <td colspan="2">
+                  Seleccione un menú.
+                </td>
+
+              </tr>
+
+            } @else if (cargandoProcesos) {
+
+              <tr>
+
+                <td colspan="2">
+                  Cargando procesos...
+                </td>
+
+              </tr>
+
+            } @else {
+
+              @for (
+                proceso of procesos;
+                track proceso.codp
+              ) {
+
+                <tr>
+
+                  <td>
+
+                    <input
+                      type="checkbox"
+                      [checked]="proceso.asignado"
+                      [attr.aria-label]="
+                        'Asignar ' + proceso.nombre
+                      "
+                      (change)="
+                        cambiarAsignacion(proceso, $event)
+                      "
+                      [disabled]="procesando">
+
+                  </td>
+
+                  <td class="nombre-elemento">
+
+                    {{ proceso.nombre }}
+
+                  </td>
+
+                </tr>
+
+              } @empty {
+
+                <tr>
+
+                  <td colspan="2">
+                    No se encontraron procesos.
+                  </td>
+
+                </tr>
+
+              }
+
+            }
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+      <!-- PAGINACION PROCESOS -->
+
+      <div class="paginacion">
+
+        <span>Total: {{ totalProcesos }}</span>
+
+        <div class="controles-paginacion">
+
+          <button
+            type="button"
+            (click)="irPaginaProceso(1)"
+            [disabled]="
+              !menuSeleccionado ||
+              paginaProceso === 1 ||
+              cargandoProcesos ||
+              procesando
+            ">
+            &laquo;
+          </button>
+
+          <button
+            type="button"
+            (click)="irPaginaProceso(paginaProceso - 1)"
+            [disabled]="
+              !menuSeleccionado ||
+              paginaProceso === 1 ||
+              cargandoProcesos ||
+              procesando
+            ">
+            &lsaquo;
+          </button>
+
+          @for (
+            pagina of paginasProceso;
+            track pagina
+          ) {
+
+            <button
+              type="button"
+              (click)="irPaginaProceso(pagina)"
+              [class.pagina-activa]="
+                paginaProceso === pagina
+              "
+              [disabled]="
+                cargandoProcesos ||
+                procesando
+              ">
+
+              {{ pagina }}
+
+            </button>
+
+          }
+
+          <button
+            type="button"
+            (click)="irPaginaProceso(paginaProceso + 1)"
+            [disabled]="
+              !menuSeleccionado ||
+              paginaProceso >= totalPaginasProceso ||
+              cargandoProcesos ||
+              procesando
+            ">
+            &rsaquo;
+          </button>
+
+          <button
+            type="button"
+            (click)="irPaginaProceso(totalPaginasProceso)"
+            [disabled]="
+              !menuSeleccionado ||
+              paginaProceso >= totalPaginasProceso ||
+              cargandoProcesos ||
+              procesando
+            ">
+            &raquo;
+          </button>
+
+        </div>
+
+      </div>
+
+    </section>
+
+  </div>
+
+  @if (menuSeleccionado) {
+
+    <div class="informacion-seleccion">
+
+      Menú seleccionado:
+
+      <strong>
+        {{ menuSeleccionado.nombre }}
+      </strong>
+
+      @if (procesando) {
+
+        <span> — Guardando asignación...</span>
+
+      }
+
+    </div>
+
+  }
+
+</div>

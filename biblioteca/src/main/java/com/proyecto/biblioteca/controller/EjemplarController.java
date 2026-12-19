@@ -91,48 +91,66 @@ public class EjemplarController {
     // B-11.1: ADICIONAR EJEMPLAR
     // ==========================================
 
-    @PostMapping
-    public ResponseEntity<EjemplarResponseDTO>
-            adicionarEjemplar(
+	 // ==========================================
+	 // B-11.1: ADICIONAR EJEMPLAR
+	 // ==========================================
+	
+	 @PostMapping
+	 public ResponseEntity<Map<String, Object>>
+	         adicionarEjemplar(
+	
+	         @RequestBody
+	         EjemplarRequestDTO datos,
+	
+	         Authentication authentication) {
+	
+	     EjemplarResponseDTO ejemplar =
+	             ejemplarService.adicionarEjemplar(
+	                 datos,
+	                 authentication.getName()
+	             );
+	
+	     return ResponseEntity
+	             .status(HttpStatus.CREATED)
+	             .body(
+	                 Map.of(
+	                     "mensaje",
+	                     "Ejemplar registrado correctamente. (mensajeDelBACK)",
+	                     "ejemplar",
+	                     ejemplar
+	                 )
+	             );
+	 }
 
-            @RequestBody
-            EjemplarRequestDTO datos,
+	// ==========================================
+	// B-11.2: MODIFICAR EJEMPLAR
+	// ==========================================
 
-            Authentication authentication) {
+	@PutMapping("/{codinv}")
+	public ResponseEntity<Map<String, Object>>
+	        modificarEjemplar(
 
-        EjemplarResponseDTO ejemplar =
-                ejemplarService.adicionarEjemplar(
-                    datos,
-                    authentication.getName()
-                );
+	        @PathVariable("codinv")
+	        Integer codinv,
 
-        return ResponseEntity
-                .status(HttpStatus.CREATED)
-                .body(ejemplar);
-    }
+	        @RequestBody
+	        EjemplarRequestDTO datos) {
 
-    // ==========================================
-    // B-11.2: MODIFICAR EJEMPLAR
-    // ==========================================
+	    EjemplarResponseDTO ejemplar =
+	            ejemplarService.modificarEjemplar(
+	                codinv,
+	                datos
+	            );
 
-    @PutMapping("/{codinv}")
-    public ResponseEntity<EjemplarResponseDTO>
-            modificarEjemplar(
-
-            @PathVariable("codinv")
-            Integer codinv,
-
-            @RequestBody
-            EjemplarRequestDTO datos) {
-
-        return ResponseEntity.ok(
-
-            ejemplarService.modificarEjemplar(
-                codinv,
-                datos
-            )
-        );
-    }
+	    return ResponseEntity.ok(
+	        Map.of(
+	            "mensaje",
+	            "Ejemplar modificado correctamente. (mensajeDelBACK)",
+	            "ejemplar",
+	            ejemplar
+	        )
+	    );
+	}
 
     // ==========================================
     // B-11.3: ELIMINAR EJEMPLAR
@@ -156,7 +174,7 @@ public class EjemplarController {
 
             Map.of(
                 "mensaje",
-                "Ejemplar dado de baja correctamente."
+                "Ejemplar dado de baja correctamente. (mensajeDelBACK)"
             )
         );
     }
@@ -180,7 +198,7 @@ public class EjemplarController {
 
             Map.of(
                 "mensaje",
-                "Ejemplar habilitado correctamente."
+                "Ejemplar habilitado correctamente. (mensajeDelBACK)"
             )
         );
     }

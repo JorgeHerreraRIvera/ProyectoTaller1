@@ -289,7 +289,7 @@
             type="button"
             class="boton-accion"
             title="Dar de baja"
-            [disabled]="persona.estado !== 1 || eliminandoPersona"
+            [disabled]="eliminandoPersona"
             (click)="abrirEliminarPersona(persona)">
             🗑️
           </button>
@@ -302,7 +302,7 @@
               type="button"
               class="boton-accion"
               title="Habilitar persona"
-              [disabled]="persona.estado !== 0 || habilitandoPersona"
+              [disabled]="habilitandoPersona"
               (click)="abrirHabilitarPersona(persona)">
               👍
             </button>

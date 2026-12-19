@@ -16,3 +16,11 @@ export interface Persona {
 
   foto: string | null;
 }
+
+// Respuesta de las operaciones B-4.1 a B-4.4
+export interface PersonaRespuesta {
+
+  persona: Persona;
+
+  mensaje: string;
+}

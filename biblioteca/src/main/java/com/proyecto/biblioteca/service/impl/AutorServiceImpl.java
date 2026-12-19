@@ -80,7 +80,7 @@ public class AutorServiceImpl implements IAutorService {
 
         if (autor.getEstado() != 1) {
             throw new IllegalStateException(
-                "No se puede modificar un autor dado de baja."
+                "No se puede modificar un autor dado de baja. "
             );
         }
         validarApellidos(ap, am);
@@ -104,7 +104,7 @@ public class AutorServiceImpl implements IAutorService {
 
         if (autor.getEstado() != 1) {
             throw new IllegalStateException(
-                "El autor ya se encuentra dado de baja."
+                "El autor ya se encuentra dado de baja. "
             );
         }
 
@@ -124,7 +124,7 @@ public class AutorServiceImpl implements IAutorService {
 
         if (autor.getEstado() != 0) {
             throw new IllegalStateException(
-                "El autor ya se encuentra activo."
+                "El autor ya se encuentra activo. "
             );
         }
 
@@ -141,7 +141,7 @@ public class AutorServiceImpl implements IAutorService {
 
         if (coda == null) {
             throw new IllegalArgumentException(
-                "Debe indicar el código del autor."
+                "Debe indicar el código del autor. "
             );
         }
 
@@ -157,7 +157,7 @@ public class AutorServiceImpl implements IAutorService {
 
         if (nombre == null || nombre.trim().isEmpty()) {
             throw new IllegalArgumentException(
-                "Debe ingresar el nombre del autor."
+                "Debe ingresar el nombre del autor. "
             );
         }
 
@@ -165,7 +165,7 @@ public class AutorServiceImpl implements IAutorService {
 
         if (valor.length() > 60) {
             throw new IllegalArgumentException(
-                "El nombre no puede superar 60 caracteres."
+                "El nombre no puede superar 60 caracteres. "
             );
         }
 
@@ -182,29 +182,33 @@ public class AutorServiceImpl implements IAutorService {
 
         if (valor.length() > 40) {
             throw new IllegalArgumentException(
-                "El apellido no puede superar 40 caracteres."
+                "El apellido no puede superar 40 caracteres. "
             );
         }
 
         return valor;
     }
 
-    private String validarGenero(String genero) {
 
-        if (genero == null || genero.trim().isEmpty()) {
-            return null;
-        }
+	private String validarGenero(String genero) {
+	
+	    if (genero == null || genero.trim().isEmpty()) {
+	        throw new IllegalArgumentException(
+	            "Debe seleccionar el género del autor. "
+	        );
+	    }
+	
+	    String valor = genero.trim().toUpperCase();
+	
+	    if (!valor.equals("M") && !valor.equals("F")) {
+	        throw new IllegalArgumentException(
+	            "El género debe ser M o F."
+	        );
+	    }
+	
+	    return valor;
+	}
 
-        String valor = genero.trim().toUpperCase();
-
-        if (!valor.equals("M") && !valor.equals("F")) {
-            throw new IllegalArgumentException(
-                "El género debe ser M o F."
-            );
-        }
-
-        return valor;
-    }
 
 	private void validarApellidos(String ap, String am) {
 	
@@ -216,7 +220,7 @@ public class AutorServiceImpl implements IAutorService {
 	
 	    if (sinPaterno && sinMaterno) {
 	        throw new IllegalArgumentException(
-	            "Debe ingresar al menos un apellido del autor."
+	            "Debe ingresar al menos un apellido del autor. "
 	        );
 	    }
 	}

@@ -529,10 +529,8 @@ export class Ejemplares implements OnInit, OnDestroy {
   // ==========================================
 
   abrirModificar(ejemplar: Ejemplar): void {
-
     if (
       !this.textoSeleccionado ||
-      ejemplar.estado !== 1 ||
       this.procesando ||
       this.cargandoEjemplares
     ) {
@@ -546,6 +544,7 @@ export class Ejemplares implements OnInit, OnDestroy {
     this.ejemplarSeleccionado = ejemplar;
 
     this.mostrarFormulario = true;
+
   }
 
   get tituloFormulario(): string {
@@ -561,46 +560,34 @@ export class Ejemplares implements OnInit, OnDestroy {
   // VALIDACIÓN DEL FORMULARIO
   // ==========================================
 
-  private numeroValido(): boolean {
-
-    return (
-
-      this.numeroInventario !== null &&
-
-      Number.isInteger(this.numeroInventario) &&
-
-      this.numeroInventario > 0 &&
-
-      this.numeroInventario <= 2147483647
-    );
-  }
-
   solicitarGuardar(): void {
 
-    if (this.procesando) {
+    if (
+      this.procesando ||
+      !this.textoSeleccionado
+    ) {
       return;
     }
 
     this.errorFormulario = '';
 
-    if (!this.textoSeleccionado) {
+    if (
+      this.numeroInventario !== null &&
+      (
+        !Number.isInteger(this.numeroInventario) ||
+        this.numeroInventario > 2147483647 ||
+        this.numeroInventario < -2147483648
+      )
+    ) {
 
       this.errorFormulario =
-        'Debe seleccionar un texto.';
-
-      return;
-    }
-
-    if (!this.numeroValido()) {
-
-      this.errorFormulario =
-        'Ingrese un número de inventario entero '
-        + 'y positivo, hasta 2147483647.';
+        'El número ingresado no es compatible con el formato entero.';
 
       return;
     }
 
     this.mostrarConfirmacion = true;
+
   }
 
   // ==========================================
@@ -608,25 +595,14 @@ export class Ejemplares implements OnInit, OnDestroy {
   // ==========================================
 
   solicitarEliminar(ejemplar: Ejemplar): void {
-
     if (
       !this.textoSeleccionado ||
-      ejemplar.estado !== 1 ||
       this.procesando ||
       this.cargandoEjemplares
     ) {
       return;
     }
-
     this.limpiarFormulario();
-
-    if (ejemplar.disponible !== 1) {
-
-      this.mensajeError =
-        'No se puede dar de baja un ejemplar ocupado.';
-
-      return;
-    }
 
     this.accion = 'eliminar';
 
@@ -640,10 +616,8 @@ export class Ejemplares implements OnInit, OnDestroy {
   // ==========================================
 
   solicitarHabilitar(ejemplar: Ejemplar): void {
-
     if (
       !this.textoSeleccionado ||
-      ejemplar.estado !== 0 ||
       this.procesando ||
       this.cargandoEjemplares
     ) {
@@ -652,20 +626,12 @@ export class Ejemplares implements OnInit, OnDestroy {
 
     this.limpiarFormulario();
 
-    if (this.textoSeleccionado.estado !== 1) {
-
-      this.mensajeError =
-        'Debe habilitar primero el texto '
-        + 'al que pertenece el ejemplar.';
-
-      return;
-    }
-
     this.accion = 'habilitar';
 
     this.ejemplarSeleccionado = ejemplar;
 
     this.mostrarConfirmacion = true;
+
   }
 
   // ==========================================
@@ -731,52 +697,35 @@ export class Ejemplares implements OnInit, OnDestroy {
       return;
     }
 
-    let operacion: Observable<unknown>;
-
-    let mensaje = '';
+    let operacion: Observable<{ mensaje: string }>;
 
     switch (this.accion) {
 
       case 'adicionar':
 
-        if (!this.numeroValido()) {
-          return;
-        }
-
         operacion =
           this.ejemplarService.guardarEjemplar({
 
-            codinv: this.numeroInventario!,
-
+            codinv: this.numeroInventario,
             codt: this.textoSeleccionado.codt
-          });
 
-        mensaje =
-          'Ejemplar registrado correctamente.';
+          });
 
         break;
 
       case 'modificar':
 
-        if (
-          !this.ejemplarSeleccionado ||
-          !this.numeroValido()
-        ) {
+        if (!this.ejemplarSeleccionado) {
           return;
         }
 
         operacion =
           this.ejemplarService.modificarEjemplar(
-
             this.ejemplarSeleccionado.codinv,
-
             {
-              codinv: this.numeroInventario!
+              codinv: this.numeroInventario
             }
           );
-
-        mensaje =
-          'Ejemplar modificado correctamente.';
 
         break;
 
@@ -791,9 +740,6 @@ export class Ejemplares implements OnInit, OnDestroy {
             this.ejemplarSeleccionado.codinv
           );
 
-        mensaje =
-          'Ejemplar dado de baja correctamente.';
-
         break;
 
       case 'habilitar':
@@ -807,43 +753,40 @@ export class Ejemplares implements OnInit, OnDestroy {
             this.ejemplarSeleccionado.codinv
           );
 
-        mensaje =
-          'Ejemplar habilitado correctamente.';
-
         break;
+
     }
 
     this.procesando = true;
 
     this.errorFormulario = '';
-
     this.mensajeError = '';
     this.mensajeExito = '';
 
     this.consultaOperacion = operacion.subscribe({
 
-      next: () => {
+      next: (respuesta) => {
 
         this.procesando = false;
 
         this.limpiarFormulario();
 
-        this.mensajeExito = mensaje;
+        this.mensajeExito = respuesta.mensaje;
 
         this.cargarEjemplares();
+
       },
 
       error: (error) => {
 
         this.procesando = false;
-
         this.mostrarConfirmacion = false;
 
         const mensajeError = this.obtenerError(
 
           error,
-
           'No se pudo realizar la operación.'
+
         );
 
         if (this.mostrarFormulario) {
@@ -853,9 +796,13 @@ export class Ejemplares implements OnInit, OnDestroy {
         } else {
 
           this.mensajeError = mensajeError;
+
         }
+
       }
+
     });
+
   }
 
   // ==========================================
@@ -896,6 +843,31 @@ export class Ejemplares implements OnInit, OnDestroy {
     mensaje: string
   ): string {
 
-    return error?.error?.mensaje || mensaje;
+    if (
+      typeof error?.error?.mensaje === 'string' &&
+      error.error.mensaje.trim()
+    ) {
+
+      return error.error.mensaje;
+
+    }
+
+    if (error?.status === 0) {
+
+      return 'No se pudo conectar con el servidor.';
+
+    }
+
+    if (
+      error?.status === 401 ||
+      error?.status === 403
+    ) {
+
+      return 'La solicitud fue rechazada. Verifique su sesión y permisos.';
+
+    }
+
+    return mensaje;
+
   }
 }

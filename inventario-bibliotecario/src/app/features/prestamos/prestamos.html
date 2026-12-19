@@ -246,10 +246,7 @@
                   class="btn-icono eliminar"
                   title="Eliminar préstamo"
                   aria-label="Eliminar préstamo"
-                  [disabled]="
-                    prestamo.estado !== 1 ||
-                    procesando
-                  "
+                  [disabled]="procesando"
                   (click)="
                     solicitarEliminar(prestamo)
                   ">

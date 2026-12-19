@@ -50,7 +50,7 @@ public class AreaServiceImpl implements IAreaService {
 
         if (area.getEstado() != 1) {
             throw new IllegalStateException(
-                "No se puede modificar un área dada de baja"
+                "No se puede modificar un área dada de baja (mensajeDelBACK)"
             );
         }
 
@@ -67,7 +67,7 @@ public class AreaServiceImpl implements IAreaService {
 
         if (area.getEstado() == 0) {
             throw new IllegalStateException(
-                "El área ya está dada de baja"
+                "El área ya está dada de baja (mensajeDelBACK)"
             );
         }
 
@@ -84,7 +84,7 @@ public class AreaServiceImpl implements IAreaService {
 
         if (area.getEstado() == 1) {
             throw new IllegalStateException(
-                "El área ya está habilitada"
+                "El área ya está habilitada (mensajeDelBACK)"
             );
         }
 
@@ -98,7 +98,7 @@ public class AreaServiceImpl implements IAreaService {
         return areaRepo.findById(coda)
             .orElseThrow(() ->
                 new IllegalArgumentException(
-                    "No existe el área con código: " + coda
+                    "No existe el área con código: (mensajeDelBACK)" + coda
                 )
             );
     }
@@ -108,7 +108,7 @@ public class AreaServiceImpl implements IAreaService {
 	
 	    if (nombre == null || nombre.trim().isEmpty()) {
 	        throw new IllegalArgumentException(
-	            "El nombre del área es obligatorio"
+	            "El nombre del área es obligatorio (mensajeDelBACK)"
 	        );
 	    }
 	
@@ -119,7 +119,7 @@ public class AreaServiceImpl implements IAreaService {
 	    // =========>   VALIDACIÓN ORIGINAL
 	    if (nombreLimpio.length() > 40) {
 	        throw new IllegalArgumentException(
-	            "El nombre del área no puede superar 40 caracteres"
+	            "El nombre del área no puede superar 40 caracteres (mensajeDelBACK)"
 	        );
 	    }
 	    return nombreLimpio;

@@ -1,0 +1,261 @@
+
+/* CONTENEDOR PRINCIPAL */
+
+.gestion-asignaciones {
+  width: 100%;
+  padding: 20px;
+  box-sizing: border-box;
+  color: #263238;
+  font-size: 14px;
+}
+
+.gestion-asignaciones h2 {
+  margin: 0 0 25px;
+  font-size: 22px;
+}
+
+/* DOS LISTAS */
+
+.listas-asignacion {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1fr)
+    minmax(0, 1fr);
+  align-items: start;
+  gap: 24px;
+}
+
+.panel-lista {
+  min-width: 0;
+}
+
+.panel-lista h3 {
+  margin: 0 0 20px;
+  text-align: center;
+  font-size: 17px;
+}
+
+/* FILTROS */
+
+.contenedor-filtros {
+  width: 100%;
+  overflow-x: auto;
+  margin-bottom: 15px;
+}
+
+.barra-filtros {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: flex-end;
+  gap: 8px;
+  min-height: 65px;
+}
+
+.grupo-filtro {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 180px;
+  min-width: 105px;
+  max-width: 220px;
+  gap: 5px;
+}
+
+.grupo-filtro label {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.grupo-filtro input {
+  width: 100%;
+  min-width: 0;
+  height: 40px;
+  padding: 8px 10px;
+  box-sizing: border-box;
+  border: 1px solid #cbd5e1;
+  border-radius: 5px;
+  background: #ffffff;
+  font-family: inherit;
+  font-size: 14px;
+  color: #263238;
+}
+
+.grupo-estados {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  white-space: nowrap;
+  margin-left: auto;
+}
+
+.grupo-estados label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.grupo-asignados {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+input[type="radio"],
+input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: #1976d2;
+  cursor: pointer;
+}
+
+/* TABLAS */
+
+.contenedor-tabla {
+  width: 100%;
+  overflow-x: auto;
+  min-height: 400px;
+}
+
+.tabla-asignacion {
+  width: 100%;
+  min-width: 230px;
+  border-collapse: collapse;
+  background: #ffffff;
+  font-size: 14px;
+}
+
+.tabla-asignacion th,
+.tabla-asignacion td {
+  border: 1px solid #b0bec5;
+  padding: 10px 12px;
+  text-align: center;
+}
+
+.tabla-asignacion th {
+  background: #e3eaf2;
+  font-weight: 600;
+}
+
+.tabla-asignacion .columna-seleccion {
+  width: 25px;
+}
+
+.tabla-asignacion .nombre-elemento {
+  text-align: left;
+}
+
+.tabla-asignacion tbody tr:nth-child(even) {
+  background: #f5f8fc;
+}
+
+.tabla-asignacion tbody tr:hover {
+  background: #eaf3ff;
+}
+
+.tabla-asignacion tbody tr.fila-seleccionada {
+  background: #dbeafe;
+}
+
+/* PAGINACION */
+
+.paginacion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 15px;
+}
+
+.controles-paginacion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.controles-paginacion button {
+  min-width: 30px;
+  height: 35px;
+  border: none;
+  border-radius: 4px;
+  background: #e8eef5;
+  color: #263238;
+  font-family: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.controles-paginacion button.pagina-activa {
+  background: #1976d2;
+  color: #ffffff;
+}
+
+.controles-paginacion button:hover:not(:disabled) {
+  background: #1976d2;
+  color: #ffffff;
+}
+
+button:disabled,
+input:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* MENSAJES */
+
+.mensaje-error,
+.mensaje-exito {
+  padding: 10px 14px;
+  margin-bottom: 15px;
+  border-radius: 5px;
+  font-size: 14px;
+}
+
+.mensaje-error {
+  background: #fee2e2;
+  color: #b91c1c;
+  border: 1px solid #fecaca;
+}
+
+.mensaje-exito {
+  background: #dcfce7;
+  color: #166534;
+  border: 1px solid #bbf7d0;
+}
+
+.informacion-seleccion {
+  margin-top: 20px;
+  padding: 12px;
+  background: #edf2f7;
+  border-radius: 5px;
+}
+
+/* RESPONSIVIDAD */
+
+@media (max-width: 1000px) {
+
+  .listas-asignacion {
+    gap: 15px;
+  }
+}
+
+@media (max-width: 760px) {
+
+  .listas-asignacion {
+    grid-template-columns: 1fr;
+    gap: 30px;
+  }
+
+  .gestion-asignaciones {
+    padding: 12px;
+  }
+
+  .contenedor-tabla {
+    min-height: 0;
+  }
+}

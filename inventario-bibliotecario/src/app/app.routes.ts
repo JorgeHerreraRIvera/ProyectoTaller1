@@ -11,8 +11,14 @@ import { Login } from './features/auth/login/login';
 import { Personal } from './features/personal/personal';
 import { Roles } from './features/roles/roles';
 import { Menus } from './features/menus/menus';
+import { AsignacionProcesos } from './features/asignacion-procesos/asignacion-procesos';
+import { AsignacionMenus } from './features/asignacion-menus/asignacion-menus';
+import { AsignacionRoles } from './features/asignacion-roles/asignacion-roles';
 import { Libros } from './features/libros/libros';
 import { Prestamos } from './features/prestamos/prestamos';
+
+import { Devoluciones } from './features/devoluciones/devoluciones';
+import { AnulacionDevoluciones } from './features/anulacion-devoluciones/anulacion-devoluciones';
 
 // Módulos de Biblioteca
 import { Areas } from './features/areas/areas';
@@ -21,6 +27,8 @@ import { Tipos } from './features/tipos/tipos';
 import { Autores } from './features/autores/autores';
 import { Textos } from './features/textos/textos';
 import { Ejemplares } from './features/ejemplares/ejemplares';
+import { BusquedaDigital } from './features/busqueda-digital/busqueda-digital';
+import { VisorDigital } from './features/visor-digital/visor-digital';
 
 export const routes: Routes = [
 
@@ -28,6 +36,26 @@ export const routes: Routes = [
     path: '',
     component: MainLayout,
     children: [
+
+      // B-20: Pantalla inicial del sistema
+
+      {
+        path: '',
+        pathMatch: 'full',
+        component: BusquedaDigital
+      },
+
+      {
+        path: 'busqueda-digital',
+        component: BusquedaDigital
+      },
+
+      // B-20.1: Visualizar documento
+
+      {
+        path: 'visor-digital/:codt/:codtipo',
+        component: VisorDigital
+      },
 
       // Gestión general
       {
@@ -42,6 +70,18 @@ export const routes: Routes = [
         path: 'menus',
         component: Menus
       },
+      {
+        path: 'asignacion-procesos',
+        component: AsignacionProcesos
+      },
+      {
+        path: 'asignacion-menus',
+        component: AsignacionMenus
+      },
+      {
+        path: 'asignacion-roles',
+        component: AsignacionRoles
+      },
 
       // Biblioteca
       {
@@ -51,6 +91,14 @@ export const routes: Routes = [
       {
         path: 'prestamos',
         component: Prestamos
+      },
+      {
+      path: 'devoluciones',
+        component: Devoluciones
+      },
+      {
+        path: 'anulacion-devoluciones',
+        component: AnulacionDevoluciones
       },
       {
         path: 'areas',

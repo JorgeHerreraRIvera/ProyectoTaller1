@@ -1,14 +1,20 @@
-
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
-// B-4.5 Datos necesarios para asignar acceso
+// B-4.5 Datos para asignar acceso
 export interface AsignarAcceso {
+
   codper: number;
   login: string;
   password: string;
   repetirPassword: string;
+}
+
+// Respuesta del backend
+export interface UsuarioRespuesta {
+
+  mensaje: string;
 }
 
 @Injectable({
@@ -21,18 +27,16 @@ export class Usuario {
   private readonly apiUrl =
     'http://localhost:8081/usuarios';
 
-  // Método existente: comprobar autenticación
+  // Comprobar autenticación
   probarAcceso(): Observable<string> {
 
     return this.http.get(
       `${this.apiUrl}/prueba`,
-      {
-        responseType: 'text'
-      }
+      { responseType: 'text' }
     );
   }
 
-  // B-4.5 Consultar personas que ya tienen cuenta
+  // B-4.5 Consultar personas con cuenta
   obtenerPersonasConAcceso(): Observable<number[]> {
 
     return this.http.get<number[]>(
@@ -43,15 +47,15 @@ export class Usuario {
   // B-4.5 Asignar datos de acceso
   asignarDatosAcceso(
     datos: AsignarAcceso
-  ): Observable<void> {
+  ): Observable<UsuarioRespuesta> {
 
-    return this.http.post<void>(
+    return this.http.post<UsuarioRespuesta>(
       `${this.apiUrl}/asignar-acceso`,
       datos
     );
   }
-  
-  // B-4.6 Consultar usuario de una persona
+
+  // B-4.6 Consultar usuario
   obtenerUsuarioPersona(
     codper: number
   ): Observable<{ login: string }> {
@@ -66,9 +70,9 @@ export class Usuario {
     codper: number,
     password: string,
     repetirPassword: string
-  ): Observable<void> {
+  ): Observable<UsuarioRespuesta> {
 
-    return this.http.put<void>(
+    return this.http.put<UsuarioRespuesta>(
       `${this.apiUrl}/modificar-password`,
       {
         codper,
@@ -77,5 +81,4 @@ export class Usuario {
       }
     );
   }
-
 }

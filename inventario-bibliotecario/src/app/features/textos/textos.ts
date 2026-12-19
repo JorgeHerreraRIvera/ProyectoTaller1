@@ -668,18 +668,6 @@ export class Textos implements OnInit, OnDestroy {
 
   private construirDatosTexto(): TextoDatos {
 
-    if (
-      this.areaFormulario === null ||
-      this.editorialFormulario === null ||
-      this.tipoFormulario === null
-    ) {
-
-      throw new Error(
-        'Faltan datos obligatorios del texto.'
-      );
-
-    }
-
     return {
 
       titulo: this.tituloFormulario.trim(),
@@ -701,257 +689,15 @@ export class Textos implements OnInit, OnDestroy {
           autor => autor.coda
         ),
 
-      tipos: [this.tipoFormulario],
+      tipos:
+        this.tipoFormulario === null
+          ? []
+          : [this.tipoFormulario],
 
       resumen:
         this.resumenFormulario.trim() || null
 
     };
-
-  }
-
-  // =====================================
-  // VALIDAR FECHA DE PUBLICACIÓN
-  // =====================================
-
-  private fechaPublicacionValida(
-    fecha: string
-  ): boolean {
-
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha)) {
-
-      return false;
-
-    }
-
-    if (fecha.startsWith('0000-')) {
-
-      return false;
-
-    }
-
-    const fechaConvertida = new Date(
-      fecha + 'T00:00:00Z'
-    );
-
-    if (
-      Number.isNaN(fechaConvertida.getTime())
-    ) {
-
-      return false;
-
-    }
-
-    return fechaConvertida
-      .toISOString()
-      .substring(0, 10) === fecha;
-
-  }
-
-  // =====================================
-  // B-10.1: VALIDAR FORMULARIO
-  // =====================================
-
-  private validarFormulario(): string {
-
-    // Validar título
-
-    const titulo = this.tituloFormulario.trim();
-
-    if (!titulo) {
-
-      return 'Debe ingresar el título del texto.';
-
-    }
-
-    if (titulo.length > 150) {
-
-      return 'El título no debe superar los 150 caracteres.';
-
-    }
-
-    // Validar ISBN
-
-    if (this.isbnFormulario.trim().length > 20) {
-
-      return 'El ISBN no debe superar los 20 caracteres.';
-
-    }
-
-    // Validar edición
-
-    if (
-      this.edicionFormulario !== null &&
-      (
-        !Number.isInteger(this.edicionFormulario) ||
-        this.edicionFormulario <= 0 ||
-        this.edicionFormulario > 2147483647
-      )
-    ) {
-
-      return 'La edición debe ser un número entero positivo válido.';
-
-    }
-
-    // Validar fecha de publicación
-
-    if (
-      this.fechaPubFormulario &&
-      !this.fechaPublicacionValida(
-        this.fechaPubFormulario
-      )
-    ) {
-
-      return 'La fecha de publicación no es válida.';
-
-    }
-
-    // Validar área
-
-    if (this.areaFormulario === null) {
-
-      return 'Debe seleccionar un área.';
-
-    }
-
-    const areaValida = this.areasActivas.some(
-      area => area.coda === this.areaFormulario
-    );
-
-    if (!areaValida) {
-
-      return 'El área seleccionada no está disponible.';
-
-    }
-
-    // Validar editorial
-
-    if (this.editorialFormulario === null) {
-
-      return 'Debe seleccionar una editorial.';
-
-    }
-
-    const editorialValida =
-      this.editorialesActivas.some(
-        editorial =>
-          editorial.code === this.editorialFormulario
-      );
-
-    if (!editorialValida) {
-
-      return 'La editorial seleccionada no está disponible.';
-
-    }
-
-    // Validar tipo
-
-    if (this.tipoFormulario === null) {
-
-      return 'Debe seleccionar un tipo de texto.';
-
-    }
-
-    const tipoSeleccionado = this.tiposActivos.find(
-      tipo => tipo.codtipo === this.tipoFormulario
-    );
-
-    if (!tipoSeleccionado) {
-
-      return 'El tipo seleccionado no está disponible.';
-
-    }
-
-    // Validar resumen
-
-    if (this.resumenFormulario.trim().length > 1000) {
-
-      return 'El resumen no debe superar los 1000 caracteres.';
-
-    }
-
-    // Validar autores
-
-    if (this.autoresSeleccionados.length === 0) {
-
-      return 'Debe seleccionar al menos un autor.';
-
-    }
-
-    const autoresValidos =
-      this.autoresSeleccionados.every(
-        seleccionado =>
-          this.autoresActivos.some(
-            autor => autor.coda === seleccionado.coda
-          )
-      );
-
-    if (!autoresValidos) {
-
-      return 'Uno o más autores seleccionados no están disponibles.';
-
-    }
-
-    // Validar autores duplicados
-
-    const codigosAutores =
-      this.autoresSeleccionados.map(
-        autor => autor.coda
-      );
-
-    const autoresUnicos = new Set(codigosAutores);
-
-    if (
-      autoresUnicos.size !== codigosAutores.length
-    ) {
-
-      return 'No se permiten autores duplicados.';
-
-    }
-
-    // Validar documento digital
-
-    if (tipoSeleccionado.sw === 1) {
-
-      const conservarDocumento =
-        this.modoFormulario === 'modificar' &&
-        this.tipoFormulario ===
-          this.tipoDocumentoExistente &&
-        !!this.documentoExistente;
-
-      if (
-        !this.archivoDocumento &&
-        !conservarDocumento
-      ) {
-
-        return 'Debe seleccionar un documento digital.';
-
-      }
-
-      if (this.archivoDocumento) {
-
-        const errorDocumento =
-          this.validarDocumento(
-            this.archivoDocumento
-          );
-
-        if (errorDocumento) {
-
-          return errorDocumento;
-
-        }
-
-      }
-
-    } else if (this.archivoDocumento !== null) {
-
-      return 'El tipo seleccionado no admite documentos digitales.';
-
-    }
-
-    // Formulario válido
-
-    return '';
 
   }
 
@@ -966,9 +712,7 @@ export class Textos implements OnInit, OnDestroy {
       this.cargandoCatalogos ||
       this.mostrarConfirmacion
     ) {
-
       return;
-
     }
 
     this.mensajeErrorFormulario = '';
@@ -976,19 +720,9 @@ export class Textos implements OnInit, OnDestroy {
     if (this.mensajeErrorCatalogos) {
 
       this.mensajeErrorFormulario =
-        'No se pudieron cargar los catálogos.';
+        this.mensajeErrorCatalogos;
 
       return;
-
-    }
-
-    this.mensajeErrorFormulario =
-      this.validarFormulario();
-
-    if (this.mensajeErrorFormulario) {
-
-      return;
-
     }
 
     this.mostrarConfirmacion = true;
@@ -1015,55 +749,35 @@ export class Textos implements OnInit, OnDestroy {
   // B-10.1: CONFIRMAR Y GUARDAR TEXTO
   // =====================================
 
+  // =====================================
+  // B-10.1 Y B-10.2: CONFIRMAR Y GUARDAR
+  // =====================================
+
   confirmarGuardar(): void {
 
     if (
       this.procesando ||
       !this.mostrarConfirmacion
     ) {
-
       return;
-
     }
 
     this.mostrarConfirmacion = false;
-
-    // Validar nuevamente
-
-    this.mensajeErrorFormulario =
-      this.validarFormulario();
-
-    if (this.mensajeErrorFormulario) {
-
-      return;
-
-    }
-
-    // Construir datos
 
     const datos = this.construirDatosTexto();
 
     const archivo = this.archivoDocumento;
 
-    // Iniciar procesamiento
-
-    this.procesando = true;
-
-    this.mensajeErrorFormulario = '';
-
-    this.mensajeExito = '';
-
-    // Determinar operación
-
     const modificando =
       this.modoFormulario === 'modificar';
+
+    this.mensajeErrorFormulario = '';
+    this.mensajeExito = '';
 
     if (
       modificando &&
       this.codigoTextoModificar === null
     ) {
-
-      this.procesando = false;
 
       this.mensajeErrorFormulario =
         'No se encontró el código del texto.';
@@ -1072,7 +786,7 @@ export class Textos implements OnInit, OnDestroy {
 
     }
 
-    // Enviar al backend
+    this.procesando = true;
 
     const solicitud = modificando
 
@@ -1090,19 +804,16 @@ export class Textos implements OnInit, OnDestroy {
     this.consultaGuardado =
       solicitud.subscribe({
 
-        next: (textoGuardado) => {
+        next: (respuesta) => {
 
           this.procesando = false;
 
           this.cerrarFormulario();
 
+          // Mensaje recibido directamente del BACKEND
+
           this.mensajeExito =
-
-          (modificando
-            ? 'Texto modificado correctamente: '
-            : 'Texto adicionado correctamente: ')
-
-          + textoGuardado.titulo;
+            respuesta.mensaje;
 
           this.paginaActual = 1;
 
@@ -1115,11 +826,17 @@ export class Textos implements OnInit, OnDestroy {
           this.procesando = false;
 
           if (
-            error.status === 413
+            typeof error.error?.mensaje === 'string' &&
+            error.error.mensaje.trim()
           ) {
 
             this.mensajeErrorFormulario =
-              'El documento no debe superar los 50 MB.';
+              error.error.mensaje;
+
+          } else if (error.status === 0) {
+
+            this.mensajeErrorFormulario =
+              'No se pudo establecer comunicación con el servidor.';
 
           } else if (
             error.status === 401 ||
@@ -1129,20 +846,10 @@ export class Textos implements OnInit, OnDestroy {
             this.mensajeErrorFormulario =
               'La solicitud fue rechazada. Verifique su sesión y permisos.';
 
-          } else if (
-            error.status === 0
-          ) {
-
-            this.mensajeErrorFormulario =
-              'No se pudo establecer comunicación con el servidor.';
-
           } else {
 
             this.mensajeErrorFormulario =
-            error.error?.mensaje ||
-            (modificando
-              ? 'No se pudo modificar el texto.'
-              : 'No se pudo adicionar el texto.');
+              'No se pudo completar la operación.';
 
           }
 
@@ -1159,7 +866,6 @@ export class Textos implements OnInit, OnDestroy {
   abrirModificar(texto: Texto): void {
 
     if (
-      texto.estado !== 1 ||
       this.procesando ||
       this.cargandoTexto ||
       this.cargandoCatalogos
@@ -1204,16 +910,6 @@ export class Textos implements OnInit, OnDestroy {
         this.mensajeErrorCatalogos = '';
 
         const datos = respuesta.texto;
-
-        if (datos.estado !== 1) {
-
-          this.mensajeError =
-            'No se puede modificar un texto dado de baja.';
-
-          this.cargarTextos();
-
-          return;
-        }
 
         this.modoFormulario = 'modificar';
 
@@ -1300,7 +996,6 @@ export class Textos implements OnInit, OnDestroy {
   solicitarEliminar(texto: Texto): void {
 
     if (
-      texto.estado !== 1 ||
       this.procesando ||
       this.cargandoTexto
     ) {
@@ -1389,7 +1084,6 @@ export class Textos implements OnInit, OnDestroy {
   solicitarHabilitar(texto: Texto): void {
 
     if (
-      texto.estado !== 0 ||
       this.procesando ||
       this.cargandoTexto
     ) {
@@ -1488,43 +1182,6 @@ export class Textos implements OnInit, OnDestroy {
   }
 
   // =====================================
-  // VALIDAR DOCUMENTO DIGITAL
-  // =====================================
-
-  private validarDocumento(archivo: File): string {
-
-    if (archivo.size === 0) {
-
-      return 'El documento no puede estar vacío.';
-
-    }
-
-    if (
-      archivo.size > this.tamanioMaximoDocumento
-    ) {
-
-      return 'El documento no debe superar los 50 MB.';
-
-    }
-
-    const nombre = archivo.name.toLowerCase();
-
-    const extensionPermitida =
-      nombre.endsWith('.pdf') ||
-      nombre.endsWith('.docx') ||
-      nombre.endsWith('.txt');
-
-    if (!extensionPermitida) {
-
-      return 'Solo se permiten documentos PDF, DOCX y TXT.';
-
-    }
-
-    return '';
-
-  }
-
-  // =====================================
   // SELECCIONAR ARCHIVO DIGITAL
   // =====================================
 
@@ -1540,25 +1197,13 @@ export class Textos implements OnInit, OnDestroy {
       return;
     }
 
-    this.mensajeErrorDocumento =
-      this.validarDocumento(archivo);
-
-    if (this.mensajeErrorDocumento) {
-
-      this.archivoDocumentoTemporal = null;
-
-      entrada.value = '';
-
-      return;
-
-    }
+    this.mensajeErrorDocumento = '';
 
     this.archivoDocumentoTemporal = archivo;
 
     entrada.value = '';
 
   }
-
   // =====================================
   // ACEPTAR DOCUMENTO DIGITAL
   // =====================================
@@ -1567,41 +1212,6 @@ export class Textos implements OnInit, OnDestroy {
 
     if (this.tipoPendiente === null) {
       return;
-    }
-
-    const conservarDocumento =
-      this.modoFormulario === 'modificar' &&
-      this.tipoPendiente ===
-        this.tipoDocumentoExistente &&
-      !!this.documentoExistente;
-
-    // Verificar que exista un documento
-
-    if (
-      !this.archivoDocumentoTemporal &&
-      !conservarDocumento
-    ) {
-
-      this.mensajeErrorDocumento =
-        'Debe seleccionar un documento digital.';
-
-      return;
-
-    }
-
-    // Validar nuevo archivo si corresponde
-
-    if (this.archivoDocumentoTemporal) {
-
-      this.mensajeErrorDocumento =
-        this.validarDocumento(
-          this.archivoDocumentoTemporal
-        );
-
-      if (this.mensajeErrorDocumento) {
-        return;
-      }
-
     }
 
     this.tipoFormulario = this.tipoPendiente;

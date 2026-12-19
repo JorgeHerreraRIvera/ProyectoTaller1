@@ -125,17 +125,27 @@ export class Personal implements OnInit {
   // 10. Consultar personas registradas
   cargarPersonas(): void {
 
-    this.personaService.obtenerPersonas().subscribe({
+    this.personaService
+      .obtenerPersonas()
+      .subscribe({
 
-      next: (personas) => {
-        this.personas = personas;
-      },
+        next: (personas) => {
 
-      error: () => {
-        this.personas = [];
-      }
+          this.personas = personas;
+        },
 
-    });
+        error: (error) => {
+
+          this.personas = [];
+
+          this.mostrarError(
+            this.obtenerMensajeError(
+              error,
+              'No se pudieron consultar las personas.'
+            )
+          );
+        }
+      });
   }
 
   
@@ -228,33 +238,9 @@ export class Personal implements OnInit {
     this.telefonos[indice] = input.value;
   }
 
-  // 17. Validar formulario B-4.1
   validarFormulario(): void {
 
-    const persona = this.nuevaPersona;
-
-    if (
-      persona.ci.trim() !== '' &&
-      !/^\d+$/.test(persona.ci.trim())
-    ) {
-      this.mostrarError(
-        'La cédula debe contener solamente números.'
-      );
-      return;
-    }
-
-    if (persona.nombre.trim() === '') {
-      this.mostrarError('Ingrese el nombre.');
-      return;
-    }
-
-    if (persona.genero === '') {
-      this.mostrarError('Seleccione el género.');
-      return;
-    }
-
-    if (persona.tipoper === '') {
-      this.mostrarError('Seleccione el tipo de personal.');
+    if (this.guardandoPersona) {
       return;
     }
 
@@ -293,33 +279,33 @@ export class Personal implements OnInit {
 
     this.mostrarConfirmacion = false;
 
-    // Preparar teléfonos con contenido
-    const telefonosValidos = this.telefonos
-      .map(telefono => telefono.trim())
-      .filter(telefono => telefono !== '');
-
-    // Preparar datos para el backend
     const datosPersona = {
 
       ci: this.nuevaPersona.ci.trim() === ''
         ? null
-        : Number(this.nuevaPersona.ci.trim()),
+        : this.nuevaPersona.ci.trim(),
 
       nombre: this.nuevaPersona.nombre.trim(),
       ap: this.nuevaPersona.ap.trim(),
       am: this.nuevaPersona.am.trim(),
       genero: this.nuevaPersona.genero,
       tipoper: this.nuevaPersona.tipoper,
-      telefonos: telefonosValidos
+
+      telefonos: this.telefonos
+        .map(telefono => telefono.trim())
+        .filter(telefono => telefono !== '')
     };
 
     this.guardandoPersona = true;
 
     this.personaService
-      .guardarPersona(datosPersona, this.fotoSeleccionada)
+      .guardarPersona(
+        datosPersona,
+        this.fotoSeleccionada
+      )
       .subscribe({
 
-        next: () => {
+        next: (respuesta) => {
 
           this.guardandoPersona = false;
           this.mostrarFormulario = false;
@@ -327,31 +313,23 @@ export class Personal implements OnInit {
           this.limpiarFormulario();
           this.cargarPersonas();
 
-          this.tituloMensaje = 'Registro exitoso';
-          this.textoMensaje =
-            'La persona fue registrada correctamente.';
-
-          this.mostrarMensaje = true;
+          this.mostrarExito(
+            'Registro exitoso',
+            respuesta.mensaje
+          );
         },
-        
-        error: (error) => {
-          this.guardandoPersona = false;
-          // Obtener el mensaje enviado por el backend
-          const mensaje = error.error;
-          if (
-            error.status === 400 &&
-            mensaje === 'La cédula ya pertenece a otra persona.'
-          ) {
-            //this.mostrarError(mensaje);
-            this.mostrarError('La cédula ya fue registrada.');
-          } else {
-            this.tituloMensaje = 'Error al registrar';
-            this.textoMensaje =
-              'No se pudo registrar la persona. Verifique los datos e intente nuevamente.';
-            this.mostrarMensaje = true;
-          }
-        }
 
+        error: (error) => {
+
+          this.guardandoPersona = false;
+
+          this.mostrarError(
+            this.obtenerMensajeError(
+              error,
+              'No se pudo registrar la persona.'
+            )
+          );
+        }
       });
   }
 
@@ -377,47 +355,58 @@ export class Personal implements OnInit {
   // Consultar y preparar datos para modificar
   abrirModificarPersona(codper: number): void {
 
+    if (this.cargandoDetallePersona) {
+      return;
+    }
+
     this.cargandoDetallePersona = true;
     this.personaSeleccionada = null;
 
-    this.personaService.obtenerDetallePersona(codper).subscribe({
+    this.personaService
+      .obtenerDetallePersona(codper)
+      .subscribe({
 
-      next: (detalle) => {
+        next: (detalle) => {
 
-        this.personaSeleccionada = detalle;
+          this.personaSeleccionada = detalle;
 
-        // Cargar datos actuales
-        this.personaEditar = {
-          ci: detalle.ci === null ? '' : String(detalle.ci),
-          nombre: detalle.nombre ?? '',
-          ap: detalle.ap ?? '',
-          am: detalle.am ?? '',
-          genero: detalle.genero ?? '',
-          tipoper: detalle.tipoper ?? ''
-        };
+          this.personaEditar = {
 
-        // Cargar fotografía actual
-        this.fotoEditar = null;
-        this.nombreFotoEditar = detalle.foto ?? '';
+            ci: detalle.ci == null
+              ? ''
+              : String(detalle.ci),
 
-        // Cargar teléfonos actuales
-        this.telefonosEditar = detalle.telefonos.length > 0
-          ? [...detalle.telefonos]
-          : [''];
+            nombre: detalle.nombre ?? '',
+            ap: detalle.ap ?? '',
+            am: detalle.am ?? '',
+            genero: detalle.genero ?? '',
+            tipoper: detalle.tipoper ?? ''
+          };
 
-        this.mostrarModificarPersona = true;
-        this.cargandoDetallePersona = false;
-      },
+          this.fotoEditar = null;
+          this.nombreFotoEditar = detalle.foto ?? '';
 
-      error: () => {
-        this.cargandoDetallePersona = false;
+          this.telefonosEditar =
+            detalle.telefonos.length > 0
+              ? [...detalle.telefonos]
+              : [''];
 
-        this.mostrarError(
-          'No se pudieron consultar los datos de la persona.'
-        );
-      }
+          this.mostrarModificarPersona = true;
+          this.cargandoDetallePersona = false;
+        },
 
-    });
+        error: (error) => {
+
+          this.cargandoDetallePersona = false;
+
+          this.mostrarError(
+            this.obtenerMensajeError(
+              error,
+              'No se pudieron consultar los datos de la persona.'
+            )
+          );
+        }
+      });
   }
 
   // Cerrar ventana de modificación
@@ -483,22 +472,11 @@ export class Personal implements OnInit {
   
   // Solicitar confirmación para modificar
   confirmarModificarPersona(): void {
-    if (!this.personaSeleccionada) {
-      return;
-    }
 
-    if (!this.personaEditar.nombre.trim()) {
-      this.mostrarError('El nombre es obligatorio.');
-      return;
-    }
-
-    if (!this.personaEditar.genero) {
-      this.mostrarError('Debe seleccionar el género.');
-      return;
-    }
-
-    if (!this.personaEditar.tipoper) {
-      this.mostrarError('Debe seleccionar el tipo de personal.');
+    if (
+      !this.personaSeleccionada ||
+      this.guardandoModificacion
+    ) {
       return;
     }
 
@@ -512,21 +490,29 @@ export class Personal implements OnInit {
 
   // Guardar modificaciones confirmadas
   aceptarModificarPersona(): void {
-    if (!this.personaSeleccionada || this.guardandoModificacion) {
+
+    if (
+      !this.personaSeleccionada ||
+      this.guardandoModificacion
+    ) {
       return;
     }
 
-    const codper = this.personaSeleccionada.codper;
+    const codper =
+      this.personaSeleccionada.codper;
 
     const datos = {
-      ci: this.personaEditar.ci.trim()
-        ? Number(this.personaEditar.ci)
-        : null,
+
+      ci: this.personaEditar.ci.trim() === ''
+        ? null
+        : this.personaEditar.ci.trim(),
+
       nombre: this.personaEditar.nombre.trim(),
       ap: this.personaEditar.ap.trim(),
       am: this.personaEditar.am.trim(),
       genero: this.personaEditar.genero,
       tipoper: this.personaEditar.tipoper,
+
       telefonos: this.telefonosEditar
         .map(numero => numero.trim())
         .filter(numero => numero !== '')
@@ -534,43 +520,48 @@ export class Personal implements OnInit {
 
     const formulario = new FormData();
 
-    formulario.append('datos', JSON.stringify(datos));
+    formulario.append(
+      'datos',
+      JSON.stringify(datos)
+    );
 
     if (this.fotoEditar) {
-      formulario.append('foto', this.fotoEditar);
+      formulario.append(
+        'foto',
+        this.fotoEditar
+      );
     }
 
     this.guardandoModificacion = true;
     this.mostrarConfirmacionEditar = false;
 
-    this.personaService.modificarPersona(codper, formulario)
+    this.personaService
+      .modificarPersona(codper, formulario)
       .subscribe({
-        next: () => {
+
+        next: (respuesta) => {
+
           this.guardandoModificacion = false;
+
           this.cerrarModificarPersona();
           this.cargarPersonas();
 
-          this.tituloMensaje = 'Modificación correcta';
-          this.textoMensaje =
-            'Los datos de la persona se modificaron correctamente.';
-          this.mostrarMensaje = true;
-        },        
+          this.mostrarExito(
+            'Modificación correcta',
+            respuesta.mensaje
+          );
+        },
+
         error: (error) => {
+
           this.guardandoModificacion = false;
 
-          // Obtener el mensaje de validación del backend
-          const mensaje = error.error;
-
-          if (
-            error.status === 400 &&
-            mensaje === 'La cédula ya pertenece a otra persona.'
-          ) {
-            this.mostrarError(mensaje);
-          } else {
-            this.mostrarError(
+          this.mostrarError(
+            this.obtenerMensajeError(
+              error,
               'No se pudieron modificar los datos de la persona.'
-            );
-          }
+            )
+          );
         }
       });
   }
@@ -578,8 +569,7 @@ export class Personal implements OnInit {
   // B-4.3 Abrir confirmación de eliminación
   abrirEliminarPersona(persona: Persona): void {
 
-    if (persona.estado !== 1) {
-      this.mostrarError('La persona ya está dada de baja.');
+    if (this.eliminandoPersona) {
       return;
     }
 
@@ -601,49 +591,53 @@ export class Personal implements OnInit {
   // Confirmar eliminación lógica
   aceptarEliminarPersona(): void {
 
-    if (!this.personaEliminar || this.eliminandoPersona) {
+    if (
+      !this.personaEliminar ||
+      this.eliminandoPersona
+    ) {
       return;
     }
 
     this.eliminandoPersona = true;
 
-    this.personaService.eliminarPersona(
-      this.personaEliminar.codper
-    ).subscribe({
+    this.personaService
+      .eliminarPersona(this.personaEliminar.codper)
+      .subscribe({
 
-      next: () => {
+        next: (respuesta) => {
 
-        this.eliminandoPersona = false;
-        this.mostrarConfirmacionEliminar = false;
-        this.personaEliminar = null;
+          this.eliminandoPersona = false;
+          this.mostrarConfirmacionEliminar = false;
+          this.personaEliminar = null;
 
-        this.cargarPersonas();
+          this.cargarPersonas();
 
-        this.tituloMensaje = 'Baja realizada';
-        this.textoMensaje =
-          'La persona fue dada de baja correctamente.';
-        this.mostrarMensaje = true;
-      },
+          this.mostrarExito(
+            'Baja realizada',
+            respuesta.mensaje
+          );
+        },
 
-      error: () => {
+        error: (error) => {
 
-        this.eliminandoPersona = false;
-        this.mostrarConfirmacionEliminar = false;
-        this.personaEliminar = null;
+          this.eliminandoPersona = false;
+          this.mostrarConfirmacionEliminar = false;
+          this.personaEliminar = null;
 
-        this.mostrarError(
-          'No se pudo dar de baja a la persona.'
-        );
-      }
-
-    });
+          this.mostrarError(
+            this.obtenerMensajeError(
+              error,
+              'No se pudo dar de baja a la persona.'
+            )
+          );
+        }
+      });
   }
 
   // B-4.4 Abrir confirmación para habilitar
   abrirHabilitarPersona(persona: Persona): void {
 
-    if (persona.estado !== 0) {
-      this.mostrarError('La persona ya se encuentra activa.');
+    if (this.habilitandoPersona) {
       return;
     }
 
@@ -665,60 +659,67 @@ export class Personal implements OnInit {
   // Confirmar habilitación
   aceptarHabilitarPersona(): void {
 
-    if (!this.personaHabilitar || this.habilitandoPersona) {
+    if (
+      !this.personaHabilitar ||
+      this.habilitandoPersona
+    ) {
       return;
     }
 
     this.habilitandoPersona = true;
 
-    this.personaService.habilitarPersona(
-      this.personaHabilitar.codper
-    ).subscribe({
+    this.personaService
+      .habilitarPersona(this.personaHabilitar.codper)
+      .subscribe({
 
-      next: () => {
+        next: (respuesta) => {
 
-        this.habilitandoPersona = false;
-        this.mostrarConfirmacionHabilitar = false;
-        this.personaHabilitar = null;
+          this.habilitandoPersona = false;
+          this.mostrarConfirmacionHabilitar = false;
+          this.personaHabilitar = null;
 
-        this.cargarPersonas();
+          this.cargarPersonas();
 
-        this.tituloMensaje = 'Persona habilitada';
-        this.textoMensaje =
-          'La persona fue habilitada correctamente.';
-        this.mostrarMensaje = true;
-      },
+          this.mostrarExito(
+            'Persona habilitada',
+            respuesta.mensaje
+          );
+        },
 
-      error: () => {
+        error: (error) => {
 
-        this.habilitandoPersona = false;
-        this.mostrarConfirmacionHabilitar = false;
-        this.personaHabilitar = null;
+          this.habilitandoPersona = false;
+          this.mostrarConfirmacionHabilitar = false;
+          this.personaHabilitar = null;
 
-        this.mostrarError(
-          'No se pudo habilitar a la persona.'
-        );
-      }
-
-    });
+          this.mostrarError(
+            this.obtenerMensajeError(
+              error,
+              'No se pudo habilitar a la persona.'
+            )
+          );
+        }
+      });
   }
   
   // B-4.5 Abrir ventana de datos de acceso
   abrirDatosAcceso(persona: Persona): void {
 
-    if (persona.estado !== 1) {
-      this.mostrarError(
-        'No se pueden asignar datos de acceso a una persona dada de baja.'
-      );
+    if (
+      this.guardandoAcceso ||
+      this.cargandoModificarAcceso
+    ) {
+      return;
+    }
+
+    if (this.tieneDatosAcceso(persona.codper)) {
+
+      this.abrirModificarAcceso(persona);
       return;
     }
 
     this.personaAcceso = persona;
 
-    if (this.tieneDatosAcceso(persona.codper)) {
-      this.abrirModificarAcceso(persona);
-      return;
-    }
     this.datosAcceso = {
       login: '',
       password: '',
@@ -753,45 +754,36 @@ export class Personal implements OnInit {
   // B-4.5 Validación inicial del formulario
   validarDatosAcceso(): void {
 
-    if (!this.datosAcceso.login.trim()) {
-      this.mostrarError('Ingrese el nombre del usuario.');
-      return;
-    }
-
-    if (!this.datosAcceso.password) {
-      this.mostrarError('Ingrese la contraseña.');
-      return;
-    }
-
-    if (!this.datosAcceso.repetirPassword) {
-      this.mostrarError('Repita la contraseña.');
-      return;
-    }
-
     if (
-      this.datosAcceso.password !==
-      this.datosAcceso.repetirPassword
+      !this.personaAcceso ||
+      this.guardandoAcceso
     ) {
-      this.mostrarError('Las contraseñas no coinciden.');
       return;
     }
 
-    // La confirmación B-5 y el guardado se conectarán
-    // después de comprobar el diseño.
     this.mostrarConfirmacionAcceso = true;
   }
   
   // Consultar personas que ya tienen credenciales
   cargarPersonasConAcceso(): void {
 
-    this.usuarioService.obtenerPersonasConAcceso()
+    this.usuarioService
+      .obtenerPersonasConAcceso()
       .subscribe({
+
         next: (codigos) => {
-          this.codigosConAcceso = new Set(codigos);
+
+          this.codigosConAcceso =
+            new Set(codigos);
         },
-        error: () => {
+
+        error: (error) => {
+
           this.mostrarError(
-            'No se pudo consultar el estado de las cuentas de acceso.'
+            this.obtenerMensajeError(
+              error,
+              'No se pudo consultar el estado de las cuentas de acceso.'
+            )
           );
         }
       });
@@ -814,49 +806,46 @@ export class Personal implements OnInit {
   // Aceptar confirmación y guardar en PostgreSQL
   aceptarConfirmacionAcceso(): void {
 
-    if (!this.personaAcceso || this.guardandoAcceso) {
+    if (
+      !this.personaAcceso ||
+      this.guardandoAcceso
+    ) {
       return;
     }
 
     const codper = this.personaAcceso.codper;
 
-    if (this.tieneDatosAcceso(codper)) {
-      this.mostrarConfirmacionAcceso = false;
-      this.mostrarError(
-        'Esta persona ya tiene una cuenta de acceso.'
-      );
-      return;
-    }
-
     this.guardandoAcceso = true;
 
     const datos = {
+
       codper,
       login: this.datosAcceso.login.trim(),
       password: this.datosAcceso.password,
       repetirPassword: this.datosAcceso.repetirPassword
     };
 
-    this.usuarioService.asignarDatosAcceso(datos)
+    this.usuarioService
+      .asignarDatosAcceso(datos)
       .subscribe({
 
-        next: () => {
+        next: (respuesta) => {
 
           this.guardandoAcceso = false;
           this.mostrarConfirmacionAcceso = false;
 
           this.codigosConAcceso.add(codper);
+
           this.cerrarDatosAcceso();
-
-          this.tituloMensaje = 'Registro exitoso';
-          this.textoMensaje =
-            'Los datos de acceso fueron asignados correctamente.';
-          this.mostrarMensaje = true;
-
           this.cargarPersonasConAcceso();
+
+          this.mostrarExito(
+            'Registro exitoso',
+            respuesta.mensaje
+          );
         },
 
-        error: () => {
+        error: (error) => {
 
           this.guardandoAcceso = false;
           this.mostrarConfirmacionAcceso = false;
@@ -864,21 +853,26 @@ export class Personal implements OnInit {
           this.cargarPersonasConAcceso();
 
           this.mostrarError(
-            'No se pudieron guardar los datos de acceso. ' +
-            'Compruebe que el nombre de usuario no exista ' +
-            'y que la persona no tenga otra cuenta.'
+            this.obtenerMensajeError(
+              error,
+              'No se pudieron guardar los datos de acceso.'
+            )
           );
         }
-
       });
   }
 
   // B-4.6 Abrir formulario de modificación
   abrirModificarAcceso(persona: Persona): void {
 
+    if (this.cargandoModificarAcceso) {
+      return;
+    }
+
     this.cargandoModificarAcceso = true;
 
-    this.usuarioService.obtenerUsuarioPersona(persona.codper)
+    this.usuarioService
+      .obtenerUsuarioPersona(persona.codper)
       .subscribe({
 
         next: (datos) => {
@@ -892,12 +886,15 @@ export class Personal implements OnInit {
           this.cargandoModificarAcceso = false;
         },
 
-        error: () => {
+        error: (error) => {
 
           this.cargandoModificarAcceso = false;
 
           this.mostrarError(
-            'No se pudo consultar el usuario de esta persona.'
+            this.obtenerMensajeError(
+              error,
+              'No se pudo consultar el usuario de esta persona.'
+            )
           );
         }
       });
@@ -931,21 +928,10 @@ export class Personal implements OnInit {
   // B-4.6 Validar formulario
   validarModificarAcceso(): void {
 
-    if (!this.passwordModificarAcceso) {
-      this.mostrarError('Ingrese la nueva contraseña.');
-      return;
-    }
-
-    if (!this.repetirPasswordModificarAcceso) {
-      this.mostrarError('Repita la nueva contraseña.');
-      return;
-    }
-
     if (
-      this.passwordModificarAcceso !==
-      this.repetirPasswordModificarAcceso
+      !this.personaModificarAcceso ||
+      this.guardandoModificarAcceso
     ) {
-      this.mostrarError('Las contraseñas no coinciden.');
       return;
     }
 
@@ -979,60 +965,91 @@ export class Personal implements OnInit {
       return;
     }
 
-    const codper = this.personaModificarAcceso.codper;
-
-    // Validar nuevamente antes de enviar
-    if (
-      !this.passwordModificarAcceso ||
-      this.passwordModificarAcceso !==
-      this.repetirPasswordModificarAcceso
-    ) {
-
-      this.mostrarConfirmacionModificarAcceso = false;
-
-      this.mostrarError(
-        'Las contraseñas no coinciden o están vacías.'
-      );
-
-      return;
-    }
+    const codper =
+      this.personaModificarAcceso.codper;
 
     this.guardandoModificarAcceso = true;
 
-    this.usuarioService.modificarPassword(
-      codper,
-      this.passwordModificarAcceso,
-      this.repetirPasswordModificarAcceso
-    ).subscribe({
+    this.usuarioService
+      .modificarPassword(
+        codper,
+        this.passwordModificarAcceso,
+        this.repetirPasswordModificarAcceso
+      )
+      .subscribe({
 
-      next: () => {
+        next: (respuesta) => {
 
-        this.guardandoModificarAcceso = false;
-        this.mostrarConfirmacionModificarAcceso = false;
+          this.guardandoModificarAcceso = false;
+          this.mostrarConfirmacionModificarAcceso = false;
 
-        this.cerrarModificarAcceso();
+          this.cerrarModificarAcceso();
 
-        this.tituloMensaje = 'Modificación exitosa';
+          this.mostrarExito(
+            'Modificación exitosa',
+            respuesta.mensaje
+          );
+        },
 
-        this.textoMensaje =
-          'La contraseña fue modificada correctamente.';
+        error: (error) => {
 
-        this.mostrarMensaje = true;
-      },
+          this.guardandoModificarAcceso = false;
+          this.mostrarConfirmacionModificarAcceso = false;
 
-      error: () => {
+          this.mostrarError(
+            this.obtenerMensajeError(
+              error,
+              'No se pudo modificar la contraseña.'
+            )
+          );
+        }
+      });
+  }
 
-        this.guardandoModificarAcceso = false;
-        this.mostrarConfirmacionModificarAcceso = false;
+  private obtenerMensajeError(
+    error: any,
+    mensaje: string
+  ): string {
 
-        this.mostrarError(
-          'No se pudo modificar la contraseña. ' +
-          'Verifique que la cuenta exista y que ' +
-          'la conexión con el servidor esté disponible.'
-        );
-      }
+    const mensajeBackend = error?.error?.mensaje;
 
-    });
+    if (
+      typeof mensajeBackend === 'string' &&
+      mensajeBackend.trim() !== ''
+    ) {
+      return mensajeBackend;
+    }
+
+    if (
+      typeof error?.error === 'string' &&
+      error.error.trim() !== '' &&
+      error.status === 400
+    ) {
+      return error.error;
+    }
+
+    if (error?.status === 0) {
+      return 'No se pudo establecer conexión con el servidor.';
+    }
+
+    if (
+      error?.status === 401 ||
+      error?.status === 403
+    ) {
+      return 'No tiene autorización para realizar esta operación.';
+    }
+
+    return mensaje;
+  }
+
+  private mostrarExito(
+    titulo: string,
+    mensaje: string
+  ): void {
+
+    this.tituloMensaje = titulo;
+    this.textoMensaje = mensaje;
+    this.mostrarMensaje = true;
   }
 
 }

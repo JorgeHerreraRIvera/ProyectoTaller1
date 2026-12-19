@@ -50,20 +50,23 @@ export class Areas implements OnInit {
   }
 
   cargarAreas(): void {
+
     this.cargando = true;
     this.mensajeError = '';
 
     this.areaService.obtenerAreas().subscribe({
+
       next: (respuesta) => {
         this.areas = respuesta;
         this.cargando = false;
         this.ajustarPagina();
       },
+
       error: (error) => {
-        console.error('Error al cargar áreas:', error);
-        this.mensajeError = 'No se pudo obtener la lista de áreas.';
         this.cargando = false;
+        this.manejarError(error);
       }
+
     });
   }
 
@@ -134,18 +137,15 @@ export class Areas implements OnInit {
     this.mostrarFormulario = true;
   }
 
-  // B-6.2: Modificar
+  // B-6.2: Modificar 
   editarArea(area: Area): void {
-    if (area.estado !== 1) {
-      return;
-    }
 
     this.codigoEdicion = area.coda;
     this.nombreFormulario = area.nombre;
     this.mensajeError = '';
     this.mostrarFormulario = true;
-  }
 
+  }
   
   cancelarFormulario(): void {
 
@@ -161,19 +161,8 @@ export class Areas implements OnInit {
     this.mensajeError = '';
   }
 
+  
   solicitarGuardar(): void {
-    const nombre = this.nombreFormulario.trim();
-
-    if (!nombre) {
-      this.mensajeError = 'Debe ingresar el nombre del área.';
-      return;
-    }
-
-    if (nombre.length > 40) {
-      this.mensajeError = 'El nombre no puede superar 40 caracteres.';
-      return;
-    }
-
     this.mensajeError = '';
     this.accionPendiente = 'guardar';
     this.areaSeleccionada = null;
@@ -222,31 +211,24 @@ export class Areas implements OnInit {
     }
   }
 
+  
   confirmarAccion(): void {
     if (this.procesando) {
       return;
     }
-
     const accion = this.accionPendiente;
     const area = this.areaSeleccionada;
-
     this.mensajeError = '';
-
+    // ADICIONAR O MODIFICAR
     if (accion === 'guardar') {
       const nombre = this.nombreFormulario.trim();
-
-      if (!nombre || nombre.length > 40) {
-        this.mostrarConfirmacion = false;
-        this.mensajeError = 'Verifique el nombre del área.';
-        return;
-      }
-
       this.procesando = true;
-
       const solicitud = this.codigoEdicion === null
         ? this.areaService.guardarArea(nombre)
-        : this.areaService.modificarArea(this.codigoEdicion, nombre);
-
+        : this.areaService.modificarArea(
+            this.codigoEdicion,
+            nombre
+          );
       solicitud.subscribe({
         next: () => {
           this.finalizarAccion();
@@ -255,21 +237,17 @@ export class Areas implements OnInit {
         },
         error: (error) => this.manejarError(error)
       });
-
       return;
     }
-
     if (!area) {
       return;
     }
-
+    // DAR DE BAJA O HABILITAR
     if (accion === 'eliminar' || accion === 'habilitar') {
       this.procesando = true;
-
       const solicitud = accion === 'eliminar'
         ? this.areaService.eliminarArea(area.coda)
         : this.areaService.habilitarArea(area.coda);
-
       solicitud.subscribe({
         next: () => {
           this.finalizarAccion();
@@ -280,6 +258,7 @@ export class Areas implements OnInit {
     }
   }
 
+
   private finalizarAccion(): void {
     this.procesando = false;
     this.mostrarConfirmacion = false;
@@ -287,15 +266,24 @@ export class Areas implements OnInit {
     this.areaSeleccionada = null;
   }
 
+  
   private manejarError(error: any): void {
     console.error('Error al procesar área:', error);
-
     this.procesando = false;
     this.mostrarConfirmacion = false;
-
+    if (error.status === 0) {
+      this.mensajeError =
+        'No se pudo conectar con el servidor.';
+      return;
+    }
+    if (typeof error.error?.mensaje === 'string' &&
+        error.error.mensaje.trim()) {
+      this.mensajeError = error.error.mensaje;
+      return;
+    }
     this.mensajeError =
-      error.error?.mensaje ||
       'No se pudo completar la operación.';
   }
+
 
 }

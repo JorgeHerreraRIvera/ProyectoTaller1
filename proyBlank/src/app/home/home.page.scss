@@ -1,0 +1,645 @@
+:host {
+
+  display: block;
+
+  color: #1e293b;
+
+}
+
+/* CABECERA PRINCIPAL */
+
+.barra-superior {
+
+  --background: #edf2f7;
+
+  --color: #334155;
+
+  --border-color: #475569;
+
+  --border-width: 0 0 0.5px 0;
+
+  --min-height: 58px;
+
+}
+
+.titulo-sistema {
+
+  display: flex;
+
+  align-items: center;
+
+  gap: 10px;
+
+  font-size: 16px;
+
+  font-weight: 600;
+
+}
+
+.titulo-sistema ion-icon {
+
+  font-size: 26px;
+
+  flex-shrink: 0;
+
+}
+
+.titulo-sistema span {
+
+  overflow: hidden;
+
+  text-overflow: ellipsis;
+
+  white-space: nowrap;
+
+}
+
+/* FONDO GENERAL */
+
+.home-content {
+
+  --background: #f8fafc;
+
+}
+
+/* CONTENEDOR PRINCIPAL */
+
+.contenedor-principal {
+
+  width: 100%;
+
+  max-width: 650px;
+
+  margin: 0 auto;
+
+  padding: 24px 18px;
+
+  box-sizing: border-box;
+
+}
+
+/* PANEL DEL USUARIO */
+
+.panel-usuario {
+
+  display: flex;
+
+  align-items: center;
+
+  gap: 16px;
+
+  background: #ffffff;
+
+  border: 1px solid #cbd5e1;
+
+  border-radius: 10px;
+
+  padding: 18px 14px;
+
+  margin-bottom: 24px;
+
+}
+
+.icono-usuario {
+
+  width: 64px;
+
+  height: 64px;
+
+  background: #e2e8f0;
+
+  border-radius: 50%;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  flex-shrink: 0;
+
+}
+
+.icono-usuario ion-icon {
+
+  font-size: 48px;
+
+  color: #334155;
+
+}
+
+.datos-usuario {
+
+  flex: 1;
+
+  min-width: 0;
+
+}
+
+.bienvenida {
+
+  color: #64748b;
+
+  font-size: 13px;
+
+}
+
+.datos-usuario h2 {
+
+  font-size: 18px;
+
+  font-weight: 600;
+
+  color: #1e293b;
+
+  margin: 5px 0;
+
+  overflow-wrap: anywhere;
+
+}
+
+.datos-usuario p {
+
+  color: #64748b;
+
+  font-size: 13px;
+
+  margin: 5px 0;
+
+  overflow-wrap: anywhere;
+
+}
+
+/* ESTADO DE SESIÓN */
+
+.estado-sesion {
+
+  display: flex;
+
+  align-items: center;
+
+  gap: 6px;
+
+  color: #15803d;
+
+  font-size: 12px;
+
+  margin-top: 8px;
+
+}
+
+.indicador {
+
+  width: 8px;
+
+  height: 8px;
+
+  background: #16a34a;
+
+  border-radius: 50%;
+
+}
+
+/* PANEL DE PRÉSTAMOS */
+
+.panel-prestamos {
+
+  border: 1px solid #cbd5e1;
+
+  border-radius: 10px;
+
+  background: #f8fafc;
+
+  overflow: hidden;
+
+  margin-bottom: 28px;
+
+}
+
+.panel-cabecera {
+
+  background: #edf2f7;
+
+  border-bottom: 0.5px solid #475569;
+
+  padding: 15px 16px;
+
+}
+
+.panel-cabecera h2 {
+
+  font-size: 17px;
+
+  font-weight: 600;
+
+  color: #334155;
+
+  margin: 0;
+
+}
+
+.panel-cuerpo {
+
+  min-height: 180px;
+
+  display: flex;
+
+  flex-direction: column;
+
+  align-items: center;
+
+  justify-content: center;
+
+  text-align: center;
+
+  padding: 24px;
+
+}
+
+.panel-cuerpo ion-icon {
+
+  font-size: 48px;
+
+  color: #64748b;
+
+  margin-bottom: 14px;
+
+}
+
+.panel-cuerpo p {
+
+  font-size: 14px;
+
+  line-height: 1.5;
+
+  color: #64748b;
+
+  margin: 0;
+
+}
+
+/* BOTÓN CERRAR SESIÓN */
+
+.boton-desconectar {
+
+  --color: #334155;
+
+  --border-color: #64748b;
+
+  --border-width: 1px;
+
+  --border-radius: 6px;
+
+  --background-hover: #e2e8f0;
+
+  min-height: 46px;
+
+  font-size: 14px;
+
+  font-weight: 500;
+
+  text-transform: none;
+
+}
+
+/* PIE DE PÁGINA */
+
+.pie-pagina {
+
+  margin-top: 30px;
+
+  font-size: 12px;
+
+  color: #64748b;
+
+  text-align: center;
+
+}
+
+/* PANTALLAS PEQUEÑAS */
+
+@media (max-width: 360px) {
+
+  .contenedor-principal {
+
+    padding: 18px 12px;
+
+  }
+
+  .titulo-sistema {
+
+    font-size: 14px;
+
+    gap: 6px;
+
+  }
+
+  .icono-usuario {
+
+    width: 52px;
+
+    height: 52px;
+
+  }
+
+  .icono-usuario ion-icon {
+
+    font-size: 40px;
+
+  }
+
+  .datos-usuario h2 {
+
+    font-size: 16px;
+
+  }
+
+}
+
+/* ==========================================
+   8.2 - MIS PRÉSTAMOS
+   ========================================== */
+
+.panel-cabecera {
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: space-between;
+
+  gap: 8px;
+
+  padding: 8px 12px 8px 16px;
+
+}
+
+.acciones-prestamos {
+
+  display: flex;
+
+  align-items: center;
+
+  gap: 4px;
+
+}
+
+.acciones-prestamos ion-button {
+
+  --color: #334155;
+
+  margin: 0;
+
+}
+
+.cantidad-prestamos {
+
+  font-size: 12px;
+
+  color: #64748b;
+
+  white-space: nowrap;
+
+}
+
+.panel-cuerpo ion-spinner {
+
+  color: #334155;
+
+  margin-bottom: 15px;
+
+}
+
+.panel-cuerpo ion-button {
+
+  --color: #334155;
+
+  --border-color: #64748b;
+
+  margin-top: 16px;
+
+}
+
+/* LISTADO */
+
+.prestamo-item {
+
+  border-bottom: 1px solid #cbd5e1;
+
+}
+
+.prestamo-item:last-child {
+
+  border-bottom: none;
+
+}
+
+.prestamo-cabecera {
+
+  display: flex;
+
+  align-items: flex-start;
+
+  gap: 12px;
+
+  width: 100%;
+
+  padding: 16px 14px;
+
+  background: #f8fafc;
+
+  color: #334155;
+
+  text-align: left;
+
+  cursor: pointer;
+
+  border: none;
+
+  font-family: inherit;
+
+}
+
+.prestamo-cabecera:hover {
+
+  background: #edf2f7;
+
+}
+
+.prestamo-cabecera:focus-visible {
+
+  outline: 2px solid #64748b;
+
+  outline-offset: -2px;
+
+}
+
+.prestamo-cabecera ion-icon {
+
+  font-size: 22px;
+
+  flex-shrink: 0;
+
+  margin-top: 3px;
+
+}
+
+.prestamo-informacion {
+
+  flex: 1;
+
+  min-width: 0;
+
+}
+
+.prestamo-informacion h3 {
+
+  font-size: 15px;
+
+  font-weight: 600;
+
+  color: #1e293b;
+
+  margin: 0 0 8px;
+
+}
+
+.prestamo-informacion p {
+
+  font-size: 13px;
+
+  line-height: 1.5;
+
+  color: #64748b;
+
+  margin: 3px 0;
+
+}
+
+.cantidad-libros {
+
+  display: inline-block;
+
+  margin-top: 7px;
+
+  font-size: 12px;
+
+  color: #334155;
+
+}
+
+/* DETALLE DESPLEGABLE */
+
+.prestamo-detalle {
+
+  background: #ffffff;
+
+  border-top: 0.5px solid #cbd5e1;
+
+  padding: 14px 16px;
+
+}
+
+.prestamo-detalle h4 {
+
+  font-size: 14px;
+
+  font-weight: 600;
+
+  color: #334155;
+
+  margin: 0 0 12px;
+
+}
+
+.libro-item {
+
+  display: flex;
+
+  align-items: flex-start;
+
+  gap: 10px;
+
+  padding: 12px 0;
+
+  border-bottom: 1px solid #e2e8f0;
+
+}
+
+.libro-item:last-child {
+
+  border-bottom: none;
+
+}
+
+.libro-item ion-icon {
+
+  font-size: 20px;
+
+  color: #64748b;
+
+  flex-shrink: 0;
+
+}
+
+.libro-informacion {
+
+  flex: 1;
+
+  min-width: 0;
+
+}
+
+.libro-informacion strong {
+
+  display: block;
+
+  font-size: 14px;
+
+  line-height: 1.4;
+
+  color: #1e293b;
+
+  overflow-wrap: anywhere;
+
+}
+
+.libro-informacion p {
+
+  font-size: 12px;
+
+  color: #64748b;
+
+  margin: 6px 0;
+
+}
+
+.estado-libro {
+
+  display: inline-block;
+
+  padding: 4px 8px;
+
+  border-radius: 4px;
+
+  font-size: 11px;
+
+  font-weight: 500;
+
+}
+
+.estado-libro.prestado {
+
+  background: #fef3c7;
+
+  color: #92400e;
+
+}
+
+.estado-libro.devuelto {
+
+  background: #dcfce7;
+
+  color: #166534;
+
+}

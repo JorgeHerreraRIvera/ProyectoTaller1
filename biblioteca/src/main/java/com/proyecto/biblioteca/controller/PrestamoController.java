@@ -42,6 +42,23 @@ public class PrestamoController {
     }
 
     // ==========================================
+    // 8.2: LISTAR MIS PRESTAMOS
+    // ==========================================
+
+    @GetMapping("/mis-prestamos")
+    public ResponseEntity<List<PrestamoResponseDTO>>
+            listarMisPrestamos(
+
+            Authentication authentication) {
+
+        String login = authentication.getName();
+
+        return ResponseEntity.ok(
+                prestamoService.listarMisPrestamos(login)
+        );
+    }
+    
+    // ==========================================
     // B-12: LISTAR PRESTAMOS
     // ==========================================
 
@@ -151,7 +168,7 @@ public class PrestamoController {
     // ==========================================
 
     @PostMapping
-    public ResponseEntity<PrestamoResponseDTO>
+    public ResponseEntity<Map<String, Object>>
             adicionarPrestamo(
 
             @RequestBody PrestamoRequestDTO datos,
@@ -168,7 +185,14 @@ public class PrestamoController {
 
         return ResponseEntity
                 .status(HttpStatus.CREATED)
-                .body(prestamo);
+                .body(
+                    Map.of(
+                        "mensaje",
+                        "Préstamo registrado correctamente. (mensajeDelBACK)",
+                        "prestamo",
+                        prestamo
+                    )
+                );
     }
 
     // ==========================================
@@ -186,11 +210,11 @@ public class PrestamoController {
         return ResponseEntity.ok(
                 Map.of(
                     "mensaje",
-                    "Préstamo dado de baja correctamente."
+                    "Préstamo dado de baja correctamente. (mensajeDelBACK)"
                 )
         );
     }
-
+    
     // ==========================================
     // MANEJO DE ERRORES
     // ==========================================

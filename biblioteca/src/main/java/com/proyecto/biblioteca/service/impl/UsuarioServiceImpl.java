@@ -47,7 +47,7 @@ public class UsuarioServiceImpl implements IUsuarioService {
         login = login.trim();
 
         // Validar contraseña
-        if (password == null || password.isEmpty()) {
+        if (password == null || password.isBlank()) {
             throw new IllegalArgumentException(
                 "Debe ingresar una contraseña."
             );

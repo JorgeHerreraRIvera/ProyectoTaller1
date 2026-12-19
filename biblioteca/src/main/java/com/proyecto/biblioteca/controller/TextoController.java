@@ -106,7 +106,7 @@ public class TextoController {
     @PostMapping(
     	    consumes = MediaType.APPLICATION_JSON_VALUE
     	)
-    	public ResponseEntity<TextoResponseDTO> adicionarTexto(
+    	public ResponseEntity<Map<String, Object>> adicionarTexto(
     	        @RequestBody TextoRequestDTO datos) {
 
     	    TextoResponseDTO texto =
@@ -114,13 +114,21 @@ public class TextoController {
 
     	    return ResponseEntity
     	            .status(HttpStatus.CREATED)
-    	            .body(texto);
+    	            .body(Map.of(
+    	                "mensaje",
+    	                "Texto adicionado correctamente: "
+    	                    + texto.getTitulo()
+    	                    + " (mensajeDelBACK)",
+    	                "texto",
+    	                texto
+    	            ));
     	}
     
     @PostMapping(
     	    consumes = MediaType.MULTIPART_FORM_DATA_VALUE
     	)
-    	public ResponseEntity<TextoResponseDTO> adicionarTextoConDocumento(
+    	public ResponseEntity<Map<String, Object>>
+    	        adicionarTextoConDocumento(
 
     	        @RequestPart("datos")
     	        TextoRequestDTO datos,
@@ -139,66 +147,91 @@ public class TextoController {
 
     	    return ResponseEntity
     	            .status(HttpStatus.CREATED)
-    	            .body(texto);
+    	            .body(Map.of(
+    	                "mensaje",
+    	                "Texto adicionado correctamente: "
+    	                    + texto.getTitulo()
+    	                    + " (mensajeDelBACK)",
+    	                "texto",
+    	                texto
+    	            ));
     	}
 
 	 // ==========================================
 	 // B-10.2. MODIFICAR TEXTO
 	 // ==========================================
 	
-	 @PutMapping(
-	         value = "/{codt}",
-	         consumes = MediaType.APPLICATION_JSON_VALUE
-	 )
-	 public ResponseEntity<TextoResponseDTO> modificarTexto(
-	
-	         @PathVariable("codt")
-	         Integer codt,
-	
-	         @RequestBody
-	         TextoRequestDTO datos) {
-	
-	     TextoResponseDTO texto =
-	             textoService.modificarTexto(
-	                     codt,
-	                     datos
-	             );
-	
-	     return ResponseEntity.ok(texto);
-	 }
+    @PutMapping(
+    	    value = "/{codt}",
+    	    consumes = MediaType.APPLICATION_JSON_VALUE
+    	)
+    	public ResponseEntity<Map<String, Object>> modificarTexto(
+
+    	        @PathVariable("codt")
+    	        Integer codt,
+
+    	        @RequestBody
+    	        TextoRequestDTO datos) {
+
+    	    TextoResponseDTO texto =
+    	            textoService.modificarTexto(
+    	                    codt,
+    	                    datos
+    	            );
+
+    	    return ResponseEntity.ok(
+    	        Map.of(
+    	            "mensaje",
+    	            "Texto modificado correctamente: "
+    	                + texto.getTitulo()
+    	                + " (mensajeDelBACK)",
+    	            "texto",
+    	            texto
+    	        )
+    	    );
+    	}
 	
 	 // ==========================================
 	 // MODIFICAR TEXTO CON DOCUMENTO DIGITAL
 	 // ==========================================
 	
-	 @PutMapping(
-	         value = "/{codt}",
-	         consumes = MediaType.MULTIPART_FORM_DATA_VALUE
-	 )
-	 public ResponseEntity<TextoResponseDTO>
-	         modificarTextoConDocumento(
-	
-	         @PathVariable("codt")
-	         Integer codt,
-	
-	         @RequestPart("datos")
-	         TextoRequestDTO datos,
-	
-	         @RequestPart(
-	                 name = "archivo",
-	                 required = false
-	         )
-	         MultipartFile archivo) {
-	
-	     TextoResponseDTO texto =
-	             textoService.modificarTexto(
-	                     codt,
-	                     datos,
-	                     archivo
-	             );
-	
-	     return ResponseEntity.ok(texto);
-	 }
+    @PutMapping(
+    	    value = "/{codt}",
+    	    consumes = MediaType.MULTIPART_FORM_DATA_VALUE
+    	)
+    	public ResponseEntity<Map<String, Object>>
+    	        modificarTextoConDocumento(
+
+    	        @PathVariable("codt")
+    	        Integer codt,
+
+    	        @RequestPart("datos")
+    	        TextoRequestDTO datos,
+
+    	        @RequestPart(
+    	            name = "archivo",
+    	            required = false
+    	        )
+    	        MultipartFile archivo) {
+
+    	    TextoResponseDTO texto =
+    	            textoService.modificarTexto(
+    	                    codt,
+    	                    datos,
+    	                    archivo
+    	            );
+
+    	    return ResponseEntity.ok(
+    	        Map.of(
+    	            "mensaje",
+    	            "Texto modificado correctamente: "
+    	                + texto.getTitulo()
+    	                + " (mensajeDelBACK)",
+    	            "texto",
+    	            texto
+    	        )
+    	    );
+    	}
 	 
     // ==========================================
     // B-10.3. ELIMINAR TEXTO

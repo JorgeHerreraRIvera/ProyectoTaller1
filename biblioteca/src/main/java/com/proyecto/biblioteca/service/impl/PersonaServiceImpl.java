@@ -110,42 +110,56 @@ public class PersonaServiceImpl
 
     @Override
     @Transactional
-    public PersonaE guardarPersona(
-            PersonaCreateDTO dto) {
+    public PersonaE guardarPersona(PersonaCreateDTO dto) {
 
-        //---GUARDAR PERSONA----
-        PersonaE persona = new PersonaE();
+        if (dto == null) {
+            throw new IllegalArgumentException(
+                "Debe ingresar los datos de la persona."
+            );
+        }
 
-        persona.setNombre(dto.getNombre());
-        persona.setAp(dto.getAp());
-        persona.setAm(dto.getAm());
-        persona.setGenero(dto.getGenero());
-
-        //-----Toda persona nueva comienza activa.
-        persona.setEstado(
-            Constantes.ESTADO_ACTIVO
+        validarDatosPersona(
+            dto.getNombre(),
+            dto.getGenero(),
+            dto.getTipoper(),
+            dto.getCi(),
+            dto.getTelefonos()
         );
 
+        // Validar que la cédula no esté registrada
+        if (dto.getCi() != null &&
+                datoRepo.existsById(dto.getCi())) {
+
+            throw new IllegalArgumentException(
+                "La cédula ya pertenece a otra persona."
+            );
+        }
+
+        // Registrar persona
+        PersonaE persona = new PersonaE();
+
+        persona.setNombre(dto.getNombre().trim());
+
+        persona.setAp(
+            dto.getAp() == null ? "" : dto.getAp().trim()
+        );
+
+        persona.setAm(
+            dto.getAm() == null ? "" : dto.getAm().trim()
+        );
+
+        persona.setGenero(dto.getGenero());
+        persona.setEstado(Constantes.ESTADO_ACTIVO);
         persona.setTipoper(dto.getTipoper());
         persona.setFoto(dto.getFoto());
 
-
         PersonaE personaGuardada =
-                personaRepo.save(persona);
+            personaRepo.save(persona);
 
+        Integer codper = personaGuardada.getCodper();
 
-        Integer codper =
-                personaGuardada.getCodper();
-
-        // 2. GUARDAR CÉDULA SOLO SI FUE INGRESADA
+        // Registrar cédula opcional
         if (dto.getCi() != null) {
-
-            // Impedir que una CI existente cambie de propietario
-            if (datoRepo.existsById(dto.getCi())) {
-                throw new IllegalArgumentException(
-                    "La cédula ya pertenece a otra persona."
-                );
-            }
 
             DatoE dato = new DatoE();
 
@@ -155,38 +169,29 @@ public class PersonaServiceImpl
             datoRepo.save(dato);
         }
 
-        // 3. GUARDAR TELÉFONOS
+        // Preparar teléfonos sin duplicados
+        Set<String> telefonosValidos = new LinkedHashSet<>();
 
         if (dto.getTelefonos() != null) {
 
-            for (String numero :
-                    dto.getTelefonos()) {
+            for (String numero : dto.getTelefonos()) {
 
-                if (
-                    numero != null
-                    &&
-                    !numero.trim().isEmpty()
-                ) {
-
-                    TelefonoE telefono =
-                            new TelefonoE();
-
-                    telefono.setCodper(codper);
-
-                    telefono.setNumero(
-                        numero.trim()
-                    );
-
-                    telefonoRepo.save(
-                        telefono
-                    );
+                if (numero != null && !numero.isBlank()) {
+                    telefonosValidos.add(numero.trim());
                 }
             }
         }
 
+        // Registrar teléfonos
+        for (String numero : telefonosValidos) {
 
-        /*Si todo salió correctamente,
-          devolvemos la persona creada.*/
+            TelefonoE telefono = new TelefonoE();
+
+            telefono.setCodper(codper);
+            telefono.setNumero(numero);
+
+            telefonoRepo.save(telefono);
+        }
 
         return personaGuardada;
     }
@@ -337,27 +342,19 @@ public class PersonaServiceImpl
 	            "Persona no encontrada."
 	        ));
 	
-	    // Validar nombre y campos obligatorios
-	    if (dto.getNombre() == null ||
-	            dto.getNombre().trim().isEmpty()) {
+	    if (dto == null) {
 	        throw new IllegalArgumentException(
-	            "El nombre es obligatorio."
+	            "Debe ingresar los datos de la persona."
 	        );
 	    }
-	
-	    if (dto.getGenero() == null ||
-	            !Set.of("M", "F").contains(dto.getGenero())) {
-	        throw new IllegalArgumentException(
-	            "El género no es válido."
-	        );
-	    }
-	
-	    if (dto.getTipoper() == null ||
-	            !Set.of("A", "P").contains(dto.getTipoper())) {
-	        throw new IllegalArgumentException(
-	            "El tipo de personal no es válido."
-	        );
-	    }
+
+	    validarDatosPersona(
+	        dto.getNombre(),
+	        dto.getGenero(),
+	        dto.getTipoper(),
+	        dto.getCi(),
+	        dto.getTelefonos()
+	    );
 	
 	    // Validar teléfonos antes de modificar registros
 	    Set<String> telefonosValidos = new LinkedHashSet<>();
@@ -525,5 +522,52 @@ public class PersonaServiceImpl
 	            }
 	        }
 	    );
+	}
+	
+	private void validarDatosPersona(
+	        String nombre,
+	        String genero,
+	        String tipoper,
+	        Integer ci,
+	        List<String> telefonos) {
+
+	    if (nombre == null || nombre.isBlank()) {
+	        throw new IllegalArgumentException(
+	            "El nombre es obligatorio."
+	        );
+	    }
+
+	    if (genero == null ||
+	            !Set.of("M", "F").contains(genero)) {
+	        throw new IllegalArgumentException(
+	            "Debe seleccionar un género válido."
+	        );
+	    }
+
+	    if (tipoper == null ||
+	            !Set.of("A", "P").contains(tipoper)) {
+	        throw new IllegalArgumentException(
+	            "Debe seleccionar un tipo de personal válido."
+	        );
+	    }
+
+	    if (ci != null && ci <= 0) {
+	        throw new IllegalArgumentException(
+	            "La cédula debe ser un número positivo."
+	        );
+	    }
+
+	    if (telefonos != null) {
+	        for (String numero : telefonos) {
+
+	            if (numero != null &&
+	                    numero.trim().length() > 20) {
+
+	                throw new IllegalArgumentException(
+	                    "Un teléfono supera los 20 caracteres."
+	                );
+	            }
+	        }
+	    }
 	}
 }

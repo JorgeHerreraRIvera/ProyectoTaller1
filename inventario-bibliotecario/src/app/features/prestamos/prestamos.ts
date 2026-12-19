@@ -135,96 +135,78 @@ export class Prestamos
 
   cargarPrestamos(): void {
 
-    this.consultaPrestamos?.unsubscribe();
-
-    this.limpiarSeleccion();
-
-    this.cargando = true;
-    this.mensajeError = '';
-
-    this.consultaPrestamos =
-      this.prestamoService.obtenerPrestamos({
-
-        desde: this.filtroDesde,
-        hasta: this.filtroHasta,
-
-        estudiante:
-          this.filtroEstudiante.trim(),
-
-        estado: this.filtroEstado === 2
-          ? null
-          : this.filtroEstado,
-
-        pagina: this.paginaActual - 1
-
-      }).subscribe({
-
-        next: respuesta => {
-
-          this.prestamos = respuesta.contenido;
-
-          this.totalPaginas =
-            respuesta.totalPaginas;
-
-          this.totalElementos =
-            respuesta.totalElementos;
-
-          this.cargando = false;
-
-          if (
-            this.paginaActual >
-            Math.max(1, this.totalPaginas)
-          ) {
-
-            this.paginaActual =
-              Math.max(1, this.totalPaginas);
-
-            this.cargarPrestamos();
-          }
-        },
-
-        error: error => {
-
-          this.prestamos = [];
-          this.totalPaginas = 0;
-          this.totalElementos = 0;
-          this.cargando = false;
-
-          this.mensajeError =
-            this.obtenerMensajeError(
-              error,
-              'No se pudieron cargar los préstamos.'
-            );
-        }
-      });
-  }
-
-  cambiarFiltro(): void {
-
-    if (
-      this.filtroDesde &&
-      this.filtroHasta &&
-      this.filtroHasta < this.filtroDesde
-    ) {
-
       this.consultaPrestamos?.unsubscribe();
+
       this.limpiarSeleccion();
 
-      this.cargando = false;
-      this.prestamos = [];
-      this.totalPaginas = 0;
-      this.totalElementos = 0;
+      this.cargando = true;
+      this.mensajeError = '';
 
-      this.mensajeError =
-        'La fecha final no puede ser anterior a la inicial.';
+      this.consultaPrestamos =
+        this.prestamoService.obtenerPrestamos({
 
-      return;
+          desde: this.filtroDesde,
+          hasta: this.filtroHasta,
+
+          estudiante:
+            this.filtroEstudiante.trim(),
+
+          estado: this.filtroEstado === 2
+            ? null
+            : this.filtroEstado,
+
+          pagina: this.paginaActual - 1
+
+        }).subscribe({
+
+          next: respuesta => {
+
+            this.prestamos = respuesta.contenido;
+
+            this.totalPaginas =
+              respuesta.totalPaginas;
+
+            this.totalElementos =
+              respuesta.totalElementos;
+
+            this.cargando = false;
+
+            if (
+              this.paginaActual >
+              Math.max(1, this.totalPaginas)
+            ) {
+
+              this.paginaActual =
+                Math.max(1, this.totalPaginas);
+
+              this.cargarPrestamos();
+            }
+          },
+
+          error: error => {
+
+            this.prestamos = [];
+            this.totalPaginas = 0;
+            this.totalElementos = 0;
+            this.cargando = false;
+
+            this.mensajeError =
+              this.obtenerMensajeError(
+                error,
+                'No se pudieron cargar los préstamos.'
+              );
+          }
+        });
     }
 
+    cambiarFiltro(): void {
+
     this.paginaActual = 1;
+
     this.mensajeExito = '';
 
     this.cargarPrestamos();
+
   }
 
   buscar(): void {
@@ -505,107 +487,17 @@ export class Prestamos
   }
 
   // ==========================================
-  // VALIDAR FORMULARIO
-  // ==========================================
-
-  private validarFormulario(): boolean {
-
-    this.errorFormulario = '';
-
-    if (!this.fecha || !this.fini || !this.ffin) {
-
-      this.errorFormulario =
-        'Debe ingresar todas las fechas.';
-
-      return false;
-    }
-
-    if (this.ffin < this.fini) {
-
-      this.errorFormulario =
-        'La fecha fin no puede ser anterior a la fecha inicio.';
-
-      return false;
-    }
-
-    if (![1, 2].includes(this.tipopres)) {
-
-      this.errorFormulario =
-        'Debe seleccionar un tipo de préstamo.';
-
-      return false;
-    }
-
-    if (
-      this.ci === null ||
-      !this.estudiantes.some(
-        estudiante => estudiante.ci === this.ci
-      )
-    ) {
-
-      this.errorFormulario =
-        'Debe seleccionar un estudiante.';
-
-      return false;
-    }
-
-    if (
-      this.filasEjemplares.length === 0 ||
-      this.filasEjemplares.some(
-        fila => fila.codinv === null
-      )
-    ) {
-
-      this.errorFormulario =
-        'Debe seleccionar los ejemplares del préstamo.';
-
-      return false;
-    }
-
-    const codigos = this.filasEjemplares.map(
-      fila => fila.codinv
-    );
-
-    if (
-      new Set(codigos).size !== codigos.length
-    ) {
-
-      this.errorFormulario =
-        'No se permite repetir ejemplares.';
-
-      return false;
-    }
-
-    if (
-      codigos.some(codigo =>
-        !this.ejemplaresDisponibles.some(
-          ejemplar => ejemplar.codinv === codigo
-        )
-      )
-    ) {
-
-      this.errorFormulario =
-        'Uno de los ejemplares no está disponible.';
-
-      return false;
-    }
-
-    return true;
-  }
-
-  // ==========================================
   // GUARDAR PRESTAMO
   // ==========================================
 
   solicitarGuardar(): void {
-
     if (
       this.procesando ||
-      !this.validarFormulario()
+      this.cargandoCatalogos
     ) {
       return;
     }
-
+    this.errorFormulario = '';
     this.mostrarConfirmacionGuardar = true;
   }
 
@@ -617,21 +509,16 @@ export class Prestamos
     }
   }
 
-  confirmarGuardar(): void {
-
-    if (this.procesando) {
-      return;
-    }
+    confirmarGuardar(): void {
 
     if (
-      !this.validarFormulario() ||
-      this.ci === null
+      this.procesando ||
+      !this.mostrarConfirmacionGuardar
     ) {
-
-      this.mostrarConfirmacionGuardar = false;
-
       return;
     }
+
+    this.errorFormulario = '';
 
     const datos: PrestamoDatos = {
 
@@ -640,10 +527,12 @@ export class Prestamos
       ffin: this.ffin,
 
       tipopres: this.tipopres,
+
       ci: this.ci,
 
       ejemplares: this.filasEjemplares
-        .map(fila => fila.codinv!)
+        .map(fila => fila.codinv)
+
     };
 
     this.procesando = true;
@@ -653,7 +542,7 @@ export class Prestamos
         .guardarPrestamo(datos)
         .subscribe({
 
-          next: () => {
+          next: respuesta => {
 
             this.procesando = false;
 
@@ -662,12 +551,14 @@ export class Prestamos
             this.limpiarFormulario();
 
             this.mensajeExito =
-              'Préstamo registrado correctamente.';
+              respuesta.mensaje;
 
             this.filtroEstado = 1;
+
             this.paginaActual = 1;
 
             this.cargarPrestamos();
+
           },
 
           error: error => {
@@ -682,8 +573,11 @@ export class Prestamos
                 error,
                 'No se pudo registrar el préstamo.'
               );
+
           }
+
         });
+
   }
 
   cancelarFormulario(): void {
@@ -702,17 +596,16 @@ export class Prestamos
 
   solicitarEliminar(prestamo: Prestamo): void {
 
-    if (
-      prestamo.estado !== 1 ||
-      this.procesando
-    ) {
+    if (this.procesando) {
       return;
     }
 
     this.mensajeError = '';
+
     this.mensajeExito = '';
 
     this.prestamoEliminar = prestamo;
+
   }
 
   cancelarEliminar(): void {
@@ -826,8 +719,22 @@ export class Prestamos
     mensaje: string
   ): string {
 
-    return typeof error?.error?.mensaje === 'string'
-      ? error.error.mensaje
-      : mensaje;
+    if (
+      typeof error?.error?.mensaje === 'string' &&
+      error.error.mensaje.trim()
+    ) {
+
+      return error.error.mensaje;
+
+    }
+
+    if (error?.status === 0) {
+
+      return 'No se pudo conectar con el servidor.';
+
+    }
+
+    return mensaje;
+
   }
 }

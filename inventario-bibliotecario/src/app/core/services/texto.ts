@@ -6,7 +6,8 @@ import {
   Texto,
   TextoDatos,
   TextoPagina,
-  TextoFiltros
+  TextoFiltros,
+  TextoOperacionRespuesta
 } from '../models/texto.model';
 
 @Injectable({
@@ -86,13 +87,26 @@ export class TextoService {
   // B-10.1: ADICIONAR TEXTO
   // =====================================
 
+  // =====================================
+  // B-10.1: ADICIONAR TEXTO
+  // =====================================
+
+  // =====================================
+// B-10.1: ADICIONAR TEXTO
+// =====================================
+
   guardarTexto(
     datos: TextoDatos,
     archivo: File | null = null
-  ): Observable<Texto> {
+  ): Observable<TextoOperacionRespuesta> {
 
     if (archivo === null) {
-      return this.http.post<Texto>(this.apiUrl, datos);
+
+      return this.http.post<TextoOperacionRespuesta>(
+        this.apiUrl,
+        datos
+      );
+
     }
 
     const formulario = new FormData();
@@ -107,13 +121,18 @@ export class TextoService {
 
     formulario.append('archivo', archivo);
 
-    return this.http.post<Texto>(
+    return this.http.post<TextoOperacionRespuesta>(
       this.apiUrl,
       formulario
     );
+
   }
 
   // =====================================
+  // B-10.2: MODIFICAR TEXTO
+  // =====================================
+
+    // =====================================
   // B-10.2: MODIFICAR TEXTO
   // =====================================
 
@@ -121,22 +140,18 @@ export class TextoService {
     codt: number,
     datos: TextoDatos,
     archivo: File | null = null
-  ): Observable<Texto> {
+  ): Observable<TextoOperacionRespuesta> {
 
     const url = `${this.apiUrl}/${codt}`;
 
-    // Modificar sin enviar un nuevo documento
-
     if (archivo === null) {
 
-      return this.http.put<Texto>(
+      return this.http.put<TextoOperacionRespuesta>(
         url,
         datos
       );
 
     }
-
-    // Modificar enviando un nuevo documento
 
     const formulario = new FormData();
 
@@ -150,7 +165,7 @@ export class TextoService {
 
     formulario.append('archivo', archivo);
 
-    return this.http.put<Texto>(
+    return this.http.put<TextoOperacionRespuesta>(
       url,
       formulario
     );

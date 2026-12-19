@@ -1,10 +1,15 @@
 export interface PrestamoDatos {
+
   fecha: string;
   fini: string;
   ffin: string;
+
   tipopres: number;
-  ci: number;
-  ejemplares: number[];
+
+  ci: number | null;
+
+  ejemplares: (number | null)[];
+
 }
 
 export interface PrestamoDetalle {
@@ -56,4 +61,16 @@ export interface PrestamoFiltros {
   estudiante: string;
   estado: number | null;
   pagina: number;
+}
+
+// ==========================================
+// RESPUESTA DE REGISTRO DE PRESTAMO
+// ==========================================
+
+export interface PrestamoOperacionRespuesta {
+
+  mensaje: string;
+
+  prestamo: Prestamo;
+
 }

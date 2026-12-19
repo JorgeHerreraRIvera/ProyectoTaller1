@@ -1,0 +1,357 @@
+:host {
+
+  display: block;
+
+  color: #1e293b;
+
+}
+
+/* FONDO GENERAL */
+
+.login-content {
+
+  --background: #f8fafc;
+
+}
+
+/* CONTENEDOR PRINCIPAL */
+
+.login-container {
+
+  min-height: 100%;
+
+  display: flex;
+
+  flex-direction: column;
+
+  align-items: center;
+
+  justify-content: center;
+
+  padding: 32px 20px;
+
+  box-sizing: border-box;
+
+}
+
+/* IDENTIFICACIÓN DEL SISTEMA */
+
+.identificacion {
+
+  width: 100%;
+
+  max-width: 400px;
+
+  text-align: center;
+
+  margin-bottom: 28px;
+
+}
+
+.logo-sistema {
+
+  width: 90px;
+
+  height: 90px;
+
+  margin: 0 auto 18px;
+
+  border-radius: 50%;
+
+  background: #e2e8f0;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+}
+
+.logo-sistema ion-icon {
+
+  font-size: 48px;
+
+  color: #334155;
+
+}
+
+.identificacion h1 {
+
+  font-size: 24px;
+
+  font-weight: 600;
+
+  color: #1e293b;
+
+  margin: 0 0 10px;
+
+}
+
+.identificacion p {
+
+  font-size: 14px;
+
+  line-height: 1.5;
+
+  color: #64748b;
+
+  margin: 0;
+
+}
+
+/* PANEL DE AUTENTICACIÓN */
+
+.login-panel {
+
+  width: 100%;
+
+  max-width: 400px;
+
+  background: #f8fafc;
+
+  border: 1px solid #cbd5e1;
+
+  border-radius: 10px;
+
+  overflow: hidden;
+
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+
+}
+
+/* CABECERA */
+
+.login-cabecera {
+
+  background: #edf2f7;
+
+  border-bottom: 0.5px solid #475569;
+
+  padding: 18px 12px;
+
+  text-align: center;
+
+}
+
+.login-cabecera h2 {
+
+  font-size: 18px;
+
+  font-weight: 600;
+
+  color: #1e293b;
+
+  margin: 0;
+
+}
+
+/* CUERPO DEL FORMULARIO */
+
+.login-cuerpo {
+
+  padding: 22px 18px;
+
+}
+
+.login-cuerpo label {
+
+  display: block;
+
+  font-size: 14px;
+
+  font-weight: 500;
+
+  color: #334155;
+
+  margin-bottom: 8px;
+
+}
+
+/* CAMPOS */
+
+.campo {
+
+  display: flex;
+
+  align-items: center;
+
+  min-height: 48px;
+
+  background: #ffffff;
+
+  border: 1px solid #cbd5e1;
+
+  border-radius: 6px;
+
+  padding: 0 12px;
+
+  margin-bottom: 20px;
+
+}
+
+.campo:focus-within {
+
+  border-color: #64748b;
+
+}
+
+.campo > ion-icon {
+
+  font-size: 20px;
+
+  color: #64748b;
+
+  margin-right: 10px;
+
+  flex-shrink: 0;
+
+}
+
+.campo ion-input {
+
+  --color: #1e293b;
+
+  --placeholder-color: #64748b;
+
+  --placeholder-opacity: 1;
+
+  --padding-start: 0;
+
+  --padding-end: 0;
+
+  font-size: 14px;
+
+  min-width: 0;
+
+}
+
+/* MOSTRAR U OCULTAR CONTRASEÑA */
+
+.boton-password {
+
+  background: transparent;
+
+  border: none;
+
+  color: #64748b;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  min-width: 36px;
+
+  min-height: 44px;
+
+  padding: 0;
+
+  cursor: pointer;
+
+}
+
+.boton-password ion-icon {
+
+  font-size: 21px;
+
+}
+
+/* BOTÓN CONECTARSE */
+
+.boton-conectar {
+
+  --background: #334155;
+
+  --background-hover: #475569;
+
+  --background-activated: #1e293b;
+
+  --color: #ffffff;
+
+  --border-radius: 6px;
+
+  --box-shadow: none;
+
+  min-height: 48px;
+
+  font-size: 15px;
+
+  font-weight: 500;
+
+  text-transform: none;
+
+  margin: 10px 0 0;
+
+}
+
+.boton-conectar ion-spinner {
+
+  width: 20px;
+
+  height: 20px;
+
+  margin-right: 10px;
+
+}
+
+/* MENSAJES DE ERROR */
+
+.mensaje-error {
+
+  background: #fef2f2;
+
+  border: 1px solid #fecaca;
+
+  color: #b91c1c;
+
+  font-size: 13px;
+
+  line-height: 1.5;
+
+  border-radius: 6px;
+
+  padding: 10px;
+
+  margin-bottom: 15px;
+
+}
+
+/* PIE DE PÁGINA */
+
+.pie-pagina {
+
+  margin-top: 28px;
+
+  color: #64748b;
+
+  font-size: 12px;
+
+  text-align: center;
+
+}
+
+/* PANTALLAS PEQUEÑAS */
+
+@media (max-width: 360px) {
+
+  .login-container {
+
+    padding: 20px 14px;
+
+  }
+
+  .identificacion h1 {
+
+    font-size: 21px;
+
+  }
+
+  .login-cuerpo {
+
+    padding: 18px 14px;
+
+  }
+
+}

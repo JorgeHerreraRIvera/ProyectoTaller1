@@ -14,7 +14,8 @@ import {
   PrestamoPagina,
   PrestamoFiltros,
   EstudiantePrestamo,
-  EjemplarDisponible
+  EjemplarDisponible,
+  PrestamoOperacionRespuesta
 } from '../models/prestamo.model';
 
 @Injectable({
@@ -110,9 +111,9 @@ export class PrestamoService {
 
   guardarPrestamo(
     datos: PrestamoDatos
-  ): Observable<Prestamo> {
+  ): Observable<PrestamoOperacionRespuesta> {
 
-    return this.http.post<Prestamo>(
+    return this.http.post<PrestamoOperacionRespuesta>(
       this.apiUrl,
       datos
     );

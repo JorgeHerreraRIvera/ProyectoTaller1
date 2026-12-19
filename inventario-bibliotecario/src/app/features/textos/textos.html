@@ -270,13 +270,11 @@
           <!-- B-10.2: Modificar -->
 
           <td>
-
             <button
               type="button"
               class="btn-icono btn-editar"
               (click)="abrirModificar(texto)"
               [disabled]="
-                texto.estado !== 1 ||
                 procesando ||
                 cargandoTexto ||
                 cargandoCatalogos
@@ -286,49 +284,36 @@
             >
               ✎
             </button>
-
           </td>
 
           <!-- B-10.3: Dar de baja -->
 
           <td>
-
             <button
               type="button"
               class="btn-icono btn-eliminar"
               (click)="solicitarEliminar(texto)"
-              [disabled]="
-                texto.estado !== 1 ||
-                procesando ||
-                cargandoTexto
-              "
+              [disabled]="procesando || cargandoTexto"
               title="Dar de baja"
               aria-label="Dar de baja"
             >
               ✕
             </button>
-
           </td>
 
           <!-- B-10.4: Habilitar -->
 
           <td>
-
             <button
               type="button"
               class="btn-icono btn-habilitar"
               (click)="solicitarHabilitar(texto)"
-              [disabled]="
-                texto.estado !== 0 ||
-                procesando ||
-                cargandoTexto
-              "
+              [disabled]="procesando || cargandoTexto"
               title="Habilitar texto"
               aria-label="Habilitar texto"
             >
               ↻
             </button>
-
           </td>
 
           <!-- Visualizar / imprimir -->

@@ -1,0 +1,409 @@
+<section class="gestion-asignaciones">
+
+  <h2>{{ titulo }}</h2>
+
+  @if (mensajeError) {
+
+    <div class="mensaje-error" role="alert">
+      {{ mensajeError }}
+    </div>
+
+  }
+
+  @if (mensajeExito) {
+
+    <div class="mensaje-exito" role="status">
+      {{ mensajeExito }}
+    </div>
+
+  }
+
+  <div class="contenedor-listas">
+
+    <!-- =====================================
+         LISTA IZQUIERDA
+         ===================================== -->
+
+    <section class="panel-lista">
+
+      <h3>{{ tituloIzquierda }}</h3>
+
+      <div class="barra-filtros">
+
+        <div class="campo-filtro">
+
+          <label>Filtro:</label>
+
+          <input
+            type="text"
+            [(ngModel)]="filtroIzquierda"
+            [placeholder]="placeholderIzquierda"
+            [disabled]="procesando"
+            (keyup.enter)="buscarIzquierda()">
+
+        </div>
+
+      </div>
+
+      <div class="contenedor-tabla">
+
+        <table class="tabla-asignaciones">
+
+          <thead>
+            <tr>
+
+              <th class="columna-seleccion">#</th>
+
+              <th>
+                {{ tituloIzquierda | uppercase }}
+              </th>
+
+            </tr>
+          </thead>
+
+          <tbody>
+
+            @if (cargandoIzquierda) {
+
+              <tr>
+                <td colspan="2" class="sin-datos">
+                  Cargando información...
+                </td>
+              </tr>
+
+            } @else {
+
+              @for (
+                item of izquierdaVisible;
+                track item.codigo
+              ) {
+
+                <tr
+                  [class.fila-seleccionada]="
+                    seleccionado?.codigo === item.codigo
+                  ">
+
+                  <td class="columna-seleccion">
+
+                    <input
+                      type="radio"
+                      name="seleccionPrincipal"
+                      [attr.aria-label]="item.nombre"
+                      [checked]="
+                        seleccionado?.codigo === item.codigo
+                      "
+                      [disabled]="procesando"
+                      (change)="seleccionar(item)">
+
+                  </td>
+
+                  <td class="nombre-item">
+                    {{ item.nombre }}
+                  </td>
+
+                </tr>
+
+              } @empty {
+
+                <tr>
+                  <td colspan="2" class="sin-datos">
+                    No se encontraron registros.
+                  </td>
+                </tr>
+
+              }
+
+            }
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+      <div class="paginacion">
+
+        <button
+          type="button"
+          (click)="irPaginaIzquierda(1)"
+          [disabled]="
+            paginaIzquierda <= 1 ||
+            procesando ||
+            cargandoIzquierda
+          ">
+          «
+        </button>
+
+        <button
+          type="button"
+          (click)="irPaginaIzquierda(paginaIzquierda - 1)"
+          [disabled]="
+            paginaIzquierda <= 1 ||
+            procesando ||
+            cargandoIzquierda
+          ">
+          ‹
+        </button>
+
+        @for (pagina of paginasIzquierda; track pagina) {
+
+          <button
+            type="button"
+            [class.pagina-activa]="pagina === paginaIzquierda"
+            [disabled]="procesando || cargandoIzquierda"
+            (click)="irPaginaIzquierda(pagina)">
+            {{ pagina }}
+          </button>
+
+        }
+
+        <button
+          type="button"
+          (click)="irPaginaIzquierda(paginaIzquierda + 1)"
+          [disabled]="
+            paginaIzquierda >= totalPaginasIzquierda ||
+            procesando ||
+            cargandoIzquierda
+          ">
+          ›
+        </button>
+
+        <button
+          type="button"
+          (click)="irPaginaIzquierda(totalPaginasIzquierda)"
+          [disabled]="
+            paginaIzquierda >= totalPaginasIzquierda ||
+            procesando ||
+            cargandoIzquierda
+          ">
+          »
+        </button>
+
+      </div>
+
+      <div class="total-registros">
+        Total: {{ izquierdaFiltrada.length }}
+      </div>
+
+    </section>
+
+    <!-- =====================================
+         LISTA DERECHA
+         ===================================== -->
+
+    <section class="panel-lista">
+
+      <h3>{{ tituloDerecha }}</h3>
+
+      <div class="barra-filtros">
+
+        <div class="campo-filtro">
+
+          <label>Filtro:</label>
+
+          <input
+            type="text"
+            [(ngModel)]="filtroDerecha"
+            [placeholder]="placeholderDerecha"
+            [disabled]="!seleccionado || procesando"
+            (keyup.enter)="buscarDerecha()">
+
+        </div>
+
+        <div class="grupo-estados">
+
+          <label>
+
+            <input
+              type="radio"
+              name="tipoAsignacion"
+              [value]="2"
+              [(ngModel)]="tipoAsignacion"
+              [disabled]="!seleccionado || procesando"
+              (change)="cambiarTipoAsignacion()">
+
+            Todos
+
+          </label>
+
+          <label>
+
+            <input
+              type="radio"
+              name="tipoAsignacion"
+              [value]="1"
+              [(ngModel)]="tipoAsignacion"
+              [disabled]="!seleccionado || procesando"
+              (change)="cambiarTipoAsignacion()">
+
+            Sí asignados
+
+          </label>
+
+          <label>
+
+            <input
+              type="radio"
+              name="tipoAsignacion"
+              [value]="0"
+              [(ngModel)]="tipoAsignacion"
+              [disabled]="!seleccionado || procesando"
+              (change)="cambiarTipoAsignacion()">
+
+            No asignados
+
+          </label>
+
+        </div>
+
+      </div>
+
+      <div class="contenedor-tabla">
+
+        <table class="tabla-asignaciones">
+
+          <thead>
+
+            <tr>
+
+              <th class="columna-seleccion">#</th>
+
+              <th>
+                {{ tituloDerecha | uppercase }}
+              </th>
+
+            </tr>
+
+          </thead>
+
+          <tbody>
+
+            @if (!seleccionado) {
+
+              <tr>
+                <td colspan="2" class="sin-datos">
+                  {{ mensajeSeleccion }}
+                </td>
+              </tr>
+
+            } @else if (cargandoDerecha) {
+
+              <tr>
+                <td colspan="2" class="sin-datos">
+                  Cargando información...
+                </td>
+              </tr>
+
+            } @else {
+
+              @for (
+                item of derechaVisible;
+                track item.codigo
+              ) {
+
+                <tr>
+
+                  <td class="columna-seleccion">
+
+                    <input
+                      type="checkbox"
+                      [attr.aria-label]="item.nombre"
+                      [checked]="item.asignado"
+                      [disabled]="procesando || cargandoDerecha"
+                      (change)="cambiarAsignacion(item, $event)">
+
+                  </td>
+
+                  <td class="nombre-item">
+                    {{ item.nombre }}
+                  </td>
+
+                </tr>
+
+              } @empty {
+
+                <tr>
+                  <td colspan="2" class="sin-datos">
+                    No se encontraron registros.
+                  </td>
+                </tr>
+
+              }
+
+            }
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+      <div class="paginacion">
+
+        <button
+          type="button"
+          (click)="irPaginaDerecha(1)"
+          [disabled]="
+            paginaDerecha <= 1 ||
+            procesando ||
+            cargandoDerecha
+          ">
+          «
+        </button>
+
+        <button
+          type="button"
+          (click)="irPaginaDerecha(paginaDerecha - 1)"
+          [disabled]="
+            paginaDerecha <= 1 ||
+            procesando ||
+            cargandoDerecha
+          ">
+          ‹
+        </button>
+
+        @for (pagina of paginasDerecha; track pagina) {
+
+          <button
+            type="button"
+            [class.pagina-activa]="pagina === paginaDerecha"
+            [disabled]="procesando || cargandoDerecha"
+            (click)="irPaginaDerecha(pagina)">
+            {{ pagina }}
+          </button>
+
+        }
+
+        <button
+          type="button"
+          (click)="irPaginaDerecha(paginaDerecha + 1)"
+          [disabled]="
+            paginaDerecha >= totalPaginasDerecha ||
+            procesando ||
+            cargandoDerecha
+          ">
+          ›
+        </button>
+
+        <button
+          type="button"
+          (click)="irPaginaDerecha(totalPaginasDerecha)"
+          [disabled]="
+            paginaDerecha >= totalPaginasDerecha ||
+            procesando ||
+            cargandoDerecha
+          ">
+          »
+        </button>
+
+      </div>
+
+      <div class="total-registros">
+        Total: {{ derechaFiltrada.length }}
+      </div>
+
+    </section>
+
+  </div>
+
+</section>

@@ -12,6 +12,12 @@ import com.proyecto.biblioteca.model.Dto.response.EstudiantePrestamoDTO;
 import com.proyecto.biblioteca.model.Dto.response.EjemplarDisponibleDTO;
 
 public interface IPrestamoService {
+	
+    // 8.2: Listar préstamos personales
+
+    List<PrestamoResponseDTO> listarMisPrestamos(
+            String login
+    );
 
     // B-12: Listar préstamos
 

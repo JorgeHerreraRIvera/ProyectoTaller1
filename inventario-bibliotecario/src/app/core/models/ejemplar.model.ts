@@ -17,7 +17,7 @@ export interface Ejemplar {
 
 export interface EjemplarDatos {
 
-  codinv: number;
+  codinv: number | null;
 
   codt?: number;
 }
@@ -38,4 +38,16 @@ export interface EjemplarPagina {
 export interface EjemplarMensaje {
 
   mensaje: string;
+}
+
+// =====================================
+// RESPUESTA DE ADICIÓN Y MODIFICACIÓN
+// =====================================
+
+export interface EjemplarOperacionRespuesta {
+
+  mensaje: string;
+
+  ejemplar: Ejemplar;
+
 }

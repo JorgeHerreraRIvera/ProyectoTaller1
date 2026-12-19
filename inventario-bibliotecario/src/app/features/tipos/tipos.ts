@@ -55,20 +55,23 @@ export class Tipos implements OnInit {
   // =====================================
 
   cargarTipos(): void {
+
     this.cargando = true;
     this.mensajeError = '';
 
     this.tipoService.obtenerTipos().subscribe({
+
       next: (respuesta) => {
         this.tipos = respuesta;
         this.cargando = false;
         this.ajustarPagina();
       },
+
       error: (error) => {
-        console.error(error);
-        this.mensajeError = 'No se pudo obtener la lista de tipos.';
         this.cargando = false;
+        this.manejarError(error);
       }
+
     });
   }
 
@@ -159,11 +162,8 @@ export class Tipos implements OnInit {
   // B-8.2: MODIFICAR
   // =====================================
 
+  
   editarTipo(tipo: Tipo): void {
-    if (tipo.estado !== 1) {
-      return;
-    }
-
     this.codigoEdicion = tipo.codtipo;
     this.nombreFormulario = tipo.nombre;
     this.conDocumento = tipo.sw === 1;
@@ -186,21 +186,8 @@ export class Tipos implements OnInit {
   // =====================================
   // CONFIRMAR GUARDADO
   // =====================================
-
+  
   solicitarGuardar(): void {
-    const nombre = this.nombreFormulario.trim();
-
-    if (!nombre) {
-      this.mensajeError = 'Debe ingresar el nombre del tipo.';
-      return;
-    }
-
-    if (nombre.length > 40) {
-      this.mensajeError =
-        'El nombre no puede superar 40 caracteres.';
-      return;
-    }
-
     this.mensajeError = '';
     this.accionPendiente = 'guardar';
     this.tipoSeleccionado = null;
@@ -258,6 +245,7 @@ export class Tipos implements OnInit {
   // =====================================
 
   confirmarAccion(): void {
+
     if (this.procesando) {
       return;
     }
@@ -267,16 +255,11 @@ export class Tipos implements OnInit {
 
     this.mensajeError = '';
 
+    // ADICIONAR O MODIFICAR
     if (accion === 'guardar') {
 
       const nombre = this.nombreFormulario.trim();
       const sw = this.conDocumento ? 1 : 0;
-
-      if (!nombre || nombre.length > 40) {
-        this.mostrarConfirmacion = false;
-        this.mensajeError = 'Verifique el nombre del tipo.';
-        return;
-      }
 
       this.procesando = true;
 
@@ -290,14 +273,17 @@ export class Tipos implements OnInit {
             );
 
       solicitud.subscribe({
+
         next: () => {
           this.finalizarAccion();
           this.cancelarFormulario();
           this.cargarTipos();
         },
+
         error: (error) => {
           this.manejarError(error);
         }
+
       });
 
       return;
@@ -307,7 +293,9 @@ export class Tipos implements OnInit {
       return;
     }
 
+    // DAR DE BAJA O HABILITAR
     if (accion === 'eliminar' || accion === 'habilitar') {
+
       this.procesando = true;
 
       const solicitud =
@@ -316,13 +304,16 @@ export class Tipos implements OnInit {
           : this.tipoService.habilitarTipo(tipo.codtipo);
 
       solicitud.subscribe({
+
         next: () => {
           this.finalizarAccion();
           this.cargarTipos();
         },
+
         error: (error) => {
           this.manejarError(error);
         }
+
       });
     }
   }
@@ -333,14 +324,22 @@ export class Tipos implements OnInit {
     this.accionPendiente = null;
     this.tipoSeleccionado = null;
   }
-
+  
   private manejarError(error: any): void {
-    console.error(error);
+    console.error('Error al procesar tipo:', error);
     this.procesando = false;
     this.mostrarConfirmacion = false;
-
+    if (error.status === 0) {
+      this.mensajeError =
+        'No se pudo conectar con el servidor.';
+      return;
+    }
+    if (typeof error.error?.mensaje === 'string' &&
+        error.error.mensaje.trim()) {
+      this.mensajeError = error.error.mensaje;
+      return;
+    }
     this.mensajeError =
-      error.error?.mensaje ||
       'No se pudo completar la operación.';
   }
 }

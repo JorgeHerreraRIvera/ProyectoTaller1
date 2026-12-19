@@ -40,7 +40,7 @@ public class EditorialServiceImpl implements IEditorialService {
         return editorialRepo.findById(code)
                 .orElseThrow(() ->
                     new IllegalArgumentException(
-                        "No existe la editorial solicitada."
+                        "No existe la editorial solicitada. (mensajeDelBACK)"
                     )
                 );
     }
@@ -79,7 +79,7 @@ public class EditorialServiceImpl implements IEditorialService {
 	
 	    if (editorial.getEstado() != 1) {
 	        throw new IllegalStateException(
-	            "No se puede modificar una editorial dada de baja."
+	            "No se puede modificar una editorial dada de baja. (mensajeDelBACK)"
 	        );
 	    }
 	
@@ -103,7 +103,7 @@ public class EditorialServiceImpl implements IEditorialService {
 
         if (editorial.getEstado() == 0) {
             throw new IllegalStateException(
-                "La editorial ya se encuentra dada de baja."
+                "La editorial ya se encuentra dada de baja. (mensajeDelBACK)"
             );
         }
 
@@ -124,7 +124,7 @@ public class EditorialServiceImpl implements IEditorialService {
 
         if (editorial.getEstado() == 1) {
             throw new IllegalStateException(
-                "La editorial ya se encuentra habilitada."
+                "La editorial ya se encuentra habilitada. (mensajeDelBACK)"
             );
         }
 
@@ -141,7 +141,7 @@ public class EditorialServiceImpl implements IEditorialService {
 
         if (nombre == null || nombre.trim().isEmpty()) {
             throw new IllegalArgumentException(
-                "Debe ingresar el nombre de la editorial."
+                "Debe ingresar el nombre de la editorial. (mensajeDelBACK)"
             );
         }
 
@@ -149,7 +149,7 @@ public class EditorialServiceImpl implements IEditorialService {
 
         if (nombreLimpio.length() > 40) {
             throw new IllegalArgumentException(
-                "El nombre de la editorial no puede superar 40 caracteres."
+                "El nombre de la editorial no puede superar 40 caracteres. (mensajeDelBACK)"
             );
         }
 

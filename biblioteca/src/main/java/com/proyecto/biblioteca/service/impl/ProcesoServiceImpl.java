@@ -38,8 +38,10 @@ public class ProcesoServiceImpl
 
         for (MeProE relacion : relaciones) {
 
-            procesoRepo.findById(relacion.getCodp())
-                    .ifPresent(procesos::add);
+        	procesoRepo.findById(relacion.getCodp())
+            .filter(proceso -> Integer.valueOf(1)
+                    .equals(proceso.getEstado()))
+            .ifPresent(procesos::add);
         }
 
         return procesos;

@@ -104,6 +104,7 @@ export class MainLayout implements OnInit {
 
       this.procesos = [];
       this.procesoSeleccionado = null;
+      this.router.navigateByUrl('/');
 
       console.log(
         'MainLayout - Roles, menús y procesos limpiados.'

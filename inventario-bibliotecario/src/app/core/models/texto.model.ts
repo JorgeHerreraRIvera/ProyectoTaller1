@@ -11,8 +11,8 @@ export interface TextoDatos {
   edicion: number | null;
   fechapub: string | null;
 
-  coda: number;
-  code: number;
+  coda: number | null;
+  code: number | null;
 
   autores: number[];
   tipos: number[];
@@ -81,5 +81,17 @@ export interface TextoFiltros {
   codtipo: number | null;
   estado: number | null;
   pagina: number;
+
+}
+
+// =====================================
+// RESPUESTA DE ADICIÓN Y MODIFICACIÓN
+// =====================================
+
+export interface TextoOperacionRespuesta {
+
+  mensaje: string;
+
+  texto: Texto;
 
 }

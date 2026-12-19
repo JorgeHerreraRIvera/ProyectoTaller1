@@ -1,0 +1,555 @@
+
+<div class="gestion-prestamos">
+
+  <div class="cabecera-prestamos">
+    <h2>Gestión de Devoluciones</h2>
+  </div>
+
+  <!-- MENSAJES -->
+
+  @if (mensajeError) {
+    <div class="mensaje-error">
+      {{ mensajeError }}
+    </div>
+  }
+
+  @if (mensajeExito) {
+    <div class="mensaje-exito">
+      {{ mensajeExito }}
+    </div>
+  }
+
+  <!-- FILTROS EN UNA SOLA FILA -->
+
+  <div class="contenedor-filtros">
+
+    <div class="barra-herramientas">
+
+      <div class="grupo-fecha">
+
+        <label for="desdeDevolucion">
+          Fecha Inicio:
+        </label>
+
+        <input
+          id="desdeDevolucion"
+          type="date"
+          [(ngModel)]="filtroDesde"
+          (change)="cambiarFiltro()"
+          [disabled]="procesando">
+
+      </div>
+
+      <div class="grupo-fecha">
+
+        <label for="hastaDevolucion">
+          Fecha Fin:
+        </label>
+
+        <input
+          id="hastaDevolucion"
+          type="date"
+          [(ngModel)]="filtroHasta"
+          (change)="cambiarFiltro()"
+          [disabled]="procesando">
+
+      </div>
+
+      <div class="grupo-estudiante">
+
+        <label for="estudianteDevolucion">
+          Estudiante:
+        </label>
+
+        <input
+          id="estudianteDevolucion"
+          type="text"
+          placeholder="Nombre o apellidos"
+          [(ngModel)]="filtroEstudiante"
+          (keyup.enter)="buscar()"
+          [disabled]="procesando">
+
+      </div>
+
+      <div class="grupo-inventario">
+
+        <label for="inventarioDevolucion">
+          Nro. Inventario:
+        </label>
+
+        <input
+          id="inventarioDevolucion"
+          type="number"
+          min="1"
+          max="2147483647"
+          step="1"
+          placeholder="Número"
+          [(ngModel)]="filtroCodinv"
+          (keyup.enter)="buscar()"
+          [disabled]="procesando">
+
+      </div>
+
+      <div class="grupo-estados">
+
+        <label>
+
+          <input
+            type="radio"
+            name="estadoDetalleDevolucion"
+            [value]="0"
+            [(ngModel)]="filtroEstado"
+            (change)="cambiarFiltro()"
+            [disabled]="procesando">
+
+          Devueltos
+
+        </label>
+
+        <label>
+
+          <input
+            type="radio"
+            name="estadoDetalleDevolucion"
+            [value]="1"
+            [(ngModel)]="filtroEstado"
+            (change)="cambiarFiltro()"
+            [disabled]="procesando">
+
+          Prestados
+
+        </label>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- TABLA PRINCIPAL -->
+
+  <div class="contenedor-tabla">
+
+    <table class="tabla-prestamos">
+
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>CodPres.</th>
+          <th>Fecha</th>
+          <th>Estudiante</th>
+          <th>F. Inicio</th>
+          <th>F. Fin</th>
+          <th>Tipo Pres.</th>
+          <th>Estado</th>
+        </tr>
+      </thead>
+
+      <tbody>
+
+        @if (cargando) {
+
+          <tr>
+            <td colspan="8">
+              Cargando préstamos...
+            </td>
+          </tr>
+
+        } @else {
+
+          @for (
+            prestamo of prestamos;
+            track prestamo.codp
+          ) {
+
+            <tr
+              [class.fila-seleccionada]="
+                prestamoSeleccionado?.codp
+                  === prestamo.codp
+              ">
+
+              <td>
+
+                <input
+                  type="radio"
+                  name="prestamoDevolucionSeleccionado"
+                  [checked]="
+                    prestamoSeleccionado?.codp
+                      === prestamo.codp
+                  "
+                  (change)="
+                    seleccionarPrestamo(prestamo)
+                  "
+                  [disabled]="procesando"
+                  aria-label="Seleccionar préstamo">
+
+              </td>
+
+              <td>{{ prestamo.codp }}</td>
+
+              <td>
+                {{ prestamo.fecha
+                  | date:'dd/MM/yyyy' }}
+              </td>
+
+              <td class="texto-izquierda">
+                {{ prestamo.estudiante }}
+              </td>
+
+              <td>
+                {{ prestamo.fini
+                  | date:'dd/MM/yyyy' }}
+              </td>
+
+              <td>
+                {{ prestamo.ffin
+                  | date:'dd/MM/yyyy' }}
+              </td>
+
+              <td>
+                {{ nombreTipo(prestamo.tipopres) }}
+              </td>
+
+              <td>
+
+                @if (prestamo.estado === 1) {
+
+                  <span
+                    class="estado-activo"
+                    title="Activo">
+
+                    &#128077;&#65038;
+
+                  </span>
+
+                } @else {
+
+                  <span
+                    class="estado-baja"
+                    title="Baja">
+
+                    &#128078;&#65038;
+
+                  </span>
+
+                }
+
+              </td>
+
+            </tr>
+
+          } @empty {
+
+            <tr>
+              <td colspan="8">
+                No se encontraron préstamos.
+              </td>
+            </tr>
+
+          }
+
+        }
+
+      </tbody>
+
+    </table>
+
+  </div>
+
+  <!-- PAGINACION -->
+
+  <div class="paginacion">
+
+    <span>
+      Total de préstamos: {{ totalElementos }}
+    </span>
+
+    <div class="controles-paginacion">
+
+      <button
+        type="button"
+        (click)="irPagina(1)"
+        [disabled]="
+          paginaActual === 1 ||
+          cargando ||
+          procesando
+        ">
+        &laquo;
+      </button>
+
+      <button
+        type="button"
+        (click)="irPagina(paginaActual - 1)"
+        [disabled]="
+          paginaActual === 1 ||
+          cargando ||
+          procesando
+        ">
+        &lsaquo;
+      </button>
+
+      @for (pagina of paginasVisibles; track pagina) {
+
+        <button
+          type="button"
+          [class.pagina-activa]="
+            paginaActual === pagina
+          "
+          (click)="irPagina(pagina)"
+          [disabled]="cargando || procesando">
+
+          {{ pagina }}
+
+        </button>
+
+      }
+
+      <button
+        type="button"
+        (click)="irPagina(paginaActual + 1)"
+        [disabled]="
+          paginaActual >= totalPaginas ||
+          cargando ||
+          procesando
+        ">
+        &rsaquo;
+      </button>
+
+      <button
+        type="button"
+        (click)="irPagina(totalPaginas)"
+        [disabled]="
+          paginaActual >= totalPaginas ||
+          cargando ||
+          procesando
+        ">
+        &raquo;
+      </button>
+
+    </div>
+
+  </div>
+
+  <!-- DETALLE DEL PRESTAMO -->
+
+  <section class="detalle-prestamo">
+
+    <h3>DETALLE DE PRÉSTAMO</h3>
+
+    @if (prestamoSeleccionado) {
+
+      <div class="informacion-seleccion">
+
+        <strong>
+          Préstamo Nro.:
+          {{ prestamoSeleccionado.codp }}
+        </strong>
+
+        <span>
+          {{ prestamoSeleccionado.estudiante }}
+        </span>
+
+      </div>
+
+    }
+
+    <div class="contenedor-tabla">
+
+      <table class="tabla-detalle">
+
+        <thead>
+          <tr>
+            <th>Cod.Inv.</th>
+            <th>Título Ejemplar</th>
+            <th>Estado</th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+          @if (!prestamoSeleccionado) {
+
+            <tr>
+              <td colspan="3">
+                Seleccione un préstamo.
+              </td>
+            </tr>
+
+          } @else if (cargandoDetalle) {
+
+            <tr>
+              <td colspan="3">
+                Cargando detalle...
+              </td>
+            </tr>
+
+          } @else {
+
+            @for (
+              detalle of detalles;
+              track detalle.codinv
+            ) {
+
+              <tr>
+
+                <td>{{ detalle.codinv }}</td>
+
+                <td class="texto-izquierda">
+                  {{ detalle.titulo }}
+                </td>
+
+                <td>
+
+                  <input
+                    type="checkbox"
+                    [checked]="estaMarcado(detalle)"
+                    [disabled]="
+                      detalle.estado !== 1 ||
+                      filtroEstado !== 1 ||
+                      procesando
+                    "
+                    (change)="
+                      cambiarSeleccion(
+                        detalle,
+                        $any($event.target).checked
+                      )
+                    "
+                    [title]="
+                      detalle.estado === 0
+                        ? 'Ejemplar devuelto'
+                        : 'Seleccionar para devolver'
+                    "
+                    [attr.aria-label]="
+                      'Devolver ejemplar ' + detalle.codinv
+                    ">
+
+                </td>
+
+              </tr>
+
+            } @empty {
+
+              <tr>
+                <td colspan="3">
+                  No se encontraron ejemplares.
+                </td>
+              </tr>
+
+            }
+
+          }
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+    <div class="total-detalle">
+
+      <span>
+        Total de ejemplares: {{ detalles.length }}
+      </span>
+
+      <span>
+        Seleccionados:
+        {{ ejemplaresSeleccionados.length }}
+      </span>
+
+    </div>
+
+    <div class="botones-formulario">
+
+      <button
+        type="button"
+        class="btn-guardar"
+        (click)="solicitarGuardar()"
+        [disabled]="!puedeGuardar">
+
+        Guardar Devolución
+
+      </button>
+
+    </div>
+
+  </section>
+
+</div>
+
+<!-- B-5: CONFIRMACION -->
+
+@if (mostrarConfirmacion) {
+
+  <div class="modal-fondo fondo-confirmacion">
+
+    <section
+      class="modal-confirmacion"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Confirmar devolución">
+
+      <div class="modal-cabecera">
+        <h3>Confirmación</h3>
+      </div>
+
+      <div class="modal-cuerpo">
+
+        <div class="contenido-confirmacion">
+
+          <span class="icono-confirmacion">?</span>
+
+          <p>¿Seguro de Guardar la Devolución?</p>
+
+        </div>
+
+        <div class="datos-confirmacion">
+
+          <strong>
+            Préstamo Nro.:
+            {{ prestamoSeleccionado?.codp }}
+          </strong>
+
+          <span>
+            {{ prestamoSeleccionado?.estudiante }}
+          </span>
+
+          <span>
+            Ejemplares a devolver:
+            {{ ejemplaresSeleccionados.length }}
+          </span>
+
+        </div>
+
+        <div class="botones-formulario">
+
+          <button
+            type="button"
+            class="btn-guardar"
+            (click)="confirmarGuardar()"
+            [disabled]="procesando">
+
+            {{ procesando
+              ? 'Guardando...'
+              : 'Aceptar' }}
+
+          </button>
+
+          <button
+            type="button"
+            class="btn-cancelar"
+            (click)="cancelarConfirmacion()"
+            [disabled]="procesando">
+
+            Cancelar
+
+          </button>
+
+        </div>
+
+      </div>
+
+    </section>
+
+  </div>
+
+}

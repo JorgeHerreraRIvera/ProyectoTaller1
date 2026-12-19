@@ -1,0 +1,358 @@
+<section class="busqueda-digital">
+
+  <h2>
+    Búsqueda de Ejemplares Digitales
+  </h2>
+
+  <!-- FORMULARIO DE BUSQUEDA -->
+
+  <form
+    class="formulario-busqueda"
+    (ngSubmit)="buscar()">
+
+    <h3>Buscar ejemplares por:</h3>
+
+    <div class="campo">
+
+      <label for="titulo">Título:</label>
+
+      <input
+        id="titulo"
+        name="titulo"
+        type="text"
+        [(ngModel)]="titulo"
+        placeholder="Ingrese el título">
+
+    </div>
+
+    <div class="campo">
+
+      <label for="autor">Autor:</label>
+
+      <input
+        id="autor"
+        name="autor"
+        type="text"
+        [(ngModel)]="autor"
+        placeholder="Ingrese el autor">
+
+    </div>
+
+    <div class="campo">
+
+      <label for="area">Áreas:</label>
+
+      <select
+        id="area"
+        name="area"
+        [(ngModel)]="coda">
+
+        <option [ngValue]="null">
+          Todas las áreas
+        </option>
+
+        @for (area of areas; track area.codigo) {
+
+          <option [ngValue]="area.codigo">
+            {{ area.nombre }}
+          </option>
+
+        }
+
+      </select>
+
+    </div>
+
+    <div class="campo">
+
+      <label for="editorial">Editoriales:</label>
+
+      <select
+        id="editorial"
+        name="editorial"
+        [(ngModel)]="code">
+
+        <option [ngValue]="null">
+          Todas las editoriales
+        </option>
+
+        @for (
+          editorial of editoriales;
+          track editorial.codigo
+        ) {
+
+          <option [ngValue]="editorial.codigo">
+            {{ editorial.nombre }}
+          </option>
+
+        }
+
+      </select>
+
+    </div>
+
+    <div class="campo">
+
+      <label for="tipo">Tipos:</label>
+
+      <select
+        id="tipo"
+        name="tipo"
+        [(ngModel)]="codtipo">
+
+        <option [ngValue]="null">
+          Todos los tipos digitales
+        </option>
+
+        @for (tipo of tipos; track tipo.codigo) {
+
+          <option [ngValue]="tipo.codigo">
+            {{ tipo.nombre }}
+          </option>
+
+        }
+
+      </select>
+
+    </div>
+
+    <div class="botones-busqueda">
+
+      <button
+        type="submit"
+        class="btn-buscar"
+        [disabled]="cargando">
+
+        Buscar
+
+      </button>
+
+      <button
+        type="button"
+        class="btn-limpiar"
+        (click)="limpiarFiltros()">
+
+        Limpiar
+
+      </button>
+
+    </div>
+
+  </form>
+
+  @if (mensajeCatalogos) {
+
+    <div class="mensaje-error">
+      {{ mensajeCatalogos }}
+    </div>
+
+  }
+
+  @if (mensajeError) {
+
+    <div class="mensaje-error">
+      {{ mensajeError }}
+    </div>
+
+  }
+
+  <!-- RESULTADOS -->
+
+  <section class="resultados">
+
+    <h3>Resultados de búsqueda</h3>
+
+    <div class="cantidad">
+
+      Cantidad encontrada:
+
+      <strong>{{ totalElementos }}</strong>
+
+    </div>
+
+    <div class="contenedor-tabla">
+
+      <table class="tabla-digital">
+
+        <thead>
+
+          <tr>
+            <th class="col-numero">#</th>
+            <th>EJEMPLARES ENCONTRADOS</th>
+          </tr>
+
+        </thead>
+
+        <tbody>
+
+          @if (cargando) {
+
+            <tr>
+              <td colspan="2">
+                Buscando documentos...
+              </td>
+            </tr>
+
+          } @else {
+
+            @for (
+              documento of resultados;
+              track documento.codt + '-' + documento.codtipo;
+              let i = $index
+            ) {
+
+              <tr>
+
+                <td class="numero">
+
+                  {{
+                    (paginaActual - 1)
+                    * tamanioPagina + i + 1
+                  }}
+
+                </td>
+
+                <td class="datos-documento">
+
+                  <button
+                    type="button"
+                    class="enlace-documento"
+                    (click)="visualizar(documento)">
+
+                    {{ documento.titulo }}
+
+                  </button>
+
+                  <div>
+                    <strong>Autor(es):</strong>
+                    {{ documento.autores }}
+                  </div>
+
+                  <div>
+                    <strong>Editorial:</strong>
+                    {{ documento.editorial }}
+
+                    |
+
+                    <strong>Fecha:</strong>
+
+                    {{
+                      documento.fechapub
+                        ? (documento.fechapub
+                          | date:'dd/MM/yyyy')
+                        : 'Sin fecha'
+                    }}
+
+                  </div>
+
+                  <div>
+                    <strong>Área:</strong>
+                    {{ documento.area }}
+
+                    |
+
+                    <strong>Tipo:</strong>
+                    {{ documento.tipo }}
+                  </div>
+
+                </td>
+
+              </tr>
+
+            } @empty {
+
+              <tr>
+
+                <td colspan="2">
+                  No se encontraron documentos digitales.
+                </td>
+
+              </tr>
+
+            }
+
+          }
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+    <!-- PAGINACION -->
+
+    <div class="paginacion">
+
+      <span>
+
+        Página
+
+        {{ totalPaginas === 0 ? 0 : paginaActual }}
+
+        de {{ totalPaginas }}
+
+      </span>
+
+      <div class="controles-paginacion">
+
+        <button
+          type="button"
+          aria-label="Primera página"
+          [disabled]="paginaActual <= 1 || cargando"
+          (click)="irPagina(1)">
+
+          «
+
+        </button>
+
+        <button
+          type="button"
+          aria-label="Página anterior"
+          [disabled]="paginaActual <= 1 || cargando"
+          (click)="irPagina(paginaActual - 1)">
+
+          ‹
+
+        </button>
+
+        @for (pagina of paginas; track pagina) {
+
+          <button
+            type="button"
+            [class.activa]="pagina === paginaActual"
+            [disabled]="cargando"
+            (click)="irPagina(pagina)">
+
+            {{ pagina }}
+
+          </button>
+
+        }
+
+        <button
+          type="button"
+          aria-label="Página siguiente"
+          [disabled]="paginaActual >= totalPaginas || cargando"
+          (click)="irPagina(paginaActual + 1)">
+
+          ›
+
+        </button>
+
+        <button
+          type="button"
+          aria-label="Última página"
+          [disabled]="paginaActual >= totalPaginas || cargando"
+          (click)="irPagina(totalPaginas)">
+
+          »
+
+        </button>
+
+      </div>
+
+    </div>
+
+  </section>
+
+</section>

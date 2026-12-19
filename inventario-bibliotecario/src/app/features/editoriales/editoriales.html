@@ -65,7 +65,7 @@
   </div>
 
   <p
-    *ngIf="mensajeError && !mostrarFormulario"
+    *ngIf="mensajeError && !mostrarFormulario && !mostrarConfirmacion"
     class="mensaje-error"
   >
     {{ mensajeError }}
@@ -113,12 +113,13 @@
               {{ editorial.estado === 1 ? '● Activo' : '● Baja' }}
             </span>
           </td>
-
+                    
+          <!-- M: Modificar -->
           <td>
             <button
               type="button"
               class="btn-icono btn-editar"
-              [disabled]="editorial.estado !== 1"
+              [disabled]="procesando"
               (click)="editarEditorial(editorial)"
               title="Modificar editorial"
               aria-label="Modificar editorial"
@@ -127,11 +128,12 @@
             </button>
           </td>
 
+          <!-- B: Dar de baja -->
           <td>
             <button
               type="button"
               class="btn-icono btn-eliminar"
-              [disabled]="editorial.estado !== 1"
+              [disabled]="procesando"
               (click)="solicitarEliminar(editorial)"
               title="Dar de baja"
               aria-label="Dar de baja"
@@ -140,11 +142,12 @@
             </button>
           </td>
 
+          <!-- H: Habilitar -->
           <td>
             <button
               type="button"
               class="btn-icono btn-habilitar"
-              [disabled]="editorial.estado !== 0"
+              [disabled]="procesando"
               (click)="solicitarHabilitar(editorial)"
               title="Habilitar editorial"
               aria-label="Habilitar editorial"
@@ -236,8 +239,6 @@
         type="text"
         name="nombreEditorial"
         [(ngModel)]="nombreFormulario"
-        maxlength="40"
-        required
         autocomplete="off"
       />
 

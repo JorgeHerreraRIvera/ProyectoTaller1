@@ -67,11 +67,12 @@
 
   <!-- Mensajes -->
   <p
-    *ngIf="mensajeError && !mostrarFormulario"
+    *ngIf="mensajeError && !mostrarFormulario && !mostrarConfirmacion"
     class="mensaje-error"
   >
     {{ mensajeError }}
   </p>
+
 
   <p *ngIf="cargando" class="mensaje-info">
     Cargando tipos...
@@ -120,12 +121,12 @@
             </span>
           </td>
 
-          <!-- Modificar -->
+          <!-- M: Modificar -->
           <td>
             <button
               type="button"
               class="btn-icono btn-editar"
-              [disabled]="tipo.estado !== 1"
+              [disabled]="procesando"
               (click)="editarTipo(tipo)"
               title="Modificar tipo"
               aria-label="Modificar tipo"
@@ -134,12 +135,12 @@
             </button>
           </td>
 
-          <!-- Dar de baja -->
+          <!-- B: Dar de baja -->
           <td>
             <button
               type="button"
               class="btn-icono btn-eliminar"
-              [disabled]="tipo.estado !== 1"
+              [disabled]="procesando"
               (click)="solicitarEliminar(tipo)"
               title="Dar de baja"
               aria-label="Dar de baja"
@@ -148,12 +149,12 @@
             </button>
           </td>
 
-          <!-- Habilitar -->
+          <!-- H: Habilitar -->
           <td>
             <button
               type="button"
               class="btn-icono btn-habilitar"
-              [disabled]="tipo.estado !== 0"
+              [disabled]="procesando"
               (click)="solicitarHabilitar(tipo)"
               title="Habilitar tipo"
               aria-label="Habilitar tipo"
@@ -161,6 +162,7 @@
               ✓
             </button>
           </td>
+
 
         </tr>
 
@@ -241,14 +243,12 @@
       <label for="nombreTipo">
         Nombre del Tipo:
       </label>
-
+  
       <input
         id="nombreTipo"
         type="text"
         name="nombreTipo"
         [(ngModel)]="nombreFormulario"
-        maxlength="40"
-        required
         autocomplete="off"
       />
 

@@ -1,0 +1,543 @@
+
+<div class="gestion-prestamos">
+
+  <div class="cabecera-prestamos">
+
+    <h2>Anulación de Devoluciones</h2>
+
+  </div>
+
+  <!-- MENSAJES -->
+
+  @if (mensajeError) {
+
+    <div class="mensaje-error">
+      {{ mensajeError }}
+    </div>
+
+  }
+
+  @if (mensajeExito) {
+
+    <div class="mensaje-exito">
+      {{ mensajeExito }}
+    </div>
+
+  }
+
+  <!-- FILTROS EN UNA SOLA FILA -->
+
+  <div class="contenedor-filtros">
+
+    <div class="barra-herramientas">
+
+      <div class="grupo-fecha">
+
+        <label for="desdeAnulacion">
+          Fecha Inicio:
+        </label>
+
+        <input
+          id="desdeAnulacion"
+          type="date"
+          [(ngModel)]="filtroDesde"
+          (change)="cambiarFiltro()"
+          [disabled]="procesando">
+
+      </div>
+
+      <div class="grupo-fecha">
+
+        <label for="hastaAnulacion">
+          Fecha Fin:
+        </label>
+
+        <input
+          id="hastaAnulacion"
+          type="date"
+          [(ngModel)]="filtroHasta"
+          (change)="cambiarFiltro()"
+          [disabled]="procesando">
+
+      </div>
+
+      <div class="grupo-estudiante">
+
+        <label for="estudianteAnulacion">
+          Estudiante:
+        </label>
+
+        <input
+          id="estudianteAnulacion"
+          type="text"
+          placeholder="Nombre o apellidos"
+          [(ngModel)]="filtroEstudiante"
+          (keyup.enter)="buscar()"
+          [disabled]="procesando">
+
+      </div>
+
+      <div class="grupo-estados">
+
+        <label>
+
+          <input
+            type="radio"
+            name="estadoAnulacion"
+            [value]="1"
+            [(ngModel)]="filtroEstado"
+            (change)="cambiarFiltro()"
+            [disabled]="procesando">
+
+          Activos
+
+        </label>
+
+        <label>
+
+          <input
+            type="radio"
+            name="estadoAnulacion"
+            [value]="0"
+            [(ngModel)]="filtroEstado"
+            (change)="cambiarFiltro()"
+            [disabled]="procesando">
+
+          Bajas
+
+        </label>
+
+        <label>
+
+          <input
+            type="radio"
+            name="estadoAnulacion"
+            [value]="2"
+            [(ngModel)]="filtroEstado"
+            (change)="cambiarFiltro()"
+            [disabled]="procesando">
+
+          Todos
+
+        </label>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- TABLA PRINCIPAL -->
+
+  <div class="contenedor-tabla">
+
+    <table class="tabla-prestamos">
+
+      <thead>
+
+        <tr>
+          <th>#</th>
+          <th>Cod.Dev.</th>
+          <th>Fecha</th>
+          <th>Estudiante</th>
+          <th>Cod.Pres.</th>
+          <th>Estado</th>
+          <th>B</th>
+        </tr>
+
+      </thead>
+
+      <tbody>
+
+        @if (cargando) {
+
+          <tr>
+            <td colspan="7">
+              Cargando devoluciones...
+            </td>
+          </tr>
+
+        } @else {
+
+          @for (
+            devolucion of devoluciones;
+            track devolucion.codd
+          ) {
+
+            <tr
+              [class.fila-seleccionada]="
+                devolucionSeleccionada?.codd
+                  === devolucion.codd
+              ">
+
+              <td>
+
+                <input
+                  type="radio"
+                  name="devolucionSeleccionada"
+                  [checked]="
+                    devolucionSeleccionada?.codd
+                      === devolucion.codd
+                  "
+                  (change)="
+                    seleccionarDevolucion(devolucion)
+                  "
+                  [disabled]="procesando"
+                  aria-label="Seleccionar devolución">
+
+              </td>
+
+              <td>{{ devolucion.codd }}</td>
+
+              <td>
+                {{ devolucion.fecha
+                  | date:'dd/MM/yyyy' }}
+              </td>
+
+              <td class="texto-izquierda">
+                {{ devolucion.estudiante }}
+              </td>
+
+              <td>{{ devolucion.codp }}</td>
+
+              <td>
+
+                @if (devolucion.estado === 1) {
+
+                  <span
+                    class="estado-activo"
+                    title="Activo">
+
+                    &#128077;&#65038;
+
+                  </span>
+
+                } @else {
+
+                  <span
+                    class="estado-baja"
+                    title="Anulado">
+
+                    &#128078;&#65038;
+
+                  </span>
+
+                }
+
+              </td>
+
+              <td>
+
+                <button
+                  type="button"
+                  class="btn-icono eliminar"
+                  title="Anular devolución"
+                  aria-label="Anular devolución"
+                  [disabled]="procesando || cargando"
+                  (click)="
+                    solicitarAnular(devolucion)
+                  ">
+
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8">
+
+                    <path d="M3 6h18"/>
+                    <path d="M8 6V3h8v3"/>
+                    <path d="M5 6l1 15h12l1-15"/>
+                    <path d="M10 10v7M14 10v7"/>
+
+                  </svg>
+
+                </button>
+
+              </td>
+
+            </tr>
+
+          } @empty {
+
+            <tr>
+              <td colspan="7">
+                No se encontraron devoluciones.
+              </td>
+            </tr>
+
+          }
+
+        }
+
+      </tbody>
+
+    </table>
+
+  </div>
+
+  <!-- PAGINACION -->
+
+  <div class="paginacion">
+
+    <span>
+      Total de devoluciones: {{ totalElementos }}
+    </span>
+
+    <div class="controles-paginacion">
+
+      <button
+        type="button"
+        (click)="irPagina(1)"
+        [disabled]="
+          paginaActual === 1 ||
+          cargando ||
+          procesando
+        ">
+        &laquo;
+      </button>
+
+      <button
+        type="button"
+        (click)="irPagina(paginaActual - 1)"
+        [disabled]="
+          paginaActual === 1 ||
+          cargando ||
+          procesando
+        ">
+        &lsaquo;
+      </button>
+
+      @for (pagina of paginasVisibles; track pagina) {
+
+        <button
+          type="button"
+          [class.pagina-activa]="
+            paginaActual === pagina
+          "
+          (click)="irPagina(pagina)"
+          [disabled]="cargando || procesando">
+
+          {{ pagina }}
+
+        </button>
+
+      }
+
+      <button
+        type="button"
+        (click)="irPagina(paginaActual + 1)"
+        [disabled]="
+          paginaActual >= totalPaginas ||
+          cargando ||
+          procesando
+        ">
+        &rsaquo;
+      </button>
+
+      <button
+        type="button"
+        (click)="irPagina(totalPaginas)"
+        [disabled]="
+          paginaActual >= totalPaginas ||
+          cargando ||
+          procesando
+        ">
+        &raquo;
+      </button>
+
+    </div>
+
+  </div>
+
+  <!-- DETALLE DE DEVOLUCIONES -->
+
+  <section class="detalle-prestamo">
+
+    <h3>DETALLE DE DEVOLUCIONES</h3>
+
+    @if (devolucionSeleccionada) {
+
+      <div class="informacion-seleccion">
+
+        <strong>
+          Devolución Nro.:
+          {{ devolucionSeleccionada.codd }}
+        </strong>
+
+        <span>
+          {{ devolucionSeleccionada.estudiante }}
+        </span>
+
+      </div>
+
+    }
+
+    <div class="contenedor-tabla">
+
+      <table class="tabla-detalle">
+
+        <thead>
+
+          <tr>
+            <th>Título Ejemplar</th>
+            <th>Estado</th>
+          </tr>
+
+        </thead>
+
+        <tbody>
+
+          @if (!devolucionSeleccionada) {
+
+            <tr>
+              <td colspan="2">
+                Seleccione una devolución.
+              </td>
+            </tr>
+
+          } @else if (cargandoDetalle) {
+
+            <tr>
+              <td colspan="2">
+                Cargando detalle...
+              </td>
+            </tr>
+
+          } @else {
+
+            @for (
+              detalle of detalles;
+              track detalle.codinv
+            ) {
+
+              <tr>
+
+                <td class="texto-izquierda">
+                  {{ detalle.titulo }}
+                </td>
+
+                <td>
+
+                  <input
+                    type="checkbox"
+                    [checked]="
+                      devolucionSeleccionada.estado === 1
+                    "
+                    disabled
+                    [title]="
+                      devolucionSeleccionada.estado === 1
+                        ? 'Devolución activa'
+                        : 'Devolución anulada'
+                    "
+                    [attr.aria-label]="
+                      'Estado de devolución del ejemplar '
+                      + detalle.codinv
+                    ">
+
+                </td>
+
+              </tr>
+
+            } @empty {
+
+              <tr>
+                <td colspan="2">
+                  No se encontraron ejemplares.
+                </td>
+              </tr>
+
+            }
+
+          }
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+    <div class="total-detalle">
+      Total de ejemplares: {{ detalles.length }}
+    </div>
+
+  </section>
+
+</div>
+
+<!-- B-5: CONFIRMAR ANULACION -->
+
+@if (devolucionAnular) {
+
+  <div class="modal-fondo fondo-confirmacion">
+
+    <section
+      class="modal-confirmacion"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Anular devolución">
+
+      <div class="modal-cabecera">
+        <h3>Confirmación</h3>
+      </div>
+
+      <div class="modal-cuerpo">
+
+        <div class="contenido-confirmacion">
+
+          <span class="icono-confirmacion">?</span>
+
+          <p>¿Seguro de Anular la Devolución?</p>
+
+        </div>
+
+        <div class="datos-confirmacion">
+
+          <strong>
+            Devolución Nro.:
+            {{ devolucionAnular.codd }}
+          </strong>
+
+          <span>
+            Préstamo Nro.:
+            {{ devolucionAnular.codp }}
+          </span>
+
+          <span>
+            {{ devolucionAnular.estudiante }}
+          </span>
+
+        </div>
+
+        <div class="botones-formulario">
+
+          <button
+            type="button"
+            class="btn-guardar"
+            (click)="confirmarAnulacion()"
+            [disabled]="procesando">
+
+            {{ procesando
+              ? 'Procesando...'
+              : 'Aceptar' }}
+
+          </button>
+
+          <button
+            type="button"
+            class="btn-cancelar"
+            (click)="cancelarAnulacion()"
+            [disabled]="procesando">
+
+            Cancelar
+
+          </button>
+
+        </div>
+
+      </div>
+
+    </section>
+
+  </div>
+
+}

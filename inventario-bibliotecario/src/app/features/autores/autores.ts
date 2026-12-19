@@ -61,23 +61,33 @@ export class Autores implements OnInit {
   // LISTAR AUTORES
   // =====================================
 
+    
   cargarAutores(): void {
+
     this.cargando = true;
     this.mensajeError = '';
 
     this.autorService.obtenerAutores().subscribe({
+
       next: (respuesta) => {
+
         this.autores = respuesta;
         this.cargando = false;
         this.ajustarPagina();
+
       },
+
       error: (error) => {
-        console.error(error);
-        this.mensajeError = 'No se pudo obtener la lista de autores.';
+
         this.cargando = false;
+        this.manejarError(error);
+
       }
+
     });
+
   }
+
 
   // =====================================
   // BÚSQUEDA POR NOMBRE Y APELLIDOS
@@ -204,10 +214,6 @@ export class Autores implements OnInit {
   // =====================================
 
   editarAutor(autor: Autor): void {
-    if (autor.estado !== 1) {
-      return;
-    }
-
     this.codigoEdicion = autor.coda;
     this.nombreFormulario = autor.nombre;
     this.apFormulario = autor.ap ?? '';
@@ -244,58 +250,21 @@ export class Autores implements OnInit {
   // CONFIRMACIÓN DE GUARDADO
   // =====================================
 
+  
   solicitarGuardar(): void {
-    const datos = this.obtenerDatosFormulario();
-
-    if (!datos.nombre) {
-      this.mensajeError = 'Debe ingresar el nombre del autor.';
-      return;
-    }
-
-    if (!datos.ap && !datos.am) {
-      this.mensajeError = 'Debe ingresar al menos un apellido del autor.';
-      return;
-    }
-
-    if (datos.nombre.length > 60) {
-      this.mensajeError = 'El nombre no puede superar 60 caracteres.';
-      return;
-    }
-
-    if ((datos.ap?.length ?? 0) > 40) {
-      this.mensajeError =
-        'El apellido paterno no puede superar 40 caracteres.';
-      return;
-    }
-
-    if ((datos.am?.length ?? 0) > 40) {
-      this.mensajeError =
-        'El apellido materno no puede superar 40 caracteres.';
-      return;
-    }
-
-    if (datos.genero !== null &&
-        datos.genero !== 'M' &&
-        datos.genero !== 'F') {
-      this.mensajeError = 'Seleccione un género válido.';
-      return;
-    }
-
     this.mensajeError = '';
     this.accionPendiente = 'guardar';
     this.autorSeleccionado = null;
     this.mostrarConfirmacion = true;
   }
 
+
   // =====================================
   // B-9.3: DAR DE BAJA
   // =====================================
 
+  
   solicitarEliminar(autor: Autor): void {
-    if (autor.estado !== 1) {
-      return;
-    }
-
     this.autorSeleccionado = autor;
     this.accionPendiente = 'eliminar';
     this.mensajeError = '';
@@ -307,10 +276,6 @@ export class Autores implements OnInit {
   // =====================================
 
   solicitarHabilitar(autor: Autor): void {
-    if (autor.estado !== 0) {
-      return;
-    }
-
     this.autorSeleccionado = autor;
     this.accionPendiente = 'habilitar';
     this.mensajeError = '';
@@ -362,7 +327,9 @@ export class Autores implements OnInit {
   // EJECUTAR OPERACIÓN CONFIRMADA
   // =====================================
 
+ 
   confirmarAccion(): void {
+
     if (this.procesando) {
       return;
     }
@@ -372,20 +339,13 @@ export class Autores implements OnInit {
 
     this.mensajeError = '';
 
+    // =====================================
+    // ADICIONAR O MODIFICAR AUTOR
+    // =====================================
+
     if (accion === 'guardar') {
+
       const datos = this.obtenerDatosFormulario();
-   
-      if (!datos.nombre || datos.nombre.length > 60 ||
-          (!datos.ap && !datos.am) ||
-          (datos.ap?.length ?? 0) > 40 ||
-          (datos.am?.length ?? 0) > 40 ||
-          (datos.genero !== null &&
-           datos.genero !== 'M' &&
-           datos.genero !== 'F')) {
-        this.mostrarConfirmacion = false;
-        this.mensajeError = 'Verifique los datos del autor.';
-        return;
-      }
 
       this.procesando = true;
 
@@ -412,7 +372,12 @@ export class Autores implements OnInit {
       return;
     }
 
+    // =====================================
+    // DAR DE BAJA O HABILITAR AUTOR
+    // =====================================
+
     if (accion === 'eliminar' || accion === 'habilitar') {
+
       this.procesando = true;
 
       const solicitud = accion === 'eliminar'
@@ -427,7 +392,9 @@ export class Autores implements OnInit {
         error: (error) => this.manejarError(error)
       });
     }
+
   }
+
 
   private finalizarAccion(): void {
     this.procesando = false;
@@ -436,15 +403,25 @@ export class Autores implements OnInit {
     this.autorSeleccionado = null;
   }
 
+
   private manejarError(error: any): void {
     console.error(error);
     this.procesando = false;
     this.mostrarConfirmacion = false;
-
+    if (error.status === 0) {
+      this.mensajeError =
+        'No se pudo conectar con el servidor.';
+      return;
+    }
+    if (typeof error.error?.mensaje === 'string' &&
+        error.error.mensaje.trim()) {
+      this.mensajeError = error.error.mensaje;
+      return;
+    }
     this.mensajeError =
-      error.error?.mensaje ||
       'No se pudo completar la operación.';
   }
+
 
   // =====================================
   // VER DATOS COMPLETOS DEL AUTOR

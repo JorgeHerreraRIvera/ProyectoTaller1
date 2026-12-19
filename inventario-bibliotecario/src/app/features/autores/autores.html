@@ -66,7 +66,7 @@
   </div>
 
   <p
-    *ngIf="mensajeError && !mostrarFormulario"
+    *ngIf="mensajeError && !mostrarFormulario && !mostrarConfirmacion"
     class="mensaje-error"
   >
     {{ mensajeError }}
@@ -107,6 +107,7 @@
             {{ autor.ap || '' }}
             {{ autor.am || '' }}
             {{ autor.nombre }}
+            ({{ autor.coda }})
           </td>
 
           <td>
@@ -118,13 +119,13 @@
               {{ autor.estado === 1 ? '● Activo' : '● Baja' }}
             </span>
           </td>
-
-          <!-- Modificar -->
+    
+          <!-- M: Modificar -->
           <td>
             <button
               type="button"
               class="btn-icono btn-editar"
-              [disabled]="autor.estado !== 1"
+              [disabled]="procesando"
               (click)="editarAutor(autor)"
               title="Modificar autor"
               aria-label="Modificar autor"
@@ -133,12 +134,12 @@
             </button>
           </td>
 
-          <!-- Dar de baja -->
+          <!-- B: Dar de baja -->
           <td>
             <button
               type="button"
               class="btn-icono btn-eliminar"
-              [disabled]="autor.estado !== 1"
+              [disabled]="procesando"
               (click)="solicitarEliminar(autor)"
               title="Dar de baja"
               aria-label="Dar de baja"
@@ -147,17 +148,17 @@
             </button>
           </td>
 
-          <!-- Habilitar -->
+          <!-- H: Habilitar -->
           <td>
             <button
               type="button"
               class="btn-icono btn-habilitar"
-              [disabled]="autor.estado !== 0"
+              [disabled]="procesando"
               (click)="solicitarHabilitar(autor)"
               title="Habilitar autor"
               aria-label="Habilitar autor"
             >
-              ↻
+              ✓
             </button>
           </td>
 
@@ -256,33 +257,32 @@
     >
 
       <label for="nombreAutor">Nombre:</label>
+
       <input
         id="nombreAutor"
         type="text"
         name="nombreAutor"
         [(ngModel)]="nombreFormulario"
-        maxlength="60"
-        required
         autocomplete="off"
       />
 
       <label for="apAutor">Ap. Paterno:</label>
+
       <input
         id="apAutor"
         type="text"
         name="apAutor"
         [(ngModel)]="apFormulario"
-        maxlength="40"
         autocomplete="off"
       />
 
       <label for="amAutor">Ap. Materno:</label>
+
       <input
         id="amAutor"
         type="text"
         name="amAutor"
         [(ngModel)]="amFormulario"
-        maxlength="40"
         autocomplete="off"
       />
 

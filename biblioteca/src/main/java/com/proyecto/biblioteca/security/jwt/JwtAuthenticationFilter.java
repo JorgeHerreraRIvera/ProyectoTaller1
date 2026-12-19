@@ -31,7 +31,25 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             HttpServletRequest request)
             throws ServletException {
 
-        return request.getServletPath().startsWith("/auth/");
+        String ruta = request.getServletPath();
+
+        if (ruta.startsWith("/auth/")) {
+
+            return true;
+        }
+
+        if ("GET".equals(request.getMethod())) {
+
+            return ruta.equals("/api/digital/buscar")
+
+                || ruta.equals("/api/digital/catalogos")
+
+                || ruta.matches(
+                    "/api/digital/documento/[^/]+/[^/]+"
+                );
+        }
+
+        return false;
     }
 
     @Override

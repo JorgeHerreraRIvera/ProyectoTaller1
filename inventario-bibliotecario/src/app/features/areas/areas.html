@@ -68,12 +68,14 @@
 
   <!-- Mensajes del sistema -->
   <!-- Errores generales al cargar áreas -->
+  
   <p
-    *ngIf="mensajeError && !mostrarFormulario && !mostrarConfirmacion && cargando"
+    *ngIf="mensajeError && !mostrarFormulario && !mostrarConfirmacion"
     class="mensaje-error"
   >
     {{ mensajeError }}
   </p>
+
 
 
   <p *ngIf="cargando" class="mensaje-info">
@@ -120,13 +122,13 @@
               {{ area.estado === 1 ? '● Activo' : '● Baja' }}
             </span>
           </td>
-
+          
           <!-- M: Modificar -->
           <td>
             <button
               type="button"
               class="btn-icono btn-editar"
-              [disabled]="area.estado !== 1"
+              [disabled]="procesando"
               (click)="editarArea(area)"
               title="Modificar área"
               aria-label="Modificar área"
@@ -140,7 +142,7 @@
             <button
               type="button"
               class="btn-icono btn-eliminar"
-              [disabled]="area.estado !== 1"
+              [disabled]="procesando"
               (click)="solicitarEliminar(area)"
               title="Dar de baja"
               aria-label="Dar de baja"
@@ -154,7 +156,7 @@
             <button
               type="button"
               class="btn-icono btn-habilitar"
-              [disabled]="area.estado !== 0"
+              [disabled]="procesando"
               (click)="solicitarHabilitar(area)"
               title="Habilitar área"
               aria-label="Habilitar área"
@@ -249,8 +251,6 @@
         type="text"
         name="nombreArea"
         [(ngModel)]="nombreFormulario"
-        maxlength="40"
-        required
         autocomplete="off"
       />
 

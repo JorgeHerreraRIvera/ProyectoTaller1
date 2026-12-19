@@ -67,6 +67,33 @@ public class PrestamoServiceImpl
         this.usuarioRepo = usuarioRepo;
         this.ejemplarRepo = ejemplarRepo;
     }
+    
+    // ==========================================
+    // 8.2: LISTAR MIS PRESTAMOS
+    // ==========================================
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<PrestamoResponseDTO> listarMisPrestamos(
+            String login) {
+
+        UsuarioE usuario = buscarUsuarioActivo(login);
+
+        PersonaE persona =
+                buscarPersona(usuario.getCodper());
+
+        if (!Objects.equals(persona.getEstado(), 1)) {
+
+            throw new IllegalStateException(
+                    "La persona no está activa.");
+        }
+
+        return mPrestamoRepo
+                .listarMisPrestamos(usuario.getCodper())
+                .stream()
+                .map(p -> convertirPrestamoDTO(p, true))
+                .toList();
+    }
 
     // ==========================================
     // B-12: LISTAR PRESTAMOS

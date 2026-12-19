@@ -353,71 +353,85 @@ public class TextoServiceImpl implements ITextoService {
                         "El texto solicitado no existe."));
     }
 
-    // ==========================================
-    // VALIDAR DATOS GENERALES
-    // ==========================================
-
-    private void validarDatos(TextoRequestDTO datos) {
-
-        if (datos == null) {
-            throw new IllegalArgumentException(
-                    "Debe proporcionar los datos del texto.");
-        }
-
-        if (datos.getTitulo() == null
-                || datos.getTitulo().isBlank()) {
-
-            throw new IllegalArgumentException(
-                    "Debe ingresar el título del texto.");
-        }
-
-        validarLongitud(datos.getTitulo(), 150, "título");
-        validarLongitud(datos.getResumen(), 1000, "resumen");
-        validarLongitud(datos.getIsbn(), 20, "ISBN");
-
-        if (datos.getEdicion() != null
-                && datos.getEdicion() <= 0) {
-
-            throw new IllegalArgumentException(
-                    "El número de edición debe ser mayor a cero.");
-        }
-
-        if (datos.getCoda() == null) {
-            throw new IllegalArgumentException(
-                    "Debe seleccionar un área.");
-        }
-
-        if (datos.getCode() == null) {
-            throw new IllegalArgumentException(
-                    "Debe seleccionar una editorial.");
-        }
-
-        if (datos.getAutores() == null
-                || datos.getAutores().isEmpty()) {
-
-            throw new IllegalArgumentException(
-                    "Debe seleccionar al menos un autor.");
-        }
-
-        if (datos.getTipos() == null
-                || datos.getTipos().isEmpty()) {
-
-            throw new IllegalArgumentException(
-                    "Debe seleccionar al menos un tipo de texto.");
-        }
-
-        if (datos.getAutores().contains(null)) {
-            throw new IllegalArgumentException(
-                    "Existe un código de autor no válido.");
-        }
-
-        if (datos.getTipos().contains(null)) {
-            throw new IllegalArgumentException(
-                    "Existe un código de tipo no válido.");
-        }
-    }
-
 	 // ==========================================
+	 // VALIDAR DATOS GENERALES
+	 // ==========================================
+	
+	 private void validarDatos(TextoRequestDTO datos) {
+	
+	     if (datos == null) {
+	         throw new IllegalArgumentException(
+	                 "Debe proporcionar los datos del texto.");
+	     }
+	
+	     if (datos.getTitulo() == null
+	             || datos.getTitulo().isBlank()) {
+	
+	         throw new IllegalArgumentException(
+	                 "Debe ingresar el título del texto.");
+	     }
+	
+	     validarLongitud(datos.getTitulo(), 150, "título");
+	     validarLongitud(datos.getResumen(), 1000, "resumen");
+	     validarLongitud(datos.getIsbn(), 20, "ISBN");
+	
+	     if (datos.getEdicion() != null
+	             && datos.getEdicion() <= 0) {
+	
+	         throw new IllegalArgumentException(
+	                 "El número de edición debe ser mayor a cero.");
+	     }
+	
+	     // Validar fecha de publicación
+	
+	     if (datos.getFechapub() != null
+	             && (datos.getFechapub().getYear() < 1
+	             || datos.getFechapub().getYear() > 9999)) {
+	
+	         throw new IllegalArgumentException(
+	                 "La fecha de publicación no es válida.");
+	     }
+	
+	     if (datos.getCoda() == null) {
+	
+	         throw new IllegalArgumentException(
+	                 "Debe seleccionar un área.");
+	     }
+	
+	     if (datos.getCode() == null) {
+	
+	         throw new IllegalArgumentException(
+	                 "Debe seleccionar una editorial.");
+	     }
+	
+	     if (datos.getAutores() == null
+	             || datos.getAutores().isEmpty()) {
+	
+	         throw new IllegalArgumentException(
+	                 "Debe seleccionar al menos un autor.");
+	     }
+	
+	     if (datos.getTipos() == null
+	             || datos.getTipos().isEmpty()) {
+	
+	         throw new IllegalArgumentException(
+	                 "Debe seleccionar al menos un tipo de texto.");
+	     }
+	
+	     if (datos.getAutores().contains(null)) {
+	
+	         throw new IllegalArgumentException(
+	                 "Existe un código de autor no válido.");
+	     }
+	
+	     if (datos.getTipos().contains(null)) {
+	
+	         throw new IllegalArgumentException(
+	                 "Existe un código de tipo no válido.");
+	     }
+	 }
+	 
+ 	 // ==========================================
 	 // VALIDAR TIPO SELECCIONADO
 	 // ==========================================
 	
@@ -529,9 +543,9 @@ public class TextoServiceImpl implements ITextoService {
 	            || relacion.getDocum() == null
 	            || relacion.getDocum().isBlank()) {
 
-	        throw new IllegalArgumentException(
-	            "Debe seleccionar un documento digital."
-	        );
+		    	throw new IllegalArgumentException(
+		    		    "Debe seleccionar un documento digital. (mensajeDelBACK)"
+		    	);
 	    }
 	}
 	 

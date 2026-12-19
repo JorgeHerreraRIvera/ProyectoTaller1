@@ -1,0 +1,94 @@
+/* ==========================================
+   B-14: FILTROS EN UNA SOLA FILA
+   ========================================== */
+
+.contenedor-filtros {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.barra-herramientas {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: nowrap;
+  gap: 10px;
+  min-width: 680px;
+}
+
+.grupo-fecha {
+  flex: 0 0 135px;
+}
+
+.grupo-estudiante {
+  flex: 1 1 180px;
+  min-width: 120px;
+  max-width: 230px;
+}
+
+.grupo-estados {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  margin-left: auto;
+  gap: 10px;
+  min-height: 40px;
+}
+
+/* ==========================================
+   TABLA PRINCIPAL
+   ========================================== */
+
+.tabla-prestamos {
+  width: 100%;
+  min-width: 700px;
+}
+
+.tabla-prestamos th:first-child {
+  width: 35px;
+}
+
+.tabla-prestamos th:last-child {
+  width: 45px;
+}
+
+/* ==========================================
+   DETALLE DE DEVOLUCIONES
+   ========================================== */
+
+.detalle-prestamo {
+  width: 90%;
+  margin: 32px auto 0;
+}
+
+.tabla-detalle th:first-child {
+  width: auto;
+}
+
+.tabla-detalle th:last-child {
+  width: 140px;
+}
+
+input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  accent-color: #1976d2;
+}
+
+input[type="checkbox"]:disabled {
+  cursor: default;
+}
+
+/* ==========================================
+   RESPONSIVIDAD
+   ========================================== */
+
+@media (max-width: 600px) {
+
+  .detalle-prestamo {
+    width: 100%;
+  }
+
+}

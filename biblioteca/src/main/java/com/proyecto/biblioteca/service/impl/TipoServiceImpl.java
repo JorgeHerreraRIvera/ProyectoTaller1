@@ -74,7 +74,7 @@ public class TipoServiceImpl implements ITipoService {
 
         if (tipo.getEstado() != 1) {
             throw new IllegalStateException(
-                "No se puede modificar un tipo dado de baja."
+                "No se puede modificar un tipo dado de baja. (mensajeDelBACK)"
             );
         }
 
@@ -96,7 +96,7 @@ public class TipoServiceImpl implements ITipoService {
 
         if (tipo.getEstado() == 0) {
             throw new IllegalStateException(
-                "El tipo ya se encuentra dado de baja."
+                "El tipo ya se encuentra dado de baja. (mensajeDelBACK)"
             );
         }
 
@@ -117,7 +117,7 @@ public class TipoServiceImpl implements ITipoService {
 
         if (tipo.getEstado() == 1) {
             throw new IllegalStateException(
-                "El tipo ya se encuentra habilitado."
+                "El tipo ya se encuentra habilitado. (mensajeDelBACK)"
             );
         }
 
@@ -135,7 +135,7 @@ public class TipoServiceImpl implements ITipoService {
         return tipoRepo.findById(codtipo)
             .orElseThrow(() ->
                 new IllegalArgumentException(
-                    "No existe un tipo con código: " + codtipo
+                    "No existe un tipo con código:  (mensajeDelBACK)" + codtipo
                 )
             );
     }
@@ -148,7 +148,7 @@ public class TipoServiceImpl implements ITipoService {
 
         if (nombre == null || nombre.trim().isEmpty()) {
             throw new IllegalArgumentException(
-                "Debe ingresar el nombre del tipo."
+                "Debe ingresar el nombre del tipo. (mensajeDelBACK)"
             );
         }
 
@@ -156,7 +156,7 @@ public class TipoServiceImpl implements ITipoService {
 
         if (nombreLimpio.length() > 40) {
             throw new IllegalArgumentException(
-                "El nombre no puede superar 40 caracteres."
+                "El nombre no puede superar 40 caracteres. (mensajeDelBACK)"
             );
         }
 
@@ -171,7 +171,7 @@ public class TipoServiceImpl implements ITipoService {
 
         if (sw == null || (sw != 0 && sw != 1)) {
             throw new IllegalArgumentException(
-                "El campo Con Documento debe ser 0 o 1."
+                "El campo Con Documento debe ser 0 o 1. (mensajeDelBACK)"
             );
         }
 

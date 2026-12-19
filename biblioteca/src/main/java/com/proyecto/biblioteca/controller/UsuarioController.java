@@ -1,25 +1,17 @@
-
 package com.proyecto.biblioteca.controller;
 
+import java.util.List;
+import java.util.Map;
+
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.ResponseStatus;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import com.proyecto.biblioteca.dto.request.AsignarAccesoDTO;
-import com.proyecto.biblioteca.service.IUsuarioService;
-
-import java.util.List;
-import com.proyecto.biblioteca.repository.UsuarioRepo;
-import java.util.Map;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PathVariable;
-
 import com.proyecto.biblioteca.dto.request.ModificarPasswordDTO;
+import com.proyecto.biblioteca.repository.UsuarioRepo;
+import com.proyecto.biblioteca.service.IUsuarioService;
 
 @RestController
 public class UsuarioController {
@@ -35,7 +27,7 @@ public class UsuarioController {
         this.usuarioRepo = usuarioRepo;
     }
 
-    // Endpoint existente: prueba de autenticación
+    // Comprobar autenticación
     @GetMapping("/usuarios/prueba")
     public String prueba(Authentication authentication) {
 
@@ -52,60 +44,110 @@ public class UsuarioController {
     // B-4.5 Asignar datos de acceso
     @PostMapping("/usuarios/asignar-acceso")
     @ResponseStatus(HttpStatus.CREATED)
-    public void asignarDatosAcceso(
+    public Map<String, String> asignarDatosAcceso(
             @RequestBody AsignarAccesoDTO dto) {
 
-        // Validar que se haya seleccionado una persona
-        if (dto.codper() == null) {
+        if (dto == null || dto.codper() == null) {
             throw new IllegalArgumentException(
                 "Debe seleccionar una persona."
             );
         }
 
-        // Validar que las contraseñas coincidan
-        if (dto.password() == null ||
-                !dto.password().equals(dto.repetirPassword())) {
+        if (dto.login() == null ||
+                dto.login().isBlank()) {
 
+            throw new IllegalArgumentException(
+                "Debe ingresar un nombre de usuario."
+            );
+        }
+
+        if (dto.password() == null ||
+                dto.password().isBlank()) {
+
+            throw new IllegalArgumentException(
+                "Debe ingresar una contraseña."
+            );
+        }
+
+        if (dto.repetirPassword() == null ||
+                dto.repetirPassword().isBlank()) {
+
+            throw new IllegalArgumentException(
+                "Debe repetir la contraseña."
+            );
+        }
+
+        if (!dto.password().equals(dto.repetirPassword())) {
             throw new IllegalArgumentException(
                 "Las contraseñas no coinciden."
             );
         }
 
-        // Registrar credenciales mediante el servicio
         usuarioService.asignarDatosAcceso(
-                dto.codper(),
-                dto.login(),
-                dto.password()
+            dto.codper(),
+            dto.login(),
+            dto.password()
+        );
+
+        return Map.of(
+            "mensaje",
+            "Los datos de acceso fueron asignados correctamente. (mensajeDelBACK)"
         );
     }
 
-    // B-4.5 Personas que tienen datos de acceso
+    // Consultar personas con datos de acceso
     @GetMapping("/usuarios/personas-con-acceso")
     public List<Integer> personasConAcceso() {
 
         return usuarioRepo.obtenerCodigosPersonasConAcceso();
     }
 
-    // B-4.6 Consultar nombre de usuario por persona
+    // B-4.6 Consultar nombre de usuario
     @GetMapping("/usuarios/persona/{codper}")
     public ResponseEntity<Map<String, String>> obtenerUsuarioPersona(
             @PathVariable Integer codper) {
 
         return usuarioRepo.findByCodper(codper)
-                .map(usuario -> ResponseEntity.ok(
-                        Map.of("login", usuario.getUsername())
-                ))
-                .orElseGet(() -> ResponseEntity.notFound().build());
+            .map(usuario -> ResponseEntity.ok(
+                Map.of("login", usuario.getUsername())
+            ))
+            .orElseGet(() ->
+                ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(Map.of(
+                        "mensaje",
+                        "La persona no tiene datos de acceso."
+                    ))
+            );
     }
 
-    // B-4.6 Modificar datos de acceso
+    // B-4.6 Modificar contraseña
     @PutMapping("/usuarios/modificar-password")
-    public ResponseEntity<Void> modificarPassword(
+    public ResponseEntity<Map<String, String>> modificarPassword(
             @RequestBody ModificarPasswordDTO dto) {
 
-        if (dto.password() == null ||
-            !dto.password().equals(dto.repetirPassword())) {
+        if (dto == null || dto.codper() == null) {
+            throw new IllegalArgumentException(
+                "Debe seleccionar una persona."
+            );
+        }
 
+        if (dto.password() == null ||
+                dto.password().isBlank()) {
+
+            throw new IllegalArgumentException(
+                "Debe ingresar la nueva contraseña."
+            );
+        }
+
+        if (dto.repetirPassword() == null ||
+                dto.repetirPassword().isBlank()) {
+
+            throw new IllegalArgumentException(
+                "Debe repetir la nueva contraseña."
+            );
+        }
+
+        if (!dto.password().equals(dto.repetirPassword())) {
             throw new IllegalArgumentException(
                 "Las contraseñas no coinciden."
             );
@@ -116,7 +158,11 @@ public class UsuarioController {
             dto.password()
         );
 
-        return ResponseEntity.noContent().build();
+        return ResponseEntity.ok(
+            Map.of(
+                "mensaje",
+                "La contraseña fue modificada correctamente. (mensajeDelBACK)"
+            )
+        );
     }
-
 }

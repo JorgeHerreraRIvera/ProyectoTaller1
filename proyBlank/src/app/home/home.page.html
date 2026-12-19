@@ -1,0 +1,308 @@
+<!-- CABECERA DEL SISTEMA -->
+
+<ion-header>
+
+  <ion-toolbar class="barra-superior">
+
+    <ion-title>
+
+      <div class="titulo-sistema">
+
+        <ion-icon name="library-outline"></ion-icon>
+
+        <span>Sistema Bibliotecario</span>
+
+      </div>
+
+    </ion-title>
+
+    <ion-buttons slot="end">
+
+      <ion-button
+        aria-label="Cerrar sesión"
+        (click)="desconectar()">
+
+        <ion-icon
+          slot="icon-only"
+          name="log-out-outline">
+        </ion-icon>
+
+      </ion-button>
+
+    </ion-buttons>
+
+  </ion-toolbar>
+
+</ion-header>
+
+<!-- CONTENIDO PRINCIPAL -->
+
+<ion-content class="home-content">
+
+  <!-- ACTUALIZAR DESLIZANDO HACIA ABAJO -->
+
+  <ion-refresher
+    slot="fixed"
+    (ionRefresh)="actualizar($event)">
+
+    <ion-refresher-content>
+    </ion-refresher-content>
+
+  </ion-refresher>
+
+  <div class="contenedor-principal">
+
+    <!-- INFORMACIÓN DEL USUARIO -->
+
+    <div class="panel-usuario">
+
+      <div class="icono-usuario">
+
+        <ion-icon name="person-circle-outline"></ion-icon>
+
+      </div>
+
+      <div class="datos-usuario">
+
+        <span class="bienvenida">
+          Bienvenido
+        </span>
+
+        <h2>{{ nombreCompleto }}</h2>
+
+        <p>Usuario: {{ usuario }}</p>
+
+        <div class="estado-sesion">
+
+          <span class="indicador"></span>
+
+          Sesión iniciada
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- MÓDULO DE PRÉSTAMOS -->
+
+    <div class="panel-prestamos">
+
+      <div class="panel-cabecera">
+
+        <h2>Mis préstamos</h2>
+
+        <div class="acciones-prestamos">
+
+          <span class="cantidad-prestamos">
+
+            {{ prestamos.length }} registros
+
+          </span>
+
+          <ion-button
+            fill="clear"
+            size="small"
+            aria-label="Actualizar préstamos"
+            [disabled]="cargando"
+            (click)="cargarPrestamos()">
+
+            <ion-icon
+              slot="icon-only"
+              name="refresh-outline">
+            </ion-icon>
+
+          </ion-button>
+
+        </div>
+
+      </div>
+
+      <!-- CARGANDO -->
+
+      @if (cargando) {
+
+        <div class="panel-cuerpo">
+
+          <ion-spinner name="crescent"></ion-spinner>
+
+          <p>Cargando préstamos...</p>
+
+        </div>
+
+      } @else if (mensajeError) {
+
+        <!-- ERROR DE CONSULTA -->
+
+        <div class="panel-cuerpo">
+
+          <ion-icon name="alert-circle-outline">
+          </ion-icon>
+
+          <p>{{ mensajeError }}</p>
+
+          <ion-button
+            fill="outline"
+            size="small"
+            (click)="cargarPrestamos()">
+
+            Reintentar
+
+          </ion-button>
+
+        </div>
+
+      } @else if (prestamos.length === 0) {
+
+        <!-- SIN PRÉSTAMOS -->
+
+        <div class="panel-cuerpo">
+
+          <ion-icon name="book-outline"></ion-icon>
+
+          <p>No tienes préstamos registrados.</p>
+
+        </div>
+
+      } @else {
+
+        <!-- LISTADO DE PRÉSTAMOS -->
+
+        @for (prestamo of prestamos; track prestamo.codp) {
+
+          <div class="prestamo-item">
+
+            <button
+              type="button"
+              class="prestamo-cabecera"
+              [attr.aria-expanded]="
+                prestamoAbierto === prestamo.codp
+              "
+              (click)="desplegarPrestamo(prestamo.codp)">
+
+              <ion-icon name="book-outline">
+              </ion-icon>
+
+              <div class="prestamo-informacion">
+
+                <h3>
+                  Préstamo N.º {{ prestamo.codp }}
+                </h3>
+
+                <p>
+                  Fecha: {{ formatearFecha(prestamo.fecha) }}
+                </p>
+
+                <p>
+                  Inicio: {{ formatearFecha(prestamo.fini) }}
+                </p>
+
+                <p>
+                  Fin: {{ formatearFecha(prestamo.ffin) }}
+                </p>
+
+                <span class="cantidad-libros">
+
+                  {{ prestamo.detalles.length }}
+                  ejemplar(es)
+
+                </span>
+
+              </div>
+
+              <ion-icon
+                [name]="prestamoAbierto === prestamo.codp
+                  ? 'chevron-up-outline'
+                  : 'chevron-down-outline'">
+
+              </ion-icon>
+
+            </button>
+
+            <!-- DETALLE DESPLEGABLE -->
+
+            @if (prestamoAbierto === prestamo.codp) {
+
+              <div class="prestamo-detalle">
+
+                <h4>Detalle del préstamo</h4>
+
+                @for (
+                  libro of prestamo.detalles;
+                  track libro.codinv
+                ) {
+
+                  <div class="libro-item">
+
+                    <ion-icon name="book-outline">
+                    </ion-icon>
+
+                    <div class="libro-informacion">
+
+                      <strong>{{ libro.titulo }}</strong>
+
+                      <p>
+                        Inventario: {{ libro.codinv }}
+                      </p>
+
+                      <span
+                        class="estado-libro"
+                        [class.prestado]="libro.estado === 1"
+                        [class.devuelto]="libro.estado === 0">
+
+                        {{ libro.estado === 1
+                            ? 'Prestado'
+                            : 'Devuelto' }}
+
+                      </span>
+
+                    </div>
+
+                  </div>
+
+                } @empty {
+
+                  <p>No existen ejemplares asociados.</p>
+
+                }
+
+              </div>
+
+            }
+
+          </div>
+
+        }
+
+      }
+
+    </div>
+
+    <!-- DESCONECTARSE -->
+
+    <ion-button
+      class="boton-desconectar"
+      expand="block"
+      fill="outline"
+      (click)="desconectar()">
+
+      <ion-icon
+        slot="start"
+        name="log-out-outline">
+      </ion-icon>
+
+      Cerrar sesión
+
+    </ion-button>
+
+    <!-- PIE DE PÁGINA -->
+
+    <div class="pie-pagina">
+
+      Sistema Bibliotecario © 2026
+
+    </div>
+
+  </div>
+
+</ion-content>

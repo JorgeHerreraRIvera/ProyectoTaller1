@@ -11,7 +11,8 @@ import {
   Ejemplar,
   EjemplarDatos,
   EjemplarPagina,
-  EjemplarMensaje
+  EjemplarMensaje,
+  EjemplarOperacionRespuesta
 } from '../models/ejemplar.model';
 
 @Injectable({
@@ -58,9 +59,9 @@ export class EjemplarService {
 
   guardarEjemplar(
     datos: EjemplarDatos
-  ): Observable<Ejemplar> {
+  ): Observable<EjemplarOperacionRespuesta> {
 
-    return this.http.post<Ejemplar>(
+    return this.http.post<EjemplarOperacionRespuesta>(
       this.apiUrl,
       datos
     );
@@ -71,9 +72,9 @@ export class EjemplarService {
   modificarEjemplar(
     codinv: number,
     datos: EjemplarDatos
-  ): Observable<Ejemplar> {
+  ): Observable<EjemplarOperacionRespuesta> {
 
-    return this.http.put<Ejemplar>(
+    return this.http.put<EjemplarOperacionRespuesta>(
       `${this.apiUrl}/${codinv}`,
       datos
     );

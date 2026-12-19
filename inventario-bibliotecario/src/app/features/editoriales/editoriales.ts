@@ -53,22 +53,25 @@ export class Editoriales implements OnInit {
   // LISTAR EDITORIALES
   // =====================================
 
+  
   cargarEditoriales(): void {
+
     this.cargando = true;
     this.mensajeError = '';
 
     this.editorialService.obtenerEditoriales().subscribe({
+
       next: (respuesta) => {
         this.editoriales = respuesta;
         this.cargando = false;
         this.ajustarPagina();
       },
+
       error: (error) => {
-        console.error(error);
-        this.mensajeError =
-          'No se pudo obtener la lista de editoriales.';
         this.cargando = false;
+        this.manejarError(error);
       }
+
     });
   }
 
@@ -168,10 +171,6 @@ export class Editoriales implements OnInit {
   // =====================================
 
   editarEditorial(editorial: Editorial): void {
-    if (editorial.estado !== 1) {
-      return;
-    }
-
     this.codigoEdicion = editorial.code;
     this.nombreFormulario = editorial.nombre;
     this.mensajeError = '';
@@ -189,34 +188,10 @@ export class Editoriales implements OnInit {
     this.mensajeError = '';
   }
 
-  // =====    VALIDAR NOMBRE Y NIVEL
-  private validarFormulario(): boolean {
-
-    const nombre = this.nombreFormulario.trim();
-
-    if (!nombre) {
-      this.mensajeError =
-        'Debe ingresar el nombre de la editorial.';
-      return false;
-    }
-
-    if (nombre.length > 40) {
-      this.mensajeError =
-        'El nombre no puede superar 40 caracteres.';
-      return false;
-    }
-
-    this.mensajeError = '';
-    return true;
-  }
-
   // =========    SOLICITAR GUARDADO
 
   solicitarGuardar(): void {
-    if (!this.validarFormulario()) {
-      return;
-    }
-
+    this.mensajeError = '';
     this.accionPendiente = 'guardar';
     this.editorialSeleccionada = null;
     this.mostrarConfirmacion = true;
@@ -224,11 +199,8 @@ export class Editoriales implements OnInit {
 
   // =======    SOLICITAR BAJA
 
+  
   solicitarEliminar(editorial: Editorial): void {
-    if (editorial.estado !== 1) {
-      return;
-    }
-
     this.editorialSeleccionada = editorial;
     this.accionPendiente = 'eliminar';
     this.mensajeError = '';
@@ -238,12 +210,8 @@ export class Editoriales implements OnInit {
   // =====================================
   // SOLICITAR HABILITACIÓN
   // =====================================
-
+  
   solicitarHabilitar(editorial: Editorial): void {
-    if (editorial.estado !== 0) {
-      return;
-    }
-
     this.editorialSeleccionada = editorial;
     this.accionPendiente = 'habilitar';
     this.mensajeError = '';
@@ -287,26 +255,20 @@ export class Editoriales implements OnInit {
   // CONFIRMAR OPERACIÓN
   // =====================================
 
+  
   confirmarAccion(): void {
     if (this.procesando) {
       return;
     }
-
     const accion = this.accionPendiente;
     const editorial = this.editorialSeleccionada;
 
     this.mensajeError = '';
 
+    // ADICIONAR O MODIFICAR
     if (accion === 'guardar') {
-
-      if (!this.validarFormulario()) {
-        this.mostrarConfirmacion = false;
-        return;
-      }
-
       const nombre = this.nombreFormulario.trim();
       this.procesando = true;
-
       const solicitud =
         this.codigoEdicion === null
           ? this.editorialService.guardarEditorial(nombre)
@@ -314,7 +276,6 @@ export class Editoriales implements OnInit {
               this.codigoEdicion,
               nombre
             );
-
       solicitud.subscribe({
         next: () => {
           this.finalizarAccion();
@@ -325,18 +286,14 @@ export class Editoriales implements OnInit {
           this.manejarError(error);
         }
       });
-
       return;
     }
-
     if (!editorial) {
       return;
     }
-
+    // DAR DE BAJA O HABILITAR
     if (accion === 'eliminar' || accion === 'habilitar') {
-
       this.procesando = true;
-
       const solicitud =
         accion === 'eliminar'
           ? this.editorialService.eliminarEditorial(
@@ -345,7 +302,6 @@ export class Editoriales implements OnInit {
           : this.editorialService.habilitarEditorial(
               editorial.code
             );
-
       solicitud.subscribe({
         next: () => {
           this.finalizarAccion();
@@ -358,6 +314,7 @@ export class Editoriales implements OnInit {
     }
   }
 
+
   private finalizarAccion(): void {
     this.procesando = false;
     this.mostrarConfirmacion = false;
@@ -365,14 +322,23 @@ export class Editoriales implements OnInit {
     this.editorialSeleccionada = null;
   }
 
+  
   private manejarError(error: any): void {
-    console.error(error);
-
+    console.error('Error al procesar editorial:', error);
     this.procesando = false;
     this.mostrarConfirmacion = false;
-
+    if (error.status === 0) {
+      this.mensajeError =
+        'No se pudo conectar con el servidor.';
+      return;
+    }
+    if (typeof error.error?.mensaje === 'string' &&
+        error.error.mensaje.trim()) {
+      this.mensajeError = error.error.mensaje;
+      return;
+    }
     this.mensajeError =
-      error.error?.mensaje ||
       'No se pudo completar la operación.';
   }
+
 }
